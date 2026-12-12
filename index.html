@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0709">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bloodflame">
+<meta name="description" content="Nơi chơi mọi game của Bloodflame: một tài khoản, một biểu tượng trên màn hình chính.">
+<title>Bloodflame</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="sanh">
+  <header class="top">
+    <img class="logo" src="img/logo.png" alt="Bloodflame" width="220" height="62">
+    <div class="top-phai">
+      <button class="nut nho" id="nutCai" type="button" hidden>Cài lên màn hình chính</button>
+      <button class="chip" id="chipTk" type="button" aria-label="Tài khoản"><span class="av" id="tkAv">K</span><span class="tk-chu"><b id="tkTen">Khách</b><small id="tkId"></small></span></button>
+    </div>
+  </header>
+  <div class="dang-mo" id="dangMo" hidden><img id="dmIcon" alt=""><span>Đang mở <b id="dmTen"></b></span><button class="nut" id="dmVe" type="button">Quay lại game</button><button class="nut phu" id="dmDong" type="button">Đóng</button></div>
+  <main>
+    <section class="hero" id="hero"></section>
+    <section class="khoi">
+      <h2>Game của Bloodflame</h2>
+      <div class="luoi" id="luoi"></div>
+    </section>
+    <section class="khoi">
+      <h2>Tin mới</h2>
+      <ul class="tin" id="tin"></ul>
+    </section>
+    <p class="chan" id="chan">Bloodflame · <span id="banLc"></span></p>
+  </main>
+</div>
+
+<div id="choi" hidden>
+  <div class="khung-game" id="khungGame"></div>
+  <div class="cho" id="cho" hidden><div class="cho-o"><img id="choIcon" alt=""><b id="choTen"></b><span id="choChu">Đang mở game…</span><i class="vach"><i></i></i></div></div>
+  <button class="tay" id="tay" type="button" aria-label="Menu Bloodflame"><img src="img/icon-192.png" alt=""></button>
+  <div class="tay-menu" id="tayMenu" hidden>
+    <button type="button" data-l="sanh">Về sảnh Bloodflame</button>
+    <button type="button" data-l="tai">Tải lại game</button>
+    <button type="button" data-l="dong">Đóng game</button>
+  </div>
+</div>
+
+<div class="lop" id="lop" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="hopTieuDe"><button class="dong" id="hopDong" type="button" aria-label="Đóng">×</button><div id="hopNd"></div></div></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -97,5 +97,24 @@
     "bfsl_pg09",
     "bfsl_pm01",
     "bfsl_pm03"
+  ],
+  "noi_bo": [
+    {
+      "id": "thu-mong",
+      "ten": "Thử Móng",
+      "cau": "Game thử của Bloodflame: kiểm tài khoản, lưu mây, bộ nối bf.js",
+      "loai": "Nội bộ · thử nền",
+      "nguoi": "1 người",
+      "url": "g/thu-mong/",
+      "bia": "img/thu_mong_bia.webp",
+      "icon": "img/icon-192.png",
+      "nha": "Bloodflame",
+      "the": [
+        "Thử nền"
+      ],
+      "anh": [
+        "img/thu_mong_bia.webp"
+      ]
+    }
   ]
 }

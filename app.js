@@ -2,7 +2,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.2 · 12/12/2026';
+  const BAN = 'launcher 0.3 · 12/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -19,7 +19,7 @@
   let DS = DU_PHONG, KN = KN_DU_PHONG, dangMo = null, tvChon = null;
   const TK = { phien: null, nguoi: null, cau: { google: null, email: false }, tt: 'dang' };
 
-  const tatCa = () => [...DS.game, ...(DS.cho_len || [])];
+  const tatCa = () => [...DS.game, ...(DS.cho_len || []), ...(DS.noi_bo || [])];   // noi_bo: game thử, không hiện ở sảnh, mở bằng #mã
   const gameTheoId = (id) => tatCa().find((g) => g.id === id);
   const goc = (url) => { try { return new URL(url, location.href).origin; } catch (e) { return ''; } };
   const ngay = (ts) => { if (!ts) return '—'; const d = new Date(ts), h = new Date(); const ky = (x) => x.getFullYear() * 400 + x.getMonth() * 32 + x.getDate(); const c = ky(h) - ky(d); return c === 0 ? 'hôm nay' : c === 1 ? 'hôm qua' : d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
@@ -55,14 +55,14 @@
     let r = null;
     if (TK.phien) { r = await rpc('bf_toi', { p_phien: TK.phien }); if (r.loi === 'het_phien') TK.phien = null; }
     if (!TK.phien) { TK.phien = khoaMoi(); luu.ghi(PHIEN, TK.phien); r = await rpc('bf_khach', { p_phien: TK.phien }); }   // ghi khoá trước: hụt câu trả lời thì lần sau gửi lại đúng khoá này
-    if (r && r.nguoi) { TK.tt = 'ok'; datNguoi(r.nguoi); } else { TK.tt = r && r.loi === 'mang' ? 'ngoai_tuyen' : 'loi'; veTk(); veTrang(); }
+    if (r && r.nguoi) { TK.tt = 'ok'; datNguoi(r.nguoi); tvDongBo(); } else { TK.tt = r && r.loi === 'mang' ? 'ngoai_tuyen' : 'loi'; veTk(); veTrang(); }
     const c = await dn('cau_hinh', {});
     if (c && !c.loi) { TK.cau = { google: c.google || null, email: !!c.email }; veTrang(); }
   }
   async function doiPhien(moi, n) {
     const cu = TK.phien; TK.phien = moi; luu.ghi(PHIEN, moi);
     if (cu && cu !== moi) rpc('bf_thoat', { p_phien: cu });
-    TK.tt = 'ok'; datNguoi(n);
+    TK.tt = 'ok'; datNguoi(n); tvDongBo();
   }
   const coCach = (loai) => !!(TK.nguoi && (TK.nguoi.lien_ket || []).some((l) => l.loai === loai));
 
@@ -75,15 +75,40 @@
     phu.className = n && n.khach ? 'khach' : '';
   }
 
-  // ----- Thư viện, thông báo (lưu trên máy, theo tài khoản; đợt 2 đưa lên máy chủ) -----
+  // ----- Thư viện, giờ chơi: máy chủ là gốc (bf.thu_vien), máy giữ bản sao để mở nhanh và để chạy khi mất mạng -----
   const khoaTv = () => 'bf_tv_' + ((TK.nguoi && TK.nguoi.ma) || 'may');
-  const tv = () => luu.doc(khoaTv(), {});
+  const khoaCho = () => 'bf_tv_cho_' + ((TK.nguoi && TK.nguoi.ma) || 'may');   // phút chơi chưa gửi được lên máy chủ
+  const tv = () => { const t = luu.doc(khoaTv(), {}), c = luu.doc(khoaCho(), {}); for (const id in c) if (t[id]) t[id] = { ...t[id], phut: (t[id].phut || 0) + c[id] }; return t; };
   const tvGhi = (t) => luu.ghi(khoaTv(), t);
-  function tvThem(id, choi) { const t = tv(); const o = t[id] || { them: Date.now(), phut: 0 }; if (choi) o.gan = Date.now(); t[id] = o; tvGhi(t); }
+  function tvThem(id, choi) {
+    const t = luu.doc(khoaTv(), {}); const o = t[id] || { them: Date.now(), phut: 0 }; if (choi) o.gan = Date.now(); t[id] = o; tvGhi(t);
+    if (TK.phien && TK.nguoi) rpc('bf_tv_ghi', { p_phien: TK.phien, p_game: id, p_phut: 0, p_choi: !!choi });
+  }
+  async function tvDongBo() {   // lấy thư viện trên máy chủ; game máy này có mà máy chủ chưa có thì gửi lên
+    if (!TK.phien || !TK.nguoi) return;
+    const r = await rpc('bf_tv_ds', { p_phien: TK.phien }); if (!r.ds) return;
+    const cu = luu.doc(khoaTv(), {}), moi = {};
+    for (const x of r.ds) moi[x.game] = { them: Date.parse(x.them), gan: x.gan ? Date.parse(x.gan) : 0, phut: Number(x.phut) || 0 };
+    for (const id in cu) if (!moi[id]) { moi[id] = cu[id]; rpc('bf_tv_ghi', { p_phien: TK.phien, p_game: id, p_phut: Math.min(5, cu[id].phut || 0), p_choi: !!cu[id].gan }); }
+    tvGhi(moi); veTrang();
+  }
+  async function guiPhut() {   // gửi dồn phút chơi, mỗi game mỗi lần tối đa 5 phút
+    if (!TK.phien || !TK.nguoi) return;
+    const c = luu.doc(khoaCho(), {});
+    for (const id of Object.keys(c)) {
+      const p = Math.min(5, c[id]); if (p < 0.5) continue;
+      const r = await rpc('bf_tv_ghi', { p_phien: TK.phien, p_game: id, p_phut: p, p_choi: true }); if (!r.ok) return;
+      const c2 = luu.doc(khoaCho(), {}); c2[id] = Math.max(0, (c2[id] || 0) - p); if (c2[id] < 0.05) delete c2[id]; luu.ghi(khoaCho(), c2);
+      const t = luu.doc(khoaTv(), {}); if (t[id]) { t[id].phut = (t[id].phut || 0) + p; t[id].gan = Date.now(); tvGhi(t); }
+    }
+  }
   setInterval(() => {   // cộng giờ chơi khi game đang hiện và máy đang mở
     if (!dangMo || $('choi').hidden || document.hidden) return;
-    const t = tv(), o = t[dangMo.g.id]; if (!o) return; o.phut = (o.phut || 0) + 0.5; o.gan = Date.now(); tvGhi(t);
+    const c = luu.doc(khoaCho(), {}); c[dangMo.g.id] = (c[dangMo.g.id] || 0) + 0.5; luu.ghi(khoaCho(), c);
   }, 30000);
+  setInterval(guiPhut, 120000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guiPhut(); });
+  window.addEventListener('online', () => { guiPhut(); if (TK.tt !== 'ok') tkKhoiDong(); });
   const khoaTin = (t) => t.game + '|' + t.ngay + '|' + t.chu;
   function veChamTin() { const doc = new Set(luu.doc(DOC, [])); $('chamTin').hidden = !(DS.tin || []).some((t) => !doc.has(khoaTin(t))); }
 
@@ -172,6 +197,7 @@
       + '</section><section class="cd-nhom"><h3>Ứng dụng</h3>'
       + dong('Cài lên màn hình chính', daCai ? 'Đang chạy như app' : 'Mở Bloodflame từ một biểu tượng, toàn màn hình', daCai ? '<span class="huy giu">' + ic('dung') + 'Đã cài</span>' : '<button class="nut phu nho" type="button" data-l="cai">Cài</button>')
       + dong('Phiên bản', esc(BAN), '')
+      + ((DS.noi_bo || []).length ? '</section><section class="cd-nhom"><h3>Thử nền (nội bộ)</h3>' + DS.noi_bo.map((g) => dong(esc(g.ten), esc(g.cau), '<a class="nut phu nho" href="#' + esc(g.id) + '">Mở</a>')).join('') : '')
       + '</section><section class="cd-nhom"><h3>Quyền riêng tư</h3>'
       + dong('Chính sách quyền riêng tư', 'Bloodflame lưu gì, để làm gì, giữ bao lâu', '<a class="nut phu nho" href="quyen-rieng-tu.html">Đọc</a>') + '</section>';
   }
@@ -194,7 +220,7 @@
     luu.ghi(GAN, { id, at: Date.now() }); tvThem(id, true);
     if (!dangMo || dangMo.g.id !== id || them) {
       dongGame(true);
-      const u = new URL(g.url); if (them) for (const [k, v] of them) u.searchParams.set(k, v);
+      const u = new URL(g.url, location.href); if (them) for (const [k, v] of them) u.searchParams.set(k, v);
       u.searchParams.set('tu', 'launcher');
       const f = document.createElement('iframe');
       f.src = u.href; f.title = g.ten;
@@ -223,22 +249,38 @@
   }
   function theoDiaChi() {
     const tu = tuyen();
-    if (tu.t === 'choi') { if (!(DS.game.find((g) => g.id === tu.id) || (DS.cho_len || []).find((g) => g.id === tu.id))) return; if (!dangMo || dangMo.g.id !== tu.id || $('choi').hidden) moGame(tu.id); return; }
+    if (tu.t === 'choi') { if (!gameTheoId(tu.id)) return; if (!dangMo || dangMo.g.id !== tu.id || $('choi').hidden) moGame(tu.id); return; }
     if (!$('choi').hidden) { $('choi').hidden = true; $('app').hidden = false; dongMenu(); }
     $('timKq').hidden = true; veTrang(); window.scrollTo(0, 0);
   }
 
   // Cầu nối với game (postMessage, phiên 1). Game nào chưa biết gì về launcher vẫn chạy bình thường.
+  const nguoiChoGame = () => { const n = TK.nguoi; return n ? { id: n.ma, ten: n.ten, anh: n.anh ? new URL(anhAv(n.anh), location.href).href : '', khach: !!n.khach } : null; };
   function chao(f, g) {
-    const n = TK.nguoi;
-    try { f.contentWindow.postMessage({ bf: 'chao', v: 1, nguoi: n ? { id: n.ma, ten: n.ten, anh: n.anh ? new URL(anhAv(n.anh), location.href).href : '', khach: !!n.khach } : null }, goc(g.url)); } catch (e) { /* game chưa sẵn sàng */ }
+    try { f.contentWindow.postMessage({ bf: 'chao', v: 1, nguoi: nguoiChoGame(), mang: TK.tt !== 'ngoai_tuyen' }, goc(g.url)); } catch (e) { /* game chưa sẵn sàng */ }
   }
   window.addEventListener('message', (e) => {
     if (!dangMo || e.source !== dangMo.khung.contentWindow || e.origin !== goc(dangMo.g.url)) return;
-    const d = e.data || {};
+    const d = e.data || {}, f = dangMo.khung, g = dangMo.g;
     if (d.bf === 've_sanh') veSanh();
-    else if (d.bf === 'hoi_nguoi') chao(dangMo.khung, dangMo.g);
+    else if (d.bf === 'hoi_nguoi') chao(f, g);
+    else if (d.bf === 'hoi' && Number.isInteger(d.id)) xuLyHoi(d, g).then((kq) => { try { f.contentWindow.postMessage({ bf: 'dap', id: d.id, kq }, goc(g.url)); } catch (er) { /* game đã đóng */ } });
   });
+  // Lệnh của bộ nối bf.js. Mã game lấy theo khung đang mở, không theo lời game, nên game chỉ đọc ghi được ngăn của chính nó.
+  async function xuLyHoi(d, g) {
+    if (d.lenh === 'nguoi') return { nguoi: nguoiChoGame() };
+    if (d.lenh === 've_sanh') { veSanh(); return { ok: true }; }
+    if (!TK.phien || !TK.nguoi) return { loi: TK.tt === 'ngoai_tuyen' ? 'mang' : 'chua_tai_khoan' };
+    const khe = typeof d.khe === 'string' && /^[a-z0-9_-]{1,24}$/.test(d.khe) ? d.khe : 'chinh';
+    if (d.lenh === 'luu_doc') return rpc('bf_luu_doc', { p_phien: TK.phien, p_game: g.id, p_khe: khe });
+    if (d.lenh === 'luu_ds') return rpc('bf_luu_ds', { p_phien: TK.phien, p_game: g.id });
+    if (d.lenh === 'luu_ghi') {
+      if (typeof d.du_lieu !== 'string') return { loi: 'sai' };
+      if (new TextEncoder().encode(d.du_lieu).length > 262144) return { loi: 'qua_lon' };
+      return rpc('bf_luu_ghi', { p_phien: TK.phien, p_game: g.id, p_khe: khe, p_du_lieu: d.du_lieu, p_ban_cu: Number.isInteger(d.ban_cu) ? d.ban_cu : 0, p_ep: d.ep === true });
+    }
+    return { loi: 'sai' };
+  }
 
   // Tay cầm: chạm mở menu, kéo dọc để dời chỗ (tránh che nút của game)
   {

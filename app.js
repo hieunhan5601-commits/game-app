@@ -2,7 +2,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.3 · 12/12/2026';
+  const BAN = 'launcher 0.4 · 12/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -48,7 +48,7 @@
     try { return await r.json(); } catch (e) { return { loi: 'may_chu' }; }
   }
   const khoaMoi = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  function datNguoi(n) { TK.nguoi = n; luu.ghi(NGUOI, n); veTk(); veTrang(); if (dangMo) chao(dangMo.khung, dangMo.g); }
+  function datNguoi(n) { const doi = !TK.nguoi || TK.nguoi.ma !== n.ma; TK.nguoi = n; luu.ghi(NGUOI, n); veTk(); veTrang(); if (dangMo) chao(dangMo.khung, dangMo.g); if (doi || XH.kenh !== n.kenh) xhKhoiDong(); }
   async function tkKhoiDong() {
     TK.phien = luu.doc(PHIEN, null);
     const cu = luu.doc(NGUOI, null); if (cu) { TK.nguoi = cu; veTk(); }
@@ -109,8 +109,102 @@
   setInterval(guiPhut, 120000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) guiPhut(); });
   window.addEventListener('online', () => { guiPhut(); if (TK.tt !== 'ok') tkKhoiDong(); });
+  // ----- Xã hội (đợt 3): bạn bè, đang online, lời mời, hộp thư. Báo tức thời qua kênh Realtime riêng; kênh hỏng thì hỏi theo nhịp -----
+  const XH = { ban: [], thu: [], chua_doc: 0, cho_nhan: 0, ws: null, kenh: null, daBao: new Set(), moiDang: null, hen: 0, kqTim: '' };
+  const thamSach = (t) => {   // tham số lời mời đi vào địa chỉ game: chỉ khoá chữ thường, giá trị ngắn
+    const o = {}; if (!t || typeof t !== 'object' || Array.isArray(t)) return o;
+    for (const k of Object.keys(t).slice(0, 5)) { const v = t[k]; if (/^[a-z0-9_]{1,16}$/.test(k) && (typeof v === 'string' || typeof v === 'number') && String(v).length <= 64) o[k] = String(v); }
+    return o;
+  };
+  const dangChoi = () => (dangMo && !$('choi').hidden ? dangMo.g.id : null);
+  async function xhNhip() {
+    if (!TK.phien || !TK.nguoi || document.hidden) return;
+    const r = await rpc('bf_nhip', { p_phien: TK.phien, p_choi: dangChoi() });
+    if (r.loi) return;
+    const doiThu = r.chua_doc !== XH.chua_doc, doiBan = r.cho_nhan !== XH.cho_nhan;
+    XH.chua_doc = r.chua_doc; XH.cho_nhan = r.cho_nhan; veSoXh();
+    if (doiThu && r.chua_doc) xhThu();
+    if (tuyen().t === 'ban-be') xhBan();
+  }
+  async function xhThu() {
+    if (!TK.phien) return;
+    const r = await rpc('bf_hop_thu', { p_phien: TK.phien }); if (!r.ds) return;
+    XH.thu = r.ds; XH.chua_doc = r.ds.filter((t) => !t.doc).length; veSoXh();
+    const moi = r.ds.find((t) => t.loai === 'moi_choi' && !t.doc && !XH.daBao.has(t.id) && (!t.het || Date.parse(t.het) > Date.now()));
+    if (moi) { XH.daBao.add(moi.id); hienMoi(moi); }
+    if (r.ds.some((t) => (t.loai === 'ket_ban' || t.loai === 'nhan_ban') && !t.doc) && tuyen().t === 'ban-be') xhBan();
+    if (!$('nganTin').hidden) veNgan();
+  }
+  async function xhBan() {
+    if (!TK.phien) return;
+    const r = await rpc('bf_ban_be', { p_phien: TK.phien }); if (!r.ds) return;
+    const doi = JSON.stringify(r.ds) !== JSON.stringify(XH.ban);
+    XH.ban = r.ds; XH.cho_nhan = r.ds.filter((x) => x.trang === 'cho_toi_nhan').length; veSoXh();
+    if (doi && tuyen().t === 'ban-be' && !(document.activeElement && document.activeElement.id === 'oTimBan')) { const o = $('oTimBan'), v = o ? o.value : ''; veTrang(); if ($('oTimBan')) $('oTimBan').value = v; }
+  }
+  function veSoXh() {
+    document.querySelectorAll('.so-tab').forEach((b) => { b.textContent = XH.cho_nhan; b.hidden = !XH.cho_nhan; });
+    veChamTin();
+  }
+  function xhKenh() {   // nghe tiếng gọi trên kênh riêng của tài khoản
+    const kenh = TK.nguoi && TK.nguoi.kenh;
+    if (kenh === XH.kenh && XH.ws && XH.ws.readyState <= 1) return;
+    if (XH.ws) { try { XH.ws.onclose = null; XH.ws.close(); } catch (e) { /* bỏ qua */ } XH.ws = null; }
+    XH.kenh = kenh; if (!kenh || typeof WebSocket !== 'function') return;
+    const chu = 'realtime:bf:' + kenh; let so = 0, nhip = 0;
+    const ws = XH.ws = new WebSocket(KN.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(KN.key) + '&vsn=1.0.0');
+    const gui = (topic, event, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({ topic, event, payload, ref: String(++so), join_ref: '1' })); };
+    ws.onopen = () => { gui(chu, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { enabled: false }, private: false } }); nhip = setInterval(() => gui('phoenix', 'heartbeat', {}), 25000); };
+    ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (q) { return; } if (m.topic === chu && m.event === 'broadcast') { xhThu(); xhBan(); } };
+    ws.onclose = () => { clearInterval(nhip); if (XH.ws === ws) { XH.ws = null; clearTimeout(XH.hen); XH.hen = setTimeout(xhKenh, 5000); } };
+  }
+  function xhKhoiDong() { XH.daBao = new Set(); XH.thu = []; XH.ban = []; XH.kqTim = ''; xhKenh(); xhNhip(); xhThu(); xhBan(); }
+  setInterval(xhNhip, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { xhNhip(); xhKenh(); } });
+
+  // Lời mời vào game hiện ngay, nổi trên cả màn chơi
+  function hienMoi(t) {
+    const g = gameTheoId(t.noi_dung && t.noi_dung.game), tham = thamSach(t.noi_dung && t.noi_dung.tham);
+    if (!g || !t.tu) return;
+    XH.moiDang = t;
+    $('moiAv').innerHTML = avHtml(t.tu);
+    $('moiChu').textContent = t.tu.ten + ' mời bạn chơi ' + g.ten;
+    $('moiPhu').textContent = (tham.phong ? 'Phòng ' + tham.phong + ' · ' : '') + 'ID ' + t.tu.ma;
+    $('moiNoi').hidden = false;
+  }
+  function vaoMoi(t) {
+    if (!t) return; const g = gameTheoId(t.noi_dung.game); if (!g) return;
+    rpc('bf_thu_doc', { p_phien: TK.phien, p_id: t.id }); t.doc = new Date().toISOString(); XH.chua_doc = Math.max(0, XH.chua_doc - 1); veSoXh();
+    $('moiNoi').hidden = true; $('nganTin').hidden = true;
+    const tham = Object.entries(thamSach(t.noi_dung.tham));
+    moGame(g.id, tham.length ? tham : null);
+  }
+  $('moiVao').addEventListener('click', () => vaoMoi(XH.moiDang));
+  $('moiSau').addEventListener('click', () => { $('moiNoi').hidden = true; });
+
+  // Chọn bạn để mời (game gọi BF.moi_ban). Trả về số bạn đã mời.
+  function chonBan(g, tham) {
+    return new Promise((xong) => {
+      const ds = XH.ban.filter((x) => x.trang === 'ban').sort((a, b) => (b.online - a.online));
+      $('cbPhu').textContent = g.ten + (tham.phong ? ' · phòng ' + tham.phong : '');
+      $('cbDs').innerHTML = ds.length ? ds.map((x) => '<label><input type="checkbox" value="' + esc(x.ma) + '"><span class="av-o' + (x.online ? ' on' : '') + '"><span class="av">' + avHtml(x) + '</span></span><span><b>' + esc(x.ten) + '</b><small class="mo">' + (x.choi ? 'Đang chơi ' + esc((gameTheoId(x.choi) || {}).ten || x.choi) : x.online ? 'Online' : 'Không online') + '</small></span></label>').join('')
+        : '<p class="mo2">Chưa có bạn nào. Vào Bloodflame › Bạn bè để kết bạn bằng ID.</p>';
+      $('cbLoi').textContent = ''; $('cbGui').hidden = !ds.length; $('chonBan').hidden = false;
+      const dong = (kq) => { $('chonBan').hidden = true; $('cbGui').onclick = null; $('cbThoi').onclick = null; xong(kq); };
+      $('cbThoi').onclick = () => dong({ huy: true });
+      $('cbGui').onclick = async () => {
+        const chon = [...$('cbDs').querySelectorAll('input:checked')].map((i) => i.value);
+        if (!chon.length) { $('cbLoi').textContent = 'Chọn ít nhất một bạn.'; return; }
+        $('cbGui').disabled = true; let n = 0, loi = '';
+        for (const ma of chon) { const r = await rpc('bf_moi', { p_phien: TK.phien, p_ma_ban: ma, p_game: g.id, p_tham: tham }); if (r.ok) n++; else loi = r.loi; }
+        $('cbGui').disabled = false;
+        if (!n) { $('cbLoi').textContent = loiChu(loi); return; }
+        bao('Đã mời ' + n + ' bạn'); dong({ da_moi: n });
+      };
+    });
+  }
   const khoaTin = (t) => t.game + '|' + t.ngay + '|' + t.chu;
-  function veChamTin() { const doc = new Set(luu.doc(DOC, [])); $('chamTin').hidden = !(DS.tin || []).some((t) => !doc.has(khoaTin(t))); }
+  function veChamTin() { const doc = new Set(luu.doc(DOC, [])); $('chamTin').hidden = !(XH.chua_doc > 0 || (DS.tin || []).some((t) => !doc.has(khoaTin(t)))); }
 
   // ----- Các trang -----
   const TRANG = ['kham-pha', 'thu-vien', 'ban-be', 'ho-so', 'cai-dat'];
@@ -162,10 +256,18 @@
       + '<p><a class="mo2" href="#g-' + esc(g.id) + '" data-l="trang" data-id="' + esc(g.id) + '">Xem trang game ›</a></p></div></div>';
   }
   function pBanBe() {
-    const n = TK.nguoi;
-    return '<h2>Bạn bè</h2><div class="o the-id"><div><small class="mo">ID của bạn</small><br><code>' + esc(n ? n.ma : '····-····') + '</code></div><button class="nut phu" type="button" data-l="chep-id">' + ic('chep') + 'Sao chép ID</button><p class="mo2" style="flex-basis:100%">Bạn bè tìm bạn bằng ID này.</p></div>'
-      + '<div class="luoi2"><div class="o"><h3>Sắp có</h3><ul><li>Kết bạn bằng ID</li><li>Thấy bạn đang online và chơi game gì</li><li>Mời vào bàn chơi chung bằng một chạm</li></ul><p class="mo">Phần này làm ở đợt 3 của Bloodflame.</p></div>'
-      + '<div class="o"><h3>Rủ bạn chơi ngay</h3><p class="mo2">Gửi link Bloodflame cho bạn bè. Bạn mở link là chơi được, không phải tải gì.</p><button class="nut" type="button" data-l="moi-ban">Gửi link cho bạn</button></div></div>';
+    const n = TK.nguoi, ds = XH.ban, ban = ds.filter((x) => x.trang === 'ban'), cho = ds.filter((x) => x.trang === 'cho_toi_nhan'), gui = ds.filter((x) => x.trang === 'da_gui');
+    const on = ban.filter((x) => x.online).length;
+    const dong = (x, nut, phu) => '<div class="dong"><span class="av-o' + (x.online ? ' on' : '') + '"><span class="av">' + avHtml(x) + '</span></span><span><b>' + esc(x.ten) + '</b>' + phu + '</span>' + nut + '</div>';
+    const trangThai = (x) => x.choi ? '<small class="dang-choi">Đang chơi ' + esc((gameTheoId(x.choi) || {}).ten || x.choi) + '</small>' : '<small>' + (x.online ? 'Online' : 'Không online') + ' · ID ' + esc(x.ma) + '</small>';
+    return '<h2>Bạn bè</h2><div class="luoi2"><div class="o"><div class="the-id"><div><small class="mo">ID của bạn</small><br><code>' + esc(n ? n.ma : '····-····') + '</code></div><button class="nut phu nho" type="button" data-l="chep-id">' + ic('chep') + 'Sao chép</button></div>'
+      + '<p class="mo2">Bạn bè tìm bạn bằng ID này.</p><button class="nut phu" type="button" data-l="moi-ban">Gửi link Bloodflame cho bạn</button></div>'
+      + '<div class="o"><h3>Thêm bạn</h3><p class="mo2">Gõ ID của bạn bè (8 số).</p><div class="tim-ban"><input id="oTimBan" inputmode="numeric" autocomplete="off" placeholder="ví dụ 4821-3709" maxlength="9" aria-label="ID bạn bè"><button class="nut" type="button" data-l="tim-ban">Tìm</button></div><div class="kq-tim" id="kqTim">' + XH.kqTim + '</div></div></div>'
+      + (cho.length ? '<div class="o" style="margin-top:14px"><h3>Lời mời kết bạn (' + cho.length + ')</h3><div class="ds-ban">' + cho.map((x) => dong(x, '<button class="nut nho" type="button" data-l="kb-nhan" data-ma="' + esc(x.ma) + '">Nhận</button><button class="nut nho phu" type="button" data-l="kb-bo" data-ma="' + esc(x.ma) + '">Bỏ</button>', '<small>ID ' + esc(x.ma) + '</small>')).join('') + '</div></div>' : '')
+      + '<div class="o" style="margin-top:14px"><div class="khoi-dau"><h3>Bạn bè</h3><span class="mo">' + on + ' online · ' + ban.length + ' bạn</span></div>'
+      + (ban.length ? '<div class="ds-ban">' + ban.map((x) => dong(x, '<button class="nut nho" type="button" data-l="ru-choi" data-ma="' + esc(x.ma) + '">Rủ chơi</button><button class="nut-chu" type="button" data-l="kb-huy" data-ma="' + esc(x.ma) + '" aria-label="Huỷ kết bạn với ' + esc(x.ten) + '">Huỷ</button>', trangThai(x))).join('') + '</div>'
+        : '<p class="mo2">Chưa có bạn nào. Gửi ID của bạn cho bạn bè, hoặc gõ ID của họ ở ô Thêm bạn.</p>') + '</div>'
+      + (gui.length ? '<div class="o" style="margin-top:14px"><h3>Đã gửi lời mời (' + gui.length + ')</h3><div class="ds-ban">' + gui.map((x) => dong(x, '<button class="nut nho phu" type="button" data-l="kb-huy" data-ma="' + esc(x.ma) + '">Rút lại</button>', '<small>ID ' + esc(x.ma) + ' · chờ nhận lời</small>')).join('') + '</div></div>' : '');
   }
   function pHoSo() {
     const n = TK.nguoi;
@@ -220,7 +322,7 @@
     luu.ghi(GAN, { id, at: Date.now() }); tvThem(id, true);
     if (!dangMo || dangMo.g.id !== id || them) {
       dongGame(true);
-      const u = new URL(g.url, location.href); if (them) for (const [k, v] of them) u.searchParams.set(k, v);
+      const u = new URL(g.url, location.href); if (them) for (const [k, v] of them) if (/^[a-z0-9_]{1,16}$/.test(k) && String(v).length <= 64) u.searchParams.set(k, String(v));
       u.searchParams.set('tu', 'launcher');
       const f = document.createElement('iframe');
       f.src = u.href; f.title = g.ten;
@@ -233,7 +335,7 @@
       dangMo = { g, khung: f };
     }
     dangMo.khung.hidden = false;
-    $('app').hidden = true; $('choi').hidden = false; dongMenu();
+    $('app').hidden = true; $('choi').hidden = false; dongMenu(); setTimeout(xhNhip, 0);
     if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
     try { dangMo.khung.focus(); } catch (e) { /* không sao */ }
   }
@@ -243,7 +345,7 @@
     if (!imLang) veSanh();
   }
   function veSanh() {
-    $('choi').hidden = true; $('app').hidden = false; dongMenu();
+    $('choi').hidden = true; $('app').hidden = false; dongMenu(); setTimeout(xhNhip, 0);
     if (tuyen().t === 'choi') history.replaceState(null, '', location.pathname + location.search + '#kham-pha');
     veTrang(); window.scrollTo(0, 0);
   }
@@ -252,6 +354,7 @@
     if (tu.t === 'choi') { if (!gameTheoId(tu.id)) return; if (!dangMo || dangMo.g.id !== tu.id || $('choi').hidden) moGame(tu.id); return; }
     if (!$('choi').hidden) { $('choi').hidden = true; $('app').hidden = false; dongMenu(); }
     $('timKq').hidden = true; veTrang(); window.scrollTo(0, 0);
+    if (tu.t === 'ban-be') xhBan();   // vào trang Bạn bè thì lấy trạng thái mới nhất
   }
 
   // Cầu nối với game (postMessage, phiên 1). Game nào chưa biết gì về launcher vẫn chạy bình thường.
@@ -274,6 +377,7 @@
     const khe = typeof d.khe === 'string' && /^[a-z0-9_-]{1,24}$/.test(d.khe) ? d.khe : 'chinh';
     if (d.lenh === 'luu_doc') return rpc('bf_luu_doc', { p_phien: TK.phien, p_game: g.id, p_khe: khe });
     if (d.lenh === 'luu_ds') return rpc('bf_luu_ds', { p_phien: TK.phien, p_game: g.id });
+    if (d.lenh === 'moi_ban') { if (!XH.ban.length) await xhBan(); return chonBan(g, thamSach(d.tham)); }
     if (d.lenh === 'luu_ghi') {
       if (typeof d.du_lieu !== 'string') return { loi: 'sai' };
       if (new TextEncoder().encode(d.du_lieu).length > 262144) return { loi: 'qua_lon' };
@@ -415,6 +519,67 @@
     chep(chu, 'Đã chép link mời');
   }
 
+  // ----- Kết bạn, rủ chơi -----
+  async function timBan() {
+    const o = $('oTimBan'), ma = (o.value || '').replace(/\D/g, '');
+    const dat = (h) => { XH.kqTim = h; const k = $('kqTim'); if (k) k.innerHTML = h; };
+    if (ma.length !== 8) { dat('<p class="loi">ID gồm 8 số.</p>'); return; }
+    dat('<p class="mo">Đang tìm…</p>');
+    const r = await rpc('bf_tim', { p_phien: TK.phien, p_ma: ma });
+    if (!r.nguoi) { dat('<p class="loi">' + esc(r.loi === 'khong_thay' ? 'Không có ai mang ID này.' : loiChu(r.loi)) + '</p>'); return; }
+    const x = r.nguoi, q = r.quan_he;
+    const nut = q === 'chinh_minh' ? '<span class="mo">Đây là bạn</span>' : q === 'ban' ? '<span class="huy giu">' + ic('dung') + 'Đã là bạn</span>'
+      : q === 'da_gui' ? '<span class="mo">Đã gửi lời mời</span>' : q === 'cho_toi_nhan' ? '<button class="nut nho" type="button" data-l="kb-nhan" data-ma="' + esc(x.ma) + '">Nhận lời</button>'
+      : '<button class="nut nho" type="button" data-l="kb-gui" data-ma="' + esc(x.ma) + '">' + ic('them') + 'Kết bạn</button>';
+    dat('<div class="ds-ban"><div class="dong"><span class="av">' + avHtml(x) + '</span><span><b>' + esc(x.ten) + '</b><small>ID ' + esc(x.ma) + '</small></span>' + nut + '</div></div>');
+  }
+  async function kbGui(ma) {
+    const r = await rpc('bf_kb_gui', { p_phien: TK.phien, p_ma: ma });
+    if (r.loi) return bao(loiChu(r.loi));
+    bao(r.quan_he === 'ban' ? 'Hai bạn đã là bạn bè' : 'Đã gửi lời mời kết bạn'); await xhBan(); if ($('oTimBan') && $('oTimBan').value) timBan();
+  }
+  async function kbTra(ma, nhan) {
+    const r = await rpc('bf_kb_tra', { p_phien: TK.phien, p_ma: ma, p_nhan: nhan });
+    if (r.loi && r.loi !== 'khong_co_loi_moi') return bao(loiChu(r.loi));
+    bao(nhan ? 'Đã thành bạn bè' : 'Đã bỏ lời mời'); await xhBan(); xhThu();
+  }
+  async function kbHuy(ma) {
+    const x = XH.ban.find((y) => y.ma === ma);
+    if (x && x.trang === 'ban' && !confirmHuy) { confirmHuy = ma; return hop('<h3 id="hopTieuDe">Huỷ kết bạn với ' + esc(x.ten) + '?</h3><p>Hai bạn sẽ không thấy nhau online và không mời nhau vào game được nữa.</p><button class="nut" type="button" data-h="kb-huy">Huỷ kết bạn</button><button class="nut phu" type="button" data-h="dong">Thôi</button>'); }
+    confirmHuy = null; dongHop();
+    const r = await rpc('bf_kb_huy', { p_phien: TK.phien, p_ma: ma }); if (r.loi) return bao(loiChu(r.loi));
+    bao(x && x.trang === 'ban' ? 'Đã huỷ kết bạn' : 'Đã rút lời mời'); xhBan();
+  }
+  let confirmHuy = null;
+  async function ruChoi(ma) {
+    const x = XH.ban.find((y) => y.ma === ma); if (!x) return;
+    const ds = DS.game.filter((g) => !g.sap);
+    if (ds.length > 1 && !ruGame) return hop('<h3 id="hopTieuDe">Rủ ' + esc(x.ten) + ' chơi game nào?</h3>' + ds.map((g) => '<button class="nut phu" type="button" data-h="ru-game" data-id="' + esc(g.id) + '" data-ma="' + esc(ma) + '">' + esc(g.ten) + '</button>').join(''));
+    const g = gameTheoId(ruGame) || ds[0]; ruGame = null; dongHop();
+    const r = await rpc('bf_moi', { p_phien: TK.phien, p_ma_ban: ma, p_game: g.id, p_tham: {} });
+    bao(r.ok ? 'Đã rủ ' + x.ten + ' chơi ' + g.ten : loiChu(r.loi));
+  }
+  let ruGame = null;
+
+  // Ngăn thông báo: lời mời, bạn bè, tin cập nhật
+  function veNgan() {
+    const doc = new Set(luu.doc(DOC, [])), cho = new Set(XH.ban.filter((x) => x.trang === 'cho_toi_nhan').map((x) => x.ma));
+    $('dsThu').innerHTML = XH.thu.map((t) => {
+      const tu = t.tu || { ten: 'Bloodflame', ma: '' }, moi = !t.doc ? ' class="moi"' : '';
+      const dau = '<span class="av" style="width:32px;height:32px;font-size:15px">' + avHtml(tu) + '</span><span><small>' + esc(ngay(t.tao)) + '</small>';
+      if (t.loai === 'ket_ban') return '<li' + moi + '>' + dau + '<b>' + esc(tu.ten) + '</b> (ID ' + esc(tu.ma) + ') muốn kết bạn' + (cho.has(tu.ma) ? '<span class="hanh"><button class="nut nho" type="button" data-l="kb-nhan" data-ma="' + esc(tu.ma) + '">Nhận</button><button class="nut nho phu" type="button" data-l="kb-bo" data-ma="' + esc(tu.ma) + '">Bỏ</button></span>' : '') + '</span></li>';
+      if (t.loai === 'nhan_ban') return '<li' + moi + '>' + dau + '<b>' + esc(tu.ten) + '</b> đã nhận lời kết bạn</span></li>';
+      if (t.loai === 'moi_choi') { const g = gameTheoId(t.noi_dung.game), th = thamSach(t.noi_dung.tham); return '<li' + moi + '>' + dau + '<b>' + esc(tu.ten) + '</b> mời bạn chơi ' + esc(g ? g.ten : t.noi_dung.game) + (th.phong ? ' · phòng ' + esc(th.phong) : '') + (g ? '<span class="hanh"><button class="nut nho" type="button" data-l="moi-vao" data-id="' + esc(t.id) + '">Vào ngay</button></span>' : '') + '</span></li>'; }
+      return '<li' + moi + '>' + dau + esc((t.noi_dung && t.noi_dung.chu) || '') + '</span></li>';
+    }).join('') || '<li class="mo">Chưa có lời mời nào.</li>';
+    $('dsTin').innerHTML = (DS.tin || []).map((t) => dongTin(t, !doc.has(khoaTin(t)))).join('') || '<li>Chưa có tin.</li>';
+  }
+  $('nganTin').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-l]'); if (!b) return;
+    if (b.dataset.l === 'moi-vao') vaoMoi(XH.thu.find((t) => String(t.id) === b.dataset.id));
+    else if (b.dataset.l === 'kb-nhan' || b.dataset.l === 'kb-bo') kbTra(b.dataset.ma, b.dataset.l === 'kb-nhan').then(veNgan);
+  });
+
   // ----- Bấm trong trang và trong hộp thoại -----
   $('trang').addEventListener('click', (e) => {
     const b = e.target.closest('[data-l]'); if (!b) return;
@@ -437,6 +602,11 @@
     else if (l === 'xoa') hopXoa();
     else if (l === 'cai') caiApp();
     else if (l === 'moi-ban') moiBan();
+    else if (l === 'tim-ban') timBan();
+    else if (l === 'kb-gui') kbGui(b.dataset.ma);
+    else if (l === 'kb-nhan' || l === 'kb-bo') kbTra(b.dataset.ma, l === 'kb-nhan');
+    else if (l === 'kb-huy') kbHuy(b.dataset.ma);
+    else if (l === 'ru-choi') ruChoi(b.dataset.ma);
   });
   let emailLienKet = false;
   $('hopNd').addEventListener('click', (e) => {
@@ -453,6 +623,8 @@
     else if (h === 'anh') datAnh(b.dataset.ma);
     else if (h === 'thoat') thoat();
     else if (h === 'xoa') xoa(b);
+    else if (h === 'kb-huy') kbHuy(confirmHuy);
+    else if (h === 'ru-game') { ruGame = b.dataset.id; ruChoi(b.dataset.ma); }
   });
   $('hopNd').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -463,10 +635,11 @@
   $('dmDong').addEventListener('click', () => dongGame());
 
   // ----- Thông báo, tìm kiếm -----
-  $('nutChuong').addEventListener('click', () => {
-    const doc = new Set(luu.doc(DOC, []));
-    $('dsTin').innerHTML = (DS.tin || []).map((t) => dongTin(t, !doc.has(khoaTin(t)))).join('') || '<li>Chưa có thông báo.</li>';
-    luu.ghi(DOC, (DS.tin || []).map(khoaTin)); $('nganTin').hidden = false; veChamTin(); $('nganDong').focus();
+  $('nutChuong').addEventListener('click', async () => {
+    veNgan(); $('nganTin').hidden = false; $('nganDong').focus();
+    luu.ghi(DOC, (DS.tin || []).map(khoaTin));
+    if (XH.chua_doc && TK.phien) { await rpc('bf_thu_doc', { p_phien: TK.phien }); XH.thu.forEach((t) => { if (!t.doc && t.loai !== 'moi_choi') t.doc = 1; }); XH.chua_doc = XH.thu.filter((t) => !t.doc).length; }
+    veChamTin();
   });
   $('nganDong').addEventListener('click', () => { $('nganTin').hidden = true; });
   $('tim').addEventListener('input', () => {
@@ -509,5 +682,5 @@
     tkKhoiDong();
   });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* không có cũng chạy */ });
-  window.__BF = { moGame, veSanh, dongGame, ds: () => DS, dangMo: () => dangMo && dangMo.g.id, tk: () => ({ phien: TK.phien, nguoi: TK.nguoi, cau: TK.cau, tt: TK.tt }), BAN };
+  window.__BF = { xh: () => ({ ban: XH.ban, thu: XH.thu, chua_doc: XH.chua_doc, cho_nhan: XH.cho_nhan, ws: !!(XH.ws && XH.ws.readyState === 1) }), moGame, veSanh, dongGame, ds: () => DS, dangMo: () => dangMo && dangMo.g.id, tk: () => ({ phien: TK.phien, nguoi: TK.nguoi, cau: TK.cau, tt: TK.tt }), BAN };
 }

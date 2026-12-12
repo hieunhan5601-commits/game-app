@@ -43,7 +43,7 @@
     <nav class="ray-ds">
       <a href="#kham-pha" data-tab="kham-pha"><svg class="ic"><use href="#i-kham-pha"/></svg><span>Khám phá</span></a>
       <a href="#thu-vien" data-tab="thu-vien"><svg class="ic"><use href="#i-thu-vien"/></svg><span>Thư viện</span></a>
-      <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span></a>
+      <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span><b class="so-tab" hidden></b></a>
       <a href="#ho-so" data-tab="ho-so"><svg class="ic"><use href="#i-ho-so"/></svg><span>Hồ sơ</span></a>
     </nav>
     <a class="ray-cd" href="#cai-dat" data-tab="cai-dat"><svg class="ic"><use href="#i-cai-dat"/></svg><span>Cài đặt</span></a>
@@ -67,12 +67,12 @@
   <nav class="tab" aria-label="Điều hướng chính">
     <a href="#kham-pha" data-tab="kham-pha"><svg class="ic"><use href="#i-kham-pha"/></svg><span>Khám phá</span></a>
     <a href="#thu-vien" data-tab="thu-vien"><svg class="ic"><use href="#i-thu-vien"/></svg><span>Thư viện</span></a>
-    <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span></a>
+    <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span><b class="so-tab" hidden></b></a>
     <a href="#ho-so" data-tab="ho-so"><svg class="ic"><use href="#i-ho-so"/></svg><span>Hồ sơ</span></a>
   </nav>
 </div>
 
-<aside class="ngan" id="nganTin" hidden aria-label="Thông báo"><div class="ngan-dau"><b>Thông báo</b><button class="nut-tron" id="nganDong" type="button" aria-label="Đóng">×</button></div><ul class="tin" id="dsTin"></ul></aside>
+<aside class="ngan" id="nganTin" hidden aria-label="Thông báo"><div class="ngan-dau"><b>Thông báo</b><button class="nut-tron" id="nganDong" type="button" aria-label="Đóng">×</button></div><h3 class="ngan-muc">Lời mời và bạn bè</h3><ul class="tin" id="dsThu"></ul><h3 class="ngan-muc">Tin cập nhật</h3><ul class="tin" id="dsTin"></ul></aside>
 
 <div id="choi" hidden>
   <div class="khung-game" id="khungGame"></div>
@@ -85,6 +85,8 @@
   </div>
 </div>
 
+<div class="moi-noi" id="moiNoi" hidden role="alertdialog" aria-labelledby="moiChu"><span class="av" id="moiAv"></span><div><b id="moiChu"></b><small id="moiPhu"></small></div><button class="nut nho" id="moiVao" type="button">Vào ngay</button><button class="nut nho phu" id="moiSau" type="button">Để sau</button></div>
+<div class="lop chon-ban" id="chonBan" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="cbTieu"><h3 id="cbTieu">Mời bạn vào chơi</h3><p class="mo2" id="cbPhu"></p><div class="ds-chon" id="cbDs"></div><p class="loi" id="cbLoi"></p><button class="nut" id="cbGui" type="button">Gửi lời mời</button><button class="nut phu" id="cbThoi" type="button">Thôi</button></div></div>
 <div class="lop" id="lop" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="hopTieuDe"><button class="dong" id="hopDong" type="button" aria-label="Đóng">×</button><div id="hopNd"></div></div></div>
 <div class="bao" id="bao" role="status" hidden></div>
 

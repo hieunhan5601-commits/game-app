@@ -8,6 +8,8 @@
  *   BF.luu.giu_may('chinh')            → ghi đè bản máy này lên máy chủ (sau xung_dot)
  *   BF.khi('nguoi' | 'xung_dot' | 'trang_thai', hàm)
  *   BF.ve_sanh()                       → về sảnh Bloodflame (chỉ khi đang trong launcher)
+ *   await BF.moi_ban({ phong: 'ABCD' }) → launcher mở danh sách bạn bè để mời; bạn nhận lời là mở game này kèm ?phong=ABCD
+ *                                        → { da_moi } hoặc { huy } hoặc { loi }. Tham số: tối đa 5 khoá chữ thường, giá trị ≤ 64 ký tự
  * Ngoài launcher (mở thẳng địa chỉ game): mọi hàm vẫn chạy, chỉ lưu trên máy này. Mất mạng: lưu trên máy, có mạng lại tự gửi lên.
  * Không bao giờ thấy khoá đăng nhập: launcher giữ khoá và tự gọi máy chủ thay game, chỉ cho game đọc ghi ngăn của chính nó. */
 (function () {
@@ -44,14 +46,14 @@
       guiCho();
     } else if (d.bf === 'dap' && cho[d.id]) { var c = cho[d.id]; delete cho[d.id]; c(d.kq || { loi: 'sai' }); }
   });
-  function hoi(lenh, a) {
+  function hoi(lenh, a, ms) {
     return sanSang.then(function () {
       if (!nguonLc) return { loi: 'ngoai_launcher' };
       return new Promise(function (ok) {
         var id = ++so; cho[id] = ok;
         var m = { bf: 'hoi', v: 1, id: id, lenh: lenh }; for (var k in a) m[k] = a[k];
         window.parent.postMessage(m, nguonLc);
-        setTimeout(function () { if (cho[id]) { delete cho[id]; ok({ loi: 'mang' }); } }, 20000);
+        setTimeout(function () { if (cho[id]) { delete cho[id]; ok({ loi: 'mang' }); } }, ms || 20000);
       });
     });
   }
@@ -114,6 +116,7 @@
     trang_thai: function () { return trangThai; },
     khi: function (ten, f) { (nghe[ten] = nghe[ten] || []).push(f); },
     ve_sanh: function () { if (nguonLc) window.parent.postMessage({ bf: 've_sanh' }, nguonLc); },
+    moi_ban: function (tham) { return hoi('moi_ban', { tham: tham || {} }, 600000); },
     luu: {
       doc: luuDoc,
       ghi: luuGhi,

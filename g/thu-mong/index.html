@@ -40,6 +40,8 @@
   <div class="mo">ngọn lửa</div>
   <div class="hang"><button id="them1" type="button">+1 lửa</button><button id="them10" type="button">+10</button></div>
   <div class="tt" id="tt"><i></i><span>Đang nối…</span></div>
+  <div class="tt" id="phong" hidden></div>
+  <div class="hang"><button class="phu" id="moiBan" type="button">Mời bạn vào phòng</button></div>
   <div class="hang"><button class="phu" id="taiLai" type="button">Tải lại bản đã lưu</button><button class="phu" id="ve" type="button">Về Bloodflame</button></div>
 </main>
 <div class="lop" id="lop" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="xdTieu"><h2 id="xdTieu">Máy khác vừa lưu</h2><p id="xdChu"></p><button id="giuMayChu" type="button">Giữ bản máy khác</button><button class="phu" id="giuMay" type="button">Giữ bản máy này</button></div></div>
@@ -80,6 +82,14 @@
   $('them10').onclick = () => doi(10);
   $('taiLai').onclick = napBan;
   $('ve').onclick = () => BF.ve_sanh();
+  // Phòng: được mời thì địa chỉ có ?phong=…; tự mở thì tạo mã phòng mới để mời bạn
+  const q = new URLSearchParams(location.search), phongMoi = (q.get('phong') || '').replace(/[^A-Z]/g, '').slice(0, 6);
+  let phong = phongMoi || Array.from({ length: 4 }, () => 'ABCDEGHKLMNPQRSTUVXY'[Math.floor(Math.random() * 20)]).join('');
+  $('phong').hidden = false; $('phong').textContent = phongMoi ? 'Bạn được mời vào phòng ' + phong : 'Phòng của bạn: ' + phong;
+  $('moiBan').onclick = async () => {
+    const r = await BF.moi_ban({ phong });
+    $('phong').textContent = r.da_moi ? 'Đã mời ' + r.da_moi + ' bạn vào phòng ' + phong : r.huy ? 'Phòng của bạn: ' + phong : 'Chưa mời được (' + (r.loi || 'lỗi') + ')';
+  };
   BF.khi('xung_dot', (x) => {
     $('xdChu').textContent = 'Máy khác đã lưu ' + docSo(x.may_chu.du_lieu) + ' lửa lúc ' + gio(x.may_chu.thay) + '. Máy này đang có ' + docSo(x.may.du_lieu) + ' lửa. Giữ bản nào?';
     $('lop').hidden = false;
@@ -89,8 +99,8 @@
   BF.khi('nguoi', (n) => { veNguoi(n, true); napBan(); });   // đổi tài khoản trong launcher thì nạp bản của tài khoản mới
   BF.khi('trang_thai', (t) => { if (t === 'mat_mang') veTt('cho', 'Mất mạng: lưu trên máy, sẽ gửi khi có mạng'); });
   BF.khi('da_gui', (x) => veTt('', 'Đã gửi lên máy chủ · bản ' + x.ban));
-  BF.san().then((s) => { veNguoi(s.nguoi, s.trong_launcher); $('ve').hidden = !s.trong_launcher; napBan(); });
-  window.__THU = { so: () => lua, ban: () => banLuu, tt: () => $('tt').textContent };
+  BF.san().then((s) => { veNguoi(s.nguoi, s.trong_launcher); $('ve').hidden = !s.trong_launcher; $('moiBan').hidden = !s.trong_launcher; napBan(); });
+  window.__THU = { so: () => lua, ban: () => banLuu, tt: () => $('tt').textContent, phong: () => $('phong').textContent };
 }
 </script>
 </body>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0709">
+<title>Quyền riêng tư · Bloodflame</title>
+<link rel="icon" href="img/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0709; color: #f3ece4; font: 16px/1.65 'Be Vietnam Pro', system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 20px) 18px calc(env(safe-area-inset-bottom, 0px) + 40px); }
+  a { color: #ff6b63; }
+  .ve { display: inline-flex; align-items: center; min-height: 44px; color: #b8aca2; text-decoration: none; }
+  h1, h2 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; line-height: 1.05; }
+  h1 { font-size: 44px; margin: 8px 0 4px; }
+  h2 { font-size: 26px; margin: 30px 0 6px; }
+  p, li { color: #d8cec4; }
+  .mo { color: #82766e; }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .o { background: #171113; border-radius: 14px; box-shadow: inset 0 0 0 1px #30252a; padding: 14px 16px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="ve" href="./#cai-dat">‹ Về Bloodflame</a>
+  <h1>Quyền riêng tư</h1>
+  <p class="mo">Cập nhật 12/12/2026</p>
+  <div class="o"><p>Bloodflame không có quảng cáo, không bán dữ liệu và không gắn công cụ theo dõi của bên thứ ba. Trang này kể hết những gì launcher Bloodflame gửi về máy chủ, gửi để làm gì và giữ bao lâu.</p></div>
+
+  <h2>Tài khoản Bloodflame</h2>
+  <p>Lần đầu mở, Bloodflame tạo cho bạn một tài khoản khách. Máy chủ giữ:</p>
+  <ul>
+    <li><b>ID số</b> (ví dụ 4821-3709), <b>tên</b> bạn đặt và <b>ảnh đại diện</b> bạn chọn trong bộ ảnh có sẵn. Bạn không tải ảnh của mình lên.</li>
+    <li><b>Ngày tạo</b> và <b>lần vào gần nhất</b>.</li>
+    <li><b>Khoá phiên</b> của từng máy đang đăng nhập. Máy chủ chỉ giữ dấu băm của khoá, không giữ khoá.</li>
+    <li><b>Mã đăng nhập</b>, nếu bạn tạo: máy chủ chỉ giữ dấu băm, không đọc lại được mã.</li>
+    <li><b>Google</b>, nếu bạn liên kết: mã số tài khoản Google, cùng email đã che bớt để bạn nhận ra. Bloodflame không lấy danh bạ, không đăng gì lên tài khoản Google của bạn.</li>
+    <li><b>Email</b>, nếu bạn liên kết: địa chỉ email, chỉ dùng để gửi mã đăng nhập. Mã 6 số chỉ lưu dấu băm và hết hạn sau 10 phút.</li>
+  </ul>
+
+  <h2>Ai thấy gì</h2>
+  <p>Khi có phần bạn bè, người khác sẽ thấy tên, ảnh và ID của bạn. Email, tài khoản Google, mã đăng nhập thì không ai khác thấy.</p>
+  <p>Khi bạn mở một game trong Bloodflame, launcher gửi cho game đó tên, ảnh, ID và cho biết bạn có phải khách không. Launcher không gửi email hay khoá đăng nhập cho game.</p>
+
+  <h2>Giữ bao lâu</h2>
+  <ul>
+    <li>Tài khoản khách chưa giữ lại (chưa có mã, Google hay email) mà 90 ngày không vào thì tự xoá.</li>
+    <li>Phiên đăng nhập không dùng 180 ngày thì hết hạn và bị xoá.</li>
+    <li>Để chặn tạo tài khoản ồ ạt và chặn dò mã, máy chủ đếm số lần thử theo địa chỉ IP. Bộ đếm giữ tối đa 1 ngày và không gắn với tài khoản.</li>
+  </ul>
+
+  <h2>Xoá tài khoản</h2>
+  <p>Vào <b>Cài đặt › Xoá tài khoản</b>. Hồ sơ, mọi cách đăng nhập và mọi phiên bị xoá ngay trên máy chủ, không lấy lại được.</p>
+
+  <h2>Lưu trên máy bạn</h2>
+  <p>Thư viện game, giờ chơi, tin đã đọc và khoá phiên nằm trong bộ nhớ trình duyệt của bạn. Xoá dữ liệu trang web là xoá hết những thứ này. Tài khoản khách chưa giữ lại cũng mất theo.</p>
+
+  <h2>Nơi lưu và dịch vụ dùng</h2>
+  <ul>
+    <li>Máy chủ đặt trên Supabase (Singapore), trong một vùng dữ liệu riêng chỉ dành cho game Bloodflame.</li>
+    <li>Trang web phục vụ qua GitHub Pages; phông chữ tải từ Google Fonts. Hai dịch vụ này có thể ghi lại địa chỉ IP theo chính sách của họ. Trang không đặt cookie.</li>
+    <li>Đăng nhập Google dùng dịch vụ đăng nhập của Google. Thư gửi mã dùng dịch vụ gửi thư Resend.</li>
+    <li>Mỗi game trong Bloodflame có thể có trang quyền riêng tư của riêng nó.</li>
+  </ul>
+
+  <h2>Hỏi đáp</h2>
+  <p>Có câu hỏi về dữ liệu của bạn, nhắn cho fanpage Bloodflame.</p>
+</main>
+</body>
+</html>

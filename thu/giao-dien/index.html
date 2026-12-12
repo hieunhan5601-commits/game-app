@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0709">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bloodflame">
+<meta name="description" content="Nơi chơi mọi game của Bloodflame: một tài khoản, một biểu tượng trên màn hình chính.">
+<title>Bloodflame</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-kham-pha" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></symbol>
+    <symbol id="i-thu-vien" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.2 5.2l3.8-1 3 15.4-3.8 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-ban-be" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 14.2c2.3.4 3.7 2.4 4 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-ho-so" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c.8-4.4 4-7 8-7s7.2 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cai-dat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-dasharray="3.14 3.14"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-chuong" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-tim" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-choi" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-ve" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chep" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-but" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-dung" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-them" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <aside class="ray" aria-label="Điều hướng chính">
+    <a class="ray-logo" href="#kham-pha" aria-label="Bloodflame"><img src="img/logo.png" alt="Bloodflame" width="180" height="50"><img class="ray-lua" src="img/icon-192.png" alt=""></a>
+    <nav class="ray-ds">
+      <a href="#kham-pha" data-tab="kham-pha"><svg class="ic"><use href="#i-kham-pha"/></svg><span>Khám phá</span></a>
+      <a href="#thu-vien" data-tab="thu-vien"><svg class="ic"><use href="#i-thu-vien"/></svg><span>Thư viện</span></a>
+      <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span></a>
+      <a href="#ho-so" data-tab="ho-so"><svg class="ic"><use href="#i-ho-so"/></svg><span>Hồ sơ</span></a>
+    </nav>
+    <a class="ray-cd" href="#cai-dat" data-tab="cai-dat"><svg class="ic"><use href="#i-cai-dat"/></svg><span>Cài đặt</span></a>
+  </aside>
+
+  <div class="khung">
+    <header class="top">
+      <a class="top-logo" href="#kham-pha" aria-label="Bloodflame"><img src="img/logo.png" alt="Bloodflame" width="150" height="42"></a>
+      <label class="tim"><svg class="ic"><use href="#i-tim"/></svg><input id="tim" type="search" placeholder="Tìm game" autocomplete="off" aria-label="Tìm game"></label>
+      <div class="tim-kq" id="timKq" hidden></div>
+      <div class="top-phai">
+        <button class="nut-tron" id="nutChuong" type="button" aria-label="Thông báo"><svg class="ic"><use href="#i-chuong"/></svg><b class="cham" id="chamTin" hidden></b></button>
+        <a class="nut-tron top-cd" href="#cai-dat" aria-label="Cài đặt"><svg class="ic"><use href="#i-cai-dat"/></svg></a>
+        <a class="chip" id="chipTk" href="#ho-so" aria-label="Hồ sơ của bạn"><span class="av" id="tkAv"></span><span class="tk-chu"><b id="tkTen">…</b><small id="tkPhu"></small></span></a>
+      </div>
+    </header>
+    <div class="dang-mo" id="dangMo" hidden><img id="dmIcon" alt=""><span>Đang mở <b id="dmTen"></b></span><button class="nut nho" id="dmVe" type="button">Quay lại game</button><button class="nut nho phu" id="dmDong" type="button">Đóng</button></div>
+    <main id="trang" tabindex="-1"></main>
+  </div>
+
+  <nav class="tab" aria-label="Điều hướng chính">
+    <a href="#kham-pha" data-tab="kham-pha"><svg class="ic"><use href="#i-kham-pha"/></svg><span>Khám phá</span></a>
+    <a href="#thu-vien" data-tab="thu-vien"><svg class="ic"><use href="#i-thu-vien"/></svg><span>Thư viện</span></a>
+    <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span></a>
+    <a href="#ho-so" data-tab="ho-so"><svg class="ic"><use href="#i-ho-so"/></svg><span>Hồ sơ</span></a>
+  </nav>
+</div>
+
+<aside class="ngan" id="nganTin" hidden aria-label="Thông báo"><div class="ngan-dau"><b>Thông báo</b><button class="nut-tron" id="nganDong" type="button" aria-label="Đóng">×</button></div><ul class="tin" id="dsTin"></ul></aside>
+
+<div id="choi" hidden>
+  <div class="khung-game" id="khungGame"></div>
+  <div class="cho" id="cho" hidden><div class="cho-o"><img id="choIcon" alt=""><b id="choTen"></b><span id="choChu">Đang mở game…</span><i class="vach"><i></i></i></div></div>
+  <button class="tay" id="tay" type="button" aria-label="Menu Bloodflame"><img src="img/icon-192.png" alt=""></button>
+  <div class="tay-menu" id="tayMenu" hidden>
+    <button type="button" data-l="sanh">Về Bloodflame</button>
+    <button type="button" data-l="tai">Tải lại game</button>
+    <button type="button" data-l="dong">Đóng game</button>
+  </div>
+</div>
+
+<div class="lop" id="lop" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="hopTieuDe"><button class="dong" id="hopDong" type="button" aria-label="Đóng">×</button><div id="hopNd"></div></div></div>
+<div class="bao" id="bao" role="status" hidden></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

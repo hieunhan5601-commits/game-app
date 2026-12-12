@@ -10,6 +10,14 @@
  *   BF.ve_sanh()                       → về sảnh Bloodflame (chỉ khi đang trong launcher)
  *   await BF.moi_ban({ phong: 'ABCD' }) → launcher mở danh sách bạn bè để mời; bạn nhận lời là mở game này kèm ?phong=ABCD
  *                                        → { da_moi } hoặc { huy } hoặc { loi }. Tham số: tối đa 5 khoá chữ thường, giá trị ≤ 64 ký tự
+ * Đợt 4 (kho và tiến trình). Mã thành tích, bảng hạng, đồ của game luôn bắt đầu bằng "<mã game>:" (ví dụ thu-mong:lua_100):
+ *   BF.thanh_tich.bao('thu-mong:lua_100', 57) → báo tiến độ (chỉ tăng, không lùi); bộ nối gộp, gửi mức cao nhất mỗi 1,5 giây
+ *   await BF.thanh_tich.ds()           → [{ ma, ten, mo_ta, can, tien, xong, kn, vat_ten }]
+ *   await BF.kho.ds()                  → { ds: [{ ma, ten, mo_ta, hiem, co }], dang_dung: { <chỗ>: <mã đồ> } }
+ *   await BF.kho.dung('lua', 'thu-mong:lua_xanh') → lắp đồ đã có vào một chỗ của game; null để bỏ
+ *   await BF.diem.nop('thu-mong:10s', nhat_ky)    → máy chủ chấm lại nhật ký ván rồi ghi → { diem, tot_nhat, hang, ky } hoặc { loi }
+ *   await BF.diem.bang('thu-mong:10s', { ban })   → { ten, don_vi, ky, ds: [{ id, ten, anh, khung, cap, hang, diem, toi }], toi }
+ *   Game không gửi con số điểm: gửi nhật ký ván (mỗi bảng có hàm chấm riêng ở máy chủ, xem docs/BO_NOI.md mục 7).
  * Ngoài launcher (mở thẳng địa chỉ game): mọi hàm vẫn chạy, chỉ lưu trên máy này. Mất mạng: lưu trên máy, có mạng lại tự gửi lên.
  * Không bao giờ thấy khoá đăng nhập: launcher giữ khoá và tự gọi máy chủ thay game, chỉ cho game đọc ghi ngăn của chính nó. */
 (function () {
@@ -109,6 +117,19 @@
   }
   window.addEventListener('online', guiCho);
 
+  // Thành tích: gộp các lần báo trong 1,5 giây, mỗi thành tích chỉ gửi mức cao nhất (máy chủ cũng chỉ nhận mức tăng)
+  var ttCho = {}, ttDoi = [], ttHen = null;
+  function ttBao(ma, tien) {
+    if (typeof ma !== 'string' || typeof tien !== 'number' || !isFinite(tien)) return Promise.resolve({ loi: 'sai' });
+    ttCho[ma] = Math.max(ttCho[ma] || 0, Math.max(0, Math.floor(tien)));
+    return new Promise(function (ok) { ttDoi.push([ma, ok]); if (!ttHen) ttHen = setTimeout(ttGui, 1500); });
+  }
+  function ttGui() {
+    ttHen = null; var ds = ttCho, doi = ttDoi; ttCho = {}; ttDoi = [];
+    Promise.all(Object.keys(ds).map(function (ma) { return hoi('tt_bao', { ma: ma, tien: ds[ma] }).then(function (r) { return [ma, r]; }); }))
+      .then(function (kq) { var o = {}; kq.forEach(function (x) { o[x[0]] = x[1]; }); doi.forEach(function (x) { x[1](o[x[0]] || { loi: 'sai' }); }); });
+  }
+
   window.BF = {
     phien: 1,
     san: function () { return sanSang.then(function () { return { trong_launcher: !!nguonLc, nguoi: nguoi }; }); },
@@ -117,6 +138,18 @@
     khi: function (ten, f) { (nghe[ten] = nghe[ten] || []).push(f); },
     ve_sanh: function () { if (nguonLc) window.parent.postMessage({ bf: 've_sanh' }, nguonLc); },
     moi_ban: function (tham) { return hoi('moi_ban', { tham: tham || {} }, 600000); },
+    thanh_tich: {
+      bao: ttBao,
+      ds: function () { return hoi('tt_ds', {}).then(function (r) { return r.ds || []; }); },
+    },
+    kho: {
+      ds: function () { return hoi('kho_ds', {}); },
+      dung: function (cho_, vat) { return hoi('kho_dung', { cho: cho_, vat: vat == null ? null : vat }); },
+    },
+    diem: {
+      nop: function (bang, nhat_ky) { return hoi('diem_nop', { bang: bang, nhat_ky: nhat_ky }, 30000); },
+      bang: function (bang, tuy) { return hoi('diem_bang', { bang: bang, ban: !!(tuy && tuy.ban) }); },
+    },
     luu: {
       doc: luuDoc,
       ghi: luuGhi,

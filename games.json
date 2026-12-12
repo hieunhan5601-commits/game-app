@@ -102,7 +102,7 @@
     {
       "id": "thu-mong",
       "ten": "Thử Móng",
-      "cau": "Game thử của Bloodflame: kiểm tài khoản, lưu mây, bộ nối bf.js",
+      "cau": "Game thử của Bloodflame: kiểm tài khoản, lưu mây, bạn bè, thành tích, bảng hạng",
       "loai": "Nội bộ · thử nền",
       "nguoi": "1 người",
       "url": "g/thu-mong/",
@@ -114,6 +114,12 @@
       ],
       "anh": [
         "img/thu_mong_bia.webp"
+      ],
+      "bang": [
+        {
+          "ma": "thu-mong:10s",
+          "ten": "Thử thách 10 giây"
+        }
       ]
     }
   ]

@@ -81,18 +81,23 @@
 <div id="choi" hidden>
   <div class="khung-game" id="khungGame"></div>
   <div class="cho" id="cho" hidden><div class="cho-o"><img id="choIcon" alt=""><b id="choTen"></b><span id="choChu">Đang mở game…</span><i class="vach"><i></i></i></div></div>
+  <div class="xoay-lop" id="choiLop">
   <button class="tay" id="tay" type="button" aria-label="Menu Bloodflame"><img src="img/icon-192.png" alt=""></button>
   <div class="tay-menu" id="tayMenu" hidden>
     <button type="button" data-l="sanh">Về Bloodflame</button>
     <button type="button" data-l="tai">Tải lại game</button>
     <button type="button" data-l="dong">Đóng game</button>
   </div>
+  </div>
 </div>
 
+<div class="xoay-lop lop-tren" id="lopTren">
 <div class="moi-noi" id="moiNoi" hidden role="alertdialog" aria-labelledby="moiChu"><span class="av" id="moiAv"></span><div><b id="moiChu"></b><small id="moiPhu"></small></div><button class="nut nho" id="moiVao" type="button">Vào ngay</button><button class="nut nho phu" id="moiSau" type="button">Để sau</button></div>
 <div class="lop chon-ban" id="chonBan" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="cbTieu"><h3 id="cbTieu">Mời bạn vào chơi</h3><p class="mo2" id="cbPhu"></p><div class="ds-chon" id="cbDs"></div><p class="loi" id="cbLoi"></p><button class="nut" id="cbGui" type="button">Gửi lời mời</button><button class="nut phu" id="cbThoi" type="button">Thôi</button></div></div>
-<div class="lop" id="lop" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="hopTieuDe"><button class="dong" id="hopDong" type="button" aria-label="Đóng">×</button><div id="hopNd"></div></div></div>
 <div class="tb-noi" id="tbNoi" aria-live="polite"></div>
+</div>
+<div class="lop" id="lop" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="hopTieuDe"><button class="dong" id="hopDong" type="button" aria-label="Đóng">×</button><div id="hopNd"></div></div></div>
+
 <div class="ban-moi" id="banMoi" role="status" hidden><span><b>Bloodflame có bản mới</b><small>Tải lại để dùng bản mới nhất</small></span><button class="nut nho" id="banTai" type="button">Tải lại</button><button class="nut-chu" id="banSau" type="button">Để sau</button></div>
 <div class="bao" id="bao" role="status" hidden></div>
 

@@ -5,8 +5,8 @@
   --lua: #e3141f; --lua2: #ff3b33; --vang: #f2c14e; --xanh: #7fd18b;
   --tieu: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --than: 'Be Vietnam Pro', system-ui, sans-serif;
-  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
-  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  --e-t: env(safe-area-inset-top, 0px); --e-r: env(safe-area-inset-right, 0px); --e-b: env(safe-area-inset-bottom, 0px); --e-l: env(safe-area-inset-left, 0px);
+  --st: var(--e-t); --sb: var(--e-b); --sl: var(--e-l); --sr: var(--e-r);
   --ray-r: 220px; --tab-h: 0px;
   color-scheme: dark;
 }
@@ -203,6 +203,14 @@ p { margin: 6px 0; }
 
 /* ----- Màn chơi: game trọn màn, tay cầm ở mép trái ----- */
 #choi { position: fixed; inset: 0; background: #000; z-index: 50; }
+/* Một luật xoay (13/12, Founder: "lỗi hiển thị ngang dọc lung tung"): game tự xoay khi máy cầm dọc (TLVQ quay #app 90° theo chiều kim đồng hồ)
+   thì báo launcher { bf: 'huong', xoay: 90 }; mọi thứ của launcher nằm trên game (tay cầm, menu, lời mời, mời bạn, thông báo nổi) quay cùng chiều.
+   Hai lớp .xoay-lop: #choiLop (trong màn chơi) và #lopTren (trên cả màn). Mép trái lớp xoay là mép trên của máy: đổi chỗ vùng an toàn như TLVQ. */
+.xoay-lop { position: absolute; inset: 0; pointer-events: none; }
+.xoay-lop > * { pointer-events: auto; }
+.lop-tren { position: fixed; z-index: 58; }
+html.game-xoay .xoay-lop { inset: auto; left: 0; top: 0; width: var(--lh, 100vh); height: var(--lw, 100vw); transform-origin: 0 0; transform: rotate(90deg) translateY(-100%);
+  --st: var(--e-r); --sr: var(--e-b); --sb: var(--e-l); --sl: var(--e-t); --tab-h: 0px; }
 .khung-game { position: absolute; inset: 0; }
 .khung-game iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 .khung-game iframe[hidden] { display: none; }

@@ -675,24 +675,24 @@
       dangMo = { g, khung: f };
     }
     dangMo.khung.hidden = false;
-    $('app').hidden = true; $('choi').hidden = false; dongMenu(); setTimeout(xhNhip, 0);
+    $('app').hidden = true; $('choi').hidden = false; dongMenu(); apXoay(); setTimeout(xhNhip, 0);
     if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
     try { dangMo.khung.focus(); } catch (e) { /* không sao */ }
   }
   function dongGame(imLang) {
     if (dangMo) { dangMo.khung.remove(); dangMo = null; }
-    $('cho').hidden = true;
+    $('cho').hidden = true; apXoay();
     if (!imLang) veSanh();
   }
   function veSanh() {
-    $('choi').hidden = true; $('app').hidden = false; dongMenu(); setTimeout(xhNhip, 0);
+    $('choi').hidden = true; $('app').hidden = false; dongMenu(); apXoay(); setTimeout(xhNhip, 0);
     if (tuyen().t === 'choi') history.replaceState(null, '', location.pathname + location.search + '#kham-pha');
     veTrang(); window.scrollTo(0, 0);
   }
   function theoDiaChi() {
     const tu = tuyen();
     if (tu.t === 'choi') { if (!gameTheoId(tu.id)) return; if (!dangMo || dangMo.g.id !== tu.id || $('choi').hidden) moGame(tu.id); return; }
-    if (!$('choi').hidden) { $('choi').hidden = true; $('app').hidden = false; dongMenu(); }
+    if (!$('choi').hidden) { $('choi').hidden = true; $('app').hidden = false; dongMenu(); apXoay(); }
     $('timKq').hidden = true; veTrang(); window.scrollTo(0, 0);
     if (tu.t === 'ban-be') xhBan();   // vào trang Bạn bè thì lấy trạng thái mới nhất
     if (tu.t === 'quan-tri') qtNap();
@@ -707,6 +707,7 @@
     if (!dangMo || e.source !== dangMo.khung.contentWindow || e.origin !== goc(dangMo.g.url)) return;
     const d = e.data || {}, f = dangMo.khung, g = dangMo.g;
     if (d.bf === 've_sanh') veSanh();
+    else if (d.bf === 'huong') { dangMo.xoay = +d.xoay === 90; apXoay(); }
     else if (d.bf === 'hoi_nguoi') chao(f, g);
     else if (d.bf === 'loi') ghiLoi(g.id, d.chu, d.cho, g.ban || '');
     else if (d.bf === 'hoi' && Number.isInteger(d.id)) xuLyHoi(d, g).then((kq) => { try { f.contentWindow.postMessage({ bf: 'dap', id: d.id, kq }, goc(g.url)); } catch (er) { /* game đã đóng */ } });
@@ -760,16 +761,21 @@
   {
     const tay = $('tay'); let bat = null, keo = false;
     tay.style.top = luu.doc('bf_tay', 42) + '%';
-    tay.addEventListener('pointerdown', (e) => { bat = { y: e.clientY, top: tay.offsetTop }; keo = false; tay.setPointerCapture(e.pointerId); });
+    tay.addEventListener('pointerdown', (e) => { bat = { x: e.clientX, y: e.clientY, top: tay.offsetTop }; keo = false; tay.setPointerCapture(e.pointerId); });
     tay.addEventListener('pointermove', (e) => {
-      if (!bat) return; const dy = e.clientY - bat.y;
+      if (!bat) return; const dy = gameXoay() ? bat.x - e.clientX : e.clientY - bat.y;   // lớp xoay 90°: "xuống" của lớp là sang trái trên máy
       if (Math.abs(dy) > 6) { keo = true; tay.classList.add('keo'); dongMenu(); }
-      if (keo) { const h = $('choi').clientHeight; const t = Math.max(8, Math.min(h - 44, bat.top + dy)); tay.style.top = (100 * t / h) + '%'; }
+      if (keo) { const h = $('choiLop').clientHeight; const t = Math.max(8, Math.min(h - 44, bat.top + dy)); tay.style.top = (100 * t / h) + '%'; }
     });
     tay.addEventListener('pointerup', () => { if (keo) luu.ghi('bf_tay', parseFloat(tay.style.top)); else moMenu(); bat = null; keo = false; tay.classList.remove('keo'); });
     tay.addEventListener('pointercancel', () => { bat = null; keo = false; tay.classList.remove('keo'); });
   }
-  function moMenu() { const m = $('tayMenu'); if (!m.hidden) return dongMenu(); m.style.top = Math.min($('tay').offsetTop, $('choi').clientHeight - 160) + 'px'; m.hidden = false; }
+  function moMenu() { const m = $('tayMenu'); if (!m.hidden) return dongMenu(); m.style.top = Math.min($('tay').offsetTop, $('choiLop').clientHeight - 160) + 'px'; m.hidden = false; }
+  // Hướng màn: game báo đang tự xoay (máy cầm dọc, game chơi ngang) thì lớp của launcher trên game xoay theo; về sảnh thì sảnh đứng như thường
+  const gameXoay = () => document.documentElement.classList.contains('game-xoay');
+  function apXoay() { const x = !!(dangMo && dangMo.xoay && !$('choi').hidden); if (x !== gameXoay()) { document.documentElement.classList.toggle('game-xoay', x); dongMenu(); } }
+  const doKhung = () => { const r = document.documentElement.style; r.setProperty('--lw', innerWidth + 'px'); r.setProperty('--lh', innerHeight + 'px'); };
+  addEventListener('resize', doKhung); doKhung();
   function dongMenu() { $('tayMenu').hidden = true; }
   $('tayMenu').addEventListener('click', (e) => {
     const b = e.target.closest('button'), l = b && b.dataset.l;

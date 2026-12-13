@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Thử Móng · Bloodflame</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --lua: #e3141f; --vang: #f2c14e; --xanh: #7fd18b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 30%, #2a0d10, #0a0709 65%); color: #f3ece4; font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px); text-align: center; }
+  h1 { margin: 0; font: 800 34px/1 'Barlow Condensed', sans-serif; }
+  .mo { color: #82766e; font-size: 13px; }
+  .nguoi { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 99px; background: #171113; box-shadow: inset 0 0 0 1px #30252a; }
+  .nguoi img, .nguoi .chu { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; image-rendering: pixelated; background: #201719; display: grid; place-items: center; font: 700 18px 'Barlow Condensed', sans-serif; }
+  .nguoi b { display: block; text-align: left; }
+  .nguoi small { display: block; color: #b8aca2; font-size: 12px; text-align: left; }
+  .so { font: 800 96px/1 'Barlow Condensed', sans-serif; color: var(--vang); text-shadow: 0 0 30px rgba(227, 20, 31, .5); }
+  .hang { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; font: 700 20px 'Barlow Condensed', sans-serif; color: #fff; background: var(--lua); cursor: pointer; }
+  button.phu { background: #201719; color: #f3ece4; box-shadow: inset 0 0 0 1px #46363c; }
+  .tt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; background: #201719; }
+  .tt i { width: 8px; height: 8px; border-radius: 50%; background: var(--xanh); }
+  .tt.cho i { background: var(--vang); } .tt.ngoai i { background: #82766e; }
+  .lop { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .7); }
+  .hop { width: min(100%, 420px); padding: 18px; border-radius: 16px; background: #171113; box-shadow: inset 0 0 0 1px #30252a; }
+  .hop h2 { margin: 0 0 6px; font: 700 26px 'Barlow Condensed', sans-serif; }
+  .hop button { width: 100%; margin-top: 8px; }
+  [hidden] { display: none !important; }
+  .so.xanh { color: #7fd3ff; text-shadow: 0 0 30px rgba(60, 150, 255, .6); }
+  .khoi { width: min(100%, 420px); padding: 14px; border-radius: 16px; background: #171113; box-shadow: inset 0 0 0 1px #30252a; }
+  .khoi h2 { margin: 0 0 4px; font: 700 24px 'Barlow Condensed', sans-serif; }
+  #cham10 { width: 100%; min-height: 110px; font-size: 30px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  #cham10:disabled { opacity: .5; }
+  .dong-hang { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-radius: 8px; font-size: 14px; }
+  .dong-hang.toi { background: #2a1a1c; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mo">Game thử của Bloodflame · kiểm tài khoản, lưu mây, bộ nối, thành tích, bảng hạng</div>
+  <h1>Thử Móng</h1>
+  <div class="nguoi" id="nguoi"><span class="chu">?</span><span><b>Đang nối…</b><small></small></span></div>
+  <div class="so" id="so" aria-live="polite">0</div>
+  <div class="mo">ngọn lửa</div>
+  <div class="hang"><button id="them1" type="button">+1 lửa</button><button id="them10" type="button">+10</button></div>
+  <div class="tt" id="tt"><i></i><span>Đang nối…</span></div>
+  <div class="tt" id="phong" hidden></div>
+  <div class="hang"><button class="phu" id="moiBan" type="button">Mời bạn vào phòng</button></div>
+  <div class="hang"><button class="phu" id="taiLai" type="button">Tải lại bản đã lưu</button><button class="phu" id="ve" type="button">Về Bloodflame</button></div>
+  <div class="hang" id="dongXanh" hidden><button class="phu" id="lapXanh" type="button">Lắp Ngọn lửa xanh</button></div>
+  <div class="mo" id="ttLua"></div>
+  <section class="khoi" id="khoi10" hidden>
+    <h2>Thử thách 10 giây</h2>
+    <div class="mo" id="chu10">Chạm càng nhiều càng tốt trong 10 giây. Máy chủ chấm lại từng lần chạm rồi mới ghi điểm.</div>
+    <button id="cham10" type="button">Bắt đầu</button>
+    <div id="kq10" aria-live="polite"></div>
+    <div id="bang10"></div>
+  </section>
+</main>
+<div class="lop" id="lop" hidden><div class="hop" role="dialog" aria-modal="true" aria-labelledby="xdTieu"><h2 id="xdTieu">Máy khác vừa lưu</h2><p id="xdChu"></p><button id="giuMayChu" type="button">Giữ bản máy khác</button><button class="phu" id="giuMay" type="button">Giữ bản máy này</button></div></div>
+<script src="../../sdk/bf-1.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  let lua = 0, hen = 0, banLuu = 0;
+  const gio = (t) => { if (!t) return ''; const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const docSo = (s) => { try { return Math.max(0, Math.floor(JSON.parse(s).lua) || 0); } catch (e) { return 0; } };
+  function ve() { $('so').textContent = lua; }
+  function veTt(loai, chu) { const t = $('tt'); t.className = 'tt ' + loai; t.querySelector('span').textContent = chu; }
+  function veNguoi(n, trong) {
+    const el = $('nguoi');
+    el.innerHTML = (n && n.anh ? '<img alt="">' : '<span class="chu"></span>') + '<span><b></b><small></small></span>';
+    if (n && n.anh) el.querySelector('img').src = n.anh; else el.querySelector('.chu').textContent = n ? n.ten.charAt(0).toUpperCase() : '?';
+    el.querySelector('b').textContent = n ? n.ten : (trong ? 'Chưa vào tài khoản' : 'Mở ngoài Bloodflame');
+    el.querySelector('small').textContent = n ? 'ID ' + n.id + (n.khach ? ' · khách' : '') : (trong ? '' : 'chỉ lưu trên máy này');
+  }
+  async function napBan() {
+    const b = await BF.luu.doc('chinh');
+    lua = b ? docSo(b.du_lieu) : 0; banLuu = b ? b.ban : 0; ve();
+    const t = BF.trang_thai();
+    if (t === 'ngoai_launcher') veTt('ngoai', 'Ngoài Bloodflame: chỉ lưu trên máy này');
+    else if (b && b.cho) veTt('cho', 'Chưa gửi được, sẽ gửi khi có mạng');
+    else if (b) veTt('', 'Đã lưu lên máy chủ · bản ' + b.ban + ' · ' + gio(b.thay));
+    else veTt('', 'Chưa có bản lưu');
+  }
+  async function luu() {
+    const r = await BF.luu.ghi(JSON.stringify({ lua, luc: new Date().toISOString() }), { khe: 'chinh' });
+    if (r.ok && r.ban) { banLuu = r.ban; veTt('', 'Đã lưu lên máy chủ · bản ' + r.ban + ' · ' + gio(Date.now())); }
+    else if (r.ok && r.cho) veTt('cho', 'Mất mạng: đã lưu trên máy, sẽ gửi khi có mạng');
+    else if (r.ok && r.chi_tren_may) veTt('ngoai', 'Ngoài Bloodflame: chỉ lưu trên máy này');
+    else if (r.loi && r.loi !== 'xung_dot') veTt('cho', 'Chưa lưu được (' + r.loi + ')');
+  }
+  const doi = (n) => { lua += n; ve(); clearTimeout(hen); veTt('cho', 'Đang lưu…'); hen = setTimeout(luu, 600); baoTt(); };
+  // Thành tích "Trăm ngọn lửa": báo số lửa hiện có, bộ nối tự gộp; máy chủ chỉ nhận mức tăng
+  async function baoTt() {
+    const r = await BF.thanh_tich.bao('thu-mong:lua_100', lua);
+    if (r && r.tt) $('ttLua').textContent = r.tt.xong ? 'Đã đạt thành tích Trăm ngọn lửa' : 'Thành tích Trăm ngọn lửa: ' + r.tt.tien + '/100';
+    if (r && r.tt && r.tt.xong && !coXanh) napKho();   // vừa đạt: có Ngọn lửa xanh để lắp
+  }
+  // Đồ trong game: Ngọn lửa xanh (thưởng của thành tích). Có thì cho lắp, lắp rồi thì số lửa đổi màu
+  let xanh = false, coXanh = false;
+  function veXanh() { $('so').classList.toggle('xanh', xanh); $('dongXanh').hidden = !coXanh; $('lapXanh').textContent = xanh ? 'Bỏ Ngọn lửa xanh' : 'Lắp Ngọn lửa xanh'; }
+  async function napKho() {
+    const k = await BF.kho.ds(); if (!k || !k.ds) return;
+    coXanh = k.ds.some((v) => v.ma === 'thu-mong:lua_xanh' && v.co); xanh = k.dang_dung && k.dang_dung.lua === 'thu-mong:lua_xanh'; veXanh();
+  }
+  $('lapXanh').onclick = async () => { const r = await BF.kho.dung('lua', xanh ? null : 'thu-mong:lua_xanh'); if (r && r.ok) { xanh = !xanh; veXanh(); } };
+  // Thử thách 10 giây: ghi mốc từng lần chạm, hết giờ thì nộp nhật ký cho máy chủ chấm
+  let bd = 0, moc = [], hen10 = 0;
+  async function veBang() {
+    const b = await BF.diem.bang('thu-mong:10s'); if (!b || !b.ds) return;
+    const el = $('bang10'); el.textContent = '';
+    b.ds.slice(0, 5).forEach((x) => { const d = document.createElement('div'); d.className = 'dong-hang' + (x.toi ? ' toi' : ''); d.textContent = x.hang + '. ' + x.ten + ' · ' + x.diem; el.appendChild(d); });
+    if (!b.ds.length) el.textContent = 'Tuần này chưa ai có điểm.';
+  }
+  async function het10() {
+    const nk = { cham: moc.slice() }; bd = 0; $('cham10').disabled = true; $('cham10').textContent = moc.length + ' lần';
+    $('kq10').textContent = 'Đang gửi máy chủ chấm…';
+    const r = await BF.diem.nop('thu-mong:10s', nk);
+    $('kq10').textContent = r && r.diem !== undefined ? 'Máy chủ chấm: ' + r.diem + ' lần chạm · tốt nhất tuần ' + r.tot_nhat + ' · hạng ' + r.hang : 'Chưa ghi được điểm (' + ((r && r.loi) || 'lỗi') + ')';
+    setTimeout(() => { $('cham10').disabled = false; $('cham10').textContent = 'Chơi lại'; }, 1200);
+    veBang();
+  }
+  $('cham10').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!bd) { bd = performance.now(); moc = []; $('kq10').textContent = ''; hen10 = setTimeout(het10, 10000); $('cham10').textContent = 'Chạm!'; return; }
+    const t = Math.round(performance.now() - bd); if (t <= 10000) { moc.push(t); $('cham10').textContent = String(moc.length); }
+  });
+  $('them1').onclick = () => doi(1);
+  $('them10').onclick = () => doi(10);
+  $('taiLai').onclick = napBan;
+  $('ve').onclick = () => BF.ve_sanh();
+  // Phòng: được mời thì địa chỉ có ?phong=…; tự mở thì tạo mã phòng mới để mời bạn
+  const q = new URLSearchParams(location.search), phongMoi = (q.get('phong') || '').replace(/[^A-Z]/g, '').slice(0, 6);
+  let phong = phongMoi || Array.from({ length: 4 }, () => 'ABCDEGHKLMNPQRSTUVXY'[Math.floor(Math.random() * 20)]).join('');
+  $('phong').hidden = false; $('phong').textContent = phongMoi ? 'Bạn được mời vào phòng ' + phong : 'Phòng của bạn: ' + phong;
+  $('moiBan').onclick = async () => {
+    const r = await BF.moi_ban({ phong });
+    $('phong').textContent = r.da_moi ? 'Đã mời ' + r.da_moi + ' bạn vào phòng ' + phong : r.huy ? 'Phòng của bạn: ' + phong : 'Chưa mời được (' + (r.loi || 'lỗi') + ')';
+  };
+  BF.khi('xung_dot', (x) => {
+    $('xdChu').textContent = 'Máy khác đã lưu ' + docSo(x.may_chu.du_lieu) + ' lửa lúc ' + gio(x.may_chu.thay) + '. Máy này đang có ' + docSo(x.may.du_lieu) + ' lửa. Giữ bản nào?';
+    $('lop').hidden = false;
+  });
+  $('giuMayChu').onclick = async () => { $('lop').hidden = true; const b = await BF.luu.giu_may_chu('chinh'); if (b) { lua = docSo(b.du_lieu); banLuu = b.ban; ve(); veTt('', 'Đã nhận bản máy khác · bản ' + b.ban); } };
+  $('giuMay').onclick = async () => { $('lop').hidden = true; const r = await BF.luu.giu_may('chinh'); if (r && r.ban) veTt('', 'Đã giữ bản máy này · bản ' + r.ban); };
+  BF.khi('nguoi', (n) => { veNguoi(n, true); napBan(); });   // đổi tài khoản trong launcher thì nạp bản của tài khoản mới
+  BF.khi('trang_thai', (t) => { if (t === 'mat_mang') veTt('cho', 'Mất mạng: lưu trên máy, sẽ gửi khi có mạng'); });
+  BF.khi('da_gui', (x) => veTt('', 'Đã gửi lên máy chủ · bản ' + x.ban));
+  BF.san().then((s) => { veNguoi(s.nguoi, s.trong_launcher); $('ve').hidden = !s.trong_launcher; $('moiBan').hidden = !s.trong_launcher; $('khoi10').hidden = !s.trong_launcher; napBan(); if (s.trong_launcher) { napKho(); veBang(); } });
+  BF.khi('nguoi', () => { napKho(); veBang(); });
+  window.__THU = { so: () => lua, ban: () => banLuu, tt: () => $('tt').textContent, phong: () => $('phong').textContent, xanh: () => xanh, coXanh: () => coXanh, kq10: () => $('kq10').textContent, bang10: () => $('bang10').textContent, ttLua: () => $('ttLua').textContent, napKho };
+}
+</script>
+</body>
+</html>

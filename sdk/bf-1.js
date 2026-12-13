@@ -18,7 +18,10 @@
  *   await BF.diem.nop('thu-mong:10s', nhat_ky)    → máy chủ chấm lại nhật ký ván rồi ghi → { diem, tot_nhat, hang, ky } hoặc { loi }
  *   await BF.diem.bang('thu-mong:10s', { ban })   → { ten, don_vi, ky, ds: [{ id, ten, anh, khung, cap, hang, diem, toi }], toi }
  *   Game không gửi con số điểm: gửi nhật ký ván (mỗi bảng có hàm chấm riêng ở máy chủ, xem docs/BO_NOI.md mục 7).
+ * Đợt 5: lỗi JavaScript của game (error, unhandledrejection) tự chuyển lên nhật ký lỗi của launcher khi chạy trong launcher.
  * Ngoài launcher (mở thẳng địa chỉ game): mọi hàm vẫn chạy, chỉ lưu trên máy này. Mất mạng: lưu trên máy, có mạng lại tự gửi lên.
+ * 13/12: bản sao trên máy tách theo tài khoản (bf_luu1_<ID>_<khe>): hai người dùng chung một máy không thấy bản lưu của nhau.
+ *   Đổi tài khoản trong lúc game đang mở: bộ nối phát 'nguoi', game nên tải lại để đọc bản lưu của tài khoản mới.
  * Không bao giờ thấy khoá đăng nhập: launcher giữ khoá và tự gọi máy chủ thay game, chỉ cho game đọc ghi ngăn của chính nó. */
 (function () {
   'use strict';
@@ -33,15 +36,16 @@
   function datTrangThai(t) { if (t !== trangThai) { trangThai = t; phat('trang_thai', t); } }
   function doc(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function ghi(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
-  var guong = function (khe) { return 'bf_luu1_' + khe; };   // bản sao trên máy: { du_lieu, ban (bản máy chủ đã xác nhận), thay, cho (chưa gửi được) }
+  var tienTo = function () { return 'bf_luu1_' + (nguoi && nguoi.id ? nguoi.id + '_' : ''); };
+  var guong = function (khe) { return tienTo() + khe; };   // bản sao trên máy, riêng từng tài khoản: { du_lieu, ban (bản máy chủ đã xác nhận), thay, cho (chưa gửi được) }
   function khe_(k) { return typeof k === 'string' && /^[a-z0-9_-]{1,24}$/.test(k) ? k : 'chinh'; }
 
-  var giai = null;
+  var giai = null, daSan = false;
   var sanSang = new Promise(function (ok) {
-    if (!trongKhung) { ok(); return; }
+    if (!trongKhung) { daSan = true; ok(); return; }
     giai = ok;
     try { window.parent.postMessage({ bf: 'hoi_nguoi' }, '*'); } catch (e) { /* bỏ qua */ }
-    setTimeout(function () { if (giai) { giai = null; datTrangThai('ngoai_launcher'); ok(); } }, 2500);
+    setTimeout(function () { if (giai) { giai = null; daSan = true; datTrangThai('ngoai_launcher'); ok(); } }, 2500);
   });
   window.addEventListener('message', function (e) {
     if (!trongKhung || e.source !== window.parent || LAUNCHER.indexOf(e.origin) < 0) return;
@@ -49,7 +53,7 @@
     if (d.bf === 'chao') {
       var dau = !nguonLc; nguonLc = e.origin; var cu = nguoi && nguoi.id; nguoi = d.nguoi || null; mangLc = d.mang !== false;
       datTrangThai(mangLc ? 'trong_launcher' : 'mat_mang');
-      if (giai) { var g = giai; giai = null; g(); }
+      if (giai) { var g = giai; giai = null; daSan = true; g(); }
       if (!dau && (nguoi && nguoi.id) !== cu) phat('nguoi', nguoi);
       guiCho();
     } else if (d.bf === 'dap' && cho[d.id]) { var c = cho[d.id]; delete cho[d.id]; c(d.kq || { loi: 'sai' }); }
@@ -67,8 +71,8 @@
   }
 
   function luuDoc(k) {
-    var khe = khe_(k), g = doc(guong(khe));
-    return hoi('luu_doc', { khe: khe }).then(function (r) {
+    var khe = khe_(k), g = null;
+    return sanSang.then(function () { g = doc(guong(khe)); return hoi('luu_doc', { khe: khe }); }).then(function (r) {
       if (r.co) {
         if (g && g.cho && g.ban === r.ban) { guiCho(); return { du_lieu: g.du_lieu, ban: g.ban, thay: g.thay, nguon: 'may', cho: true }; }   // máy này có bản mới hơn chưa gửi
         if (g && g.cho && g.ban !== r.ban) { var xd = { khe: khe, may_chu: { du_lieu: r.du_lieu, ban: r.ban, thay: r.thay }, may: { du_lieu: g.du_lieu, thay: g.thay } }; phat('xung_dot', xd); return { du_lieu: r.du_lieu, ban: r.ban, thay: r.thay, nguon: 'may_chu', xung_dot: xd }; }
@@ -82,6 +86,7 @@
     });
   }
   function luuGhi(chuoi, tuy) {
+    if (!daSan) return sanSang.then(function () { return luuGhi(chuoi, tuy); });   // chưa biết tài khoản: chờ launcher chào (tối đa 2,5 giây)
     tuy = tuy || {}; var khe = khe_(tuy.khe);
     if (typeof chuoi !== 'string') return Promise.resolve({ loi: 'sai', chu: 'BF.luu.ghi nhận chuỗi; dùng JSON.stringify' });
     var g = doc(guong(khe)) || { ban: 0 };
@@ -99,9 +104,11 @@
   var hen = null, dangGui = {};
   function henGui() { if (!hen) hen = setTimeout(function () { hen = null; guiCho(); }, 30000); }
   function guiCho() {   // gửi các bản lưu còn chờ (mất mạng lúc ghi); máy khác đã ghi trước thì báo xung_dot cho game chọn
-    if (!nguonLc) return;
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i); if (!k || k.indexOf('bf_luu1_') !== 0) continue;
+    if (!nguonLc || !nguoi || !nguoi.id) return;
+    var tt = tienTo(), ds = [];
+    for (var i = 0; i < localStorage.length; i++) { var k0 = localStorage.key(i); if (k0 && k0.indexOf(tt) === 0 && khe_(k0.slice(tt.length)) === k0.slice(tt.length)) ds.push(k0); }
+    for (var j = 0; j < ds.length; j++) {
+      var k = ds[j];
       (function (khe, g) {
         if (!g || !g.cho || g.xung || dangGui[khe]) return;
         dangGui[khe] = true;
@@ -112,10 +119,22 @@
           else if (r.loi === 'xung_dot') { g.xung = true; ghi(guong(khe), g); phat('xung_dot', { khe: khe, may_chu: { du_lieu: r.du_lieu, ban: r.ban, thay: r.thay }, may: { du_lieu: g.du_lieu, thay: g.thay } }); }
           else if (r.loi === 'mang' || r.loi === 'may_chu') { datTrangThai('mat_mang'); henGui(); }
         });
-      })(k.slice(8), doc(k));
+      })(k.slice(tt.length), doc(k));
     }
   }
   window.addEventListener('online', guiCho);
+
+  // Lỗi của game: trong launcher thì chuyển lên để vào nhật ký lỗi chung (không gắn tài khoản), mỗi lần mở tối đa 10 lỗi
+  var loiDa = 0;
+  function baoLoi(chu, cho) {
+    if (!nguonLc || !chu || loiDa >= 10 || /^Script error\.?$/.test(String(chu))) return;
+    loiDa++;
+    try { window.parent.postMessage({ bf: 'loi', chu: String(chu).slice(0, 300), cho: String(cho || '').slice(0, 600) }, nguonLc); } catch (e) { /* bỏ qua */ }
+  }
+  if (trongKhung) {
+    window.addEventListener('error', function (e) { baoLoi(e.message, (e.filename || '') + ':' + e.lineno + ':' + e.colno + (e.error && e.error.stack ? '\n' + e.error.stack : '')); });
+    window.addEventListener('unhandledrejection', function (e) { var r = e.reason; baoLoi(r && r.message ? r.message : String(r), r && r.stack ? r.stack : ''); });
+  }
 
   // Thành tích: gộp các lần báo trong 1,5 giây, mỗi thành tích chỉ gửi mức cao nhất (máy chủ cũng chỉ nhận mức tăng)
   var ttCho = {}, ttDoi = [], ttHen = null;
@@ -159,8 +178,7 @@
         return hoi('luu_doc', { khe: khe }).then(function (r) { if (r.co) { ghi(guong(khe), { du_lieu: r.du_lieu, ban: r.ban, thay: r.thay, cho: false }); return { du_lieu: r.du_lieu, ban: r.ban, thay: r.thay, nguon: 'may_chu' }; } return null; });
       },
       giu_may: function (k) {   // ghi đè bản máy này lên máy chủ
-        var khe = khe_(k), g = doc(guong(khe)); if (!g) return Promise.resolve(null);
-        return luuGhi(g.du_lieu, { khe: khe, ep: true });
+        return sanSang.then(function () { var khe = khe_(k), g = doc(guong(khe)); if (!g) return null; return luuGhi(g.du_lieu, { khe: khe, ep: true }); });
       },
     },
   };

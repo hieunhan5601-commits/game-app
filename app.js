@@ -1,9 +1,10 @@
 // Bloodflame launcher 0.5: giao diện kiểu cửa hàng game (Khám phá, Thư viện, Bạn bè, Hồ sơ, trang từng game), tài khoản Bloodflame (đợt 1),
-// lưu mây (đợt 2), bạn bè và lời mời (đợt 3), cấp, quà và nhiệm vụ ngày, thành tích, kho trang trí, bảng hạng chấm ở máy chủ (đợt 4).
+// lưu mây (đợt 2), bạn bè và lời mời (đợt 3), cấp, quà và nhiệm vụ ngày, thành tích, kho trang trí, bảng hạng chấm ở máy chủ (đợt 4),
+// vận hành (đợt 5): nhật ký lỗi, báo bản mới, thông báo đẩy, bảo trì từng game, trang quản trị.
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.5 · 12/12/2026';
+  const BAN = 'launcher 0.7 · 13/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -41,7 +42,7 @@
   const LOI = {
     sai_ma: 'Mã không đúng.', dong: 'Bạn thử nhiều quá, đợi ít phút rồi thử lại.', het_ma: 'Mã đã hết hạn hoặc nhập sai quá nhiều lần, gửi mã mới nhé.',
     sai_email: 'Email chưa đúng.', chua_bat: 'Cách này chưa mở.', sai_google: 'Google chưa xác nhận được, thử lại nhé.', gui_loi: 'Chưa gửi được thư, thử lại sau.',
-    may_chu: 'Máy chủ đang lỗi, thử lại sau.', da_nhan: 'Đã nhận rồi.', chua_xong: 'Nhiệm vụ chưa xong.', chua_co: 'Bạn chưa có món này.', ten_trong: 'Tên không được để trống.', het_phien: 'Phiên đăng nhập đã hết, mở lại Bloodflame nhé.', mang: 'Không kết nối được, kiểm tra mạng rồi thử lại.', xac: 'Gõ đúng chữ XOA để xác nhận.',
+    khong_quyen: 'Tài khoản này không có quyền quản trị.', may_chu: 'Máy chủ đang lỗi, thử lại sau.', da_nhan: 'Đã nhận rồi.', chua_xong: 'Nhiệm vụ chưa xong.', chua_co: 'Bạn chưa có món này.', ten_trong: 'Tên không được để trống.', het_phien: 'Phiên đăng nhập đã hết, mở lại Bloodflame nhé.', mang: 'Không kết nối được, kiểm tra mạng rồi thử lại.', xac: 'Gõ đúng chữ XOA để xác nhận.',
   };
   const loiChu = (k) => LOI[k] || 'Có lỗi, thử lại nhé.';
   async function rpc(ten, a) {
@@ -60,6 +61,79 @@
     try { r = await fetch(KN.url + '/functions/v1/bf-cham', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(a), cache: 'no-store' }); } catch (e) { return { loi: 'mang' }; }
     try { return await r.json(); } catch (e) { return { loi: 'may_chu' }; }
   }
+  // ----- Nhật ký lỗi (đợt 5): lỗi của launcher và của game (bộ nối chuyển lên), không gắn tài khoản; mỗi lần mở gửi tối đa 10 lỗi khác nhau -----
+  const LOI_DA = new Set(); let loiDem = 0;
+  function ghiLoi(nguon, chu, cho, ban) {
+    chu = String(chu || '').slice(0, 300);
+    if (!chu || /^Script error\.?$/.test(chu) || loiDem >= 10 || LOI_DA.has(nguon + '|' + chu)) return;
+    LOI_DA.add(nguon + '|' + chu); loiDem++;
+    rpc('bf_loi_ghi', { p_nguon: nguon, p_ban: String(ban || BAN).slice(0, 40), p_chu: chu, p_cho: String(cho || '').slice(0, 600), p_may: navigator.userAgent.slice(0, 120) });
+  }
+  window.addEventListener('error', (e) => ghiLoi('launcher', e.message, (e.filename || '').replace(location.origin, '') + ':' + e.lineno + ':' + e.colno + (e.error && e.error.stack ? '\n' + e.error.stack : '')));
+  window.addEventListener('unhandledrejection', (e) => { const r = e.reason; ghiLoi('launcher', r && r.message ? r.message : String(r), r && r.stack ? r.stack : ''); });
+  // ----- Thông báo đẩy (đợt 5): bật theo từng máy; hàm bf-day mã hoá và gửi. Làm việc có thể sinh thông báo thì "gõ cửa" để hàm gửi ngay -----
+  const DAY = { ho_tro: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, dk: null, loai: null, khoa: null, loi: '' };
+  const ub64u = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (x.length % 4)) % 4)), (c) => c.charCodeAt(0));
+  async function goiDay(a) {
+    try { const r = await fetch(KN.url + '/functions/v1/bf-day', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(a), cache: 'no-store' }); return await r.json(); } catch (e) { return { loi: 'mang' }; }
+  }
+  const goCua = () => { goiDay({ op: 'xa' }); };
+  const swSan = () => Promise.race([navigator.serviceWorker.ready, new Promise((x) => setTimeout(() => x(null), 4000))]);
+  async function dayDoc() {   // đăng ký của máy này; máy có đăng ký mà tài khoản đang mở chưa có (vừa đổi tài khoản) thì gắn sang tài khoản này
+    if (!DAY.ho_tro || !TK.phien || !TK.nguoi) return;
+    try {
+      const reg = await swSan(); const sub = reg && await reg.pushManager.getSubscription(); DAY.dk = sub || null; DAY.loai = null;
+      if (sub) {
+        const r = await rpc('bf_day_toi', { p_phien: TK.phien, p_endpoint: sub.endpoint });
+        if (r.co) DAY.loai = r.loai;
+        else if (Notification.permission === 'granted') { const j = sub.toJSON(), r2 = await rpc('bf_day_dk', { p_phien: TK.phien, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_loai: null }); DAY.loai = r2.loai || null; }
+      }
+    } catch (e) { /* trình duyệt không cho đọc: coi như chưa bật */ }
+    if (tuyen().t === 'cai-dat') veLaiNeu('cai-dat');
+  }
+  async function batDay(nut) {
+    if (!DAY.ho_tro || !TK.phien) return;
+    DAY.loi = ''; nut.disabled = true;
+    try {
+      const q = await Notification.requestPermission();   // phải gọi ngay khi bấm (iPhone đòi vậy)
+      if (q !== 'granted') { DAY.loi = q === 'denied' ? 'Bạn đã chặn thông báo. Mở cài đặt của máy, cho phép Bloodflame gửi thông báo rồi thử lại.' : 'Bạn chưa cho phép thông báo.'; return; }
+      if (!DAY.khoa) { const k = await goiDay({ op: 'khoa' }); if (!k.khoa) throw new Error('khoa'); DAY.khoa = k.khoa; }
+      const reg = await swSan(); if (!reg) throw new Error('sw');
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ub64u(DAY.khoa) });
+      const j = sub.toJSON(), r = await rpc('bf_day_dk', { p_phien: TK.phien, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_loai: null });
+      if (r.loi) { DAY.loi = r.loi === 'sai' ? 'Dịch vụ thông báo của trình duyệt này chưa được hỗ trợ.' : loiChu(r.loi); return; }
+      DAY.dk = sub; DAY.loai = r.loai; bao('Đã bật thông báo trên máy này');
+    } catch (e) { DAY.loi = 'Chưa bật được thông báo trên trình duyệt này.'; }
+    finally { nut.disabled = false; veTrang(); }
+  }
+  async function tatDay() {
+    const sub = DAY.dk; DAY.dk = null; DAY.loai = null;
+    if (sub) { rpc('bf_day_huy', { p_phien: TK.phien, p_endpoint: sub.endpoint }); try { await sub.unsubscribe(); } catch (e) { /* bỏ qua */ } }
+    bao('Đã tắt thông báo trên máy này'); veTrang();
+  }
+  async function doiLoaiDay(k) {
+    if (!DAY.dk || !DAY.loai) return;
+    const moi = { ...DAY.loai, [k]: !DAY.loai[k] };
+    const r = await rpc('bf_day_loai', { p_phien: TK.phien, p_endpoint: DAY.dk.endpoint, p_loai: moi });
+    if (r.loi) return bao(loiChu(r.loi));
+    DAY.loai = r.loai; veTrang();
+  }
+  // ----- Bảo trì từng game (đợt 5): quản trị bật tắt, mọi máy đọc lúc mở và mỗi 5 phút -----
+  const CH = { tat: {} };
+  const baoTri = (id) => Object.prototype.hasOwnProperty.call(CH.tat, id);
+  async function chNap() {
+    const r = await rpc('bf_cau_hinh', {}); if (!r || !r.tat) return;
+    const doi = JSON.stringify(r.tat) !== JSON.stringify(CH.tat); CH.tat = r.tat; if (doi) veLaiNeu('kham-pha', 'game', 'thu-vien', 'quan-tri');
+  }
+  setInterval(chNap, 300000);
+  // ----- Báo có bản mới (đợt 5): lệnh đăng ghi ban.json; khác bản đang chạy thì mời tải lại -----
+  let banBo = false;
+  async function banKiem() {
+    if (banBo) return;
+    try { const r = await fetch('ban.json', { cache: 'no-store' }); if (!r.ok) return; const d = await r.json(); if (d && d.ban && d.ban !== BAN) $('banMoi').hidden = false; } catch (e) { /* không mạng thì thôi */ }
+  }
+  setInterval(banKiem, 600000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { chNap(); banKiem(); } });
   const khoaMoi = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function datNguoi(n) { const doi = !TK.nguoi || TK.nguoi.ma !== n.ma; TK.nguoi = n; luu.ghi(NGUOI, n); veTk(); veTrang(); if (dangMo) chao(dangMo.khung, dangMo.g); if (doi || XH.kenh !== n.kenh) xhKhoiDong(); }
   async function tkKhoiDong() {
@@ -176,13 +250,14 @@
     ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (q) { return; } if (m.topic === chu && m.event === 'broadcast') { xhThu(); xhBan(); } };
     ws.onclose = () => { clearInterval(nhip); if (XH.ws === ws) { XH.ws = null; clearTimeout(XH.hen); XH.hen = setTimeout(xhKenh, 5000); } };
   }
-  function xhKhoiDong() { XH.daBao = new Set(); XH.thu = []; XH.ban = []; XH.kqTim = ''; xhKenh(); ttKhoiDong(); xhNhip(); xhThu(); xhBan(); }
+  function xhKhoiDong() { XH.daBao = new Set(); XH.thu = []; XH.ban = []; XH.kqTim = ''; xhKenh(); ttKhoiDong(); xhNhip(); xhThu(); xhBan(); dayDoc(); }
   setInterval(xhNhip, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { xhNhip(); xhKenh(); } });
 
   // ----- Kho và tiến trình (đợt 4): cấp, quà ngày, nhiệm vụ ngày, thành tích, kho đồ, bảng hạng. Máy chủ tính hết; máy chỉ hiện và bấm nhận -----
   const TT = { hom: null, ds: null, kho: null, bang: {}, ban: {}, hsTab: 'tong', dang: {}, lai: {}, nhip1: false };
-  const veLaiNeu = (...ts) => { if (ts.includes(tuyen().t) && !(document.activeElement && document.activeElement.id === 'oTimBan')) veTrang(); };
+  const dangGo = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $('trang').contains(a)); };   // đang gõ dở thì không vẽ lại trang
+  const veLaiNeu = (...ts) => { if (ts.includes(tuyen().t) && !dangGo()) veTrang(); };
   async function ttGoi(ten, ham, kiem) {   // gọi một phần; trả dữ liệu nếu hợp lệ
     if (!TK.phien || !TK.nguoi) return null;
     if (TT.dang[ten]) { TT.lai[ten] = true; return null; }   // đang gọi dở: gọi lại một lần khi xong
@@ -262,7 +337,7 @@
     XH.moiDang = t;
     $('moiAv').innerHTML = avHtml(t.tu); $('moiAv').className = 'av' + avCls(t.tu);
     $('moiChu').textContent = t.tu.ten + ' mời bạn chơi ' + g.ten;
-    $('moiPhu').textContent = (tham.phong ? 'Phòng ' + tham.phong + ' · ' : '') + 'ID ' + t.tu.ma;
+    const nb = nhanBan(tham); $('moiPhu').textContent = (nb ? nb[0].toUpperCase() + nb.slice(1) + ' · ' : '') + 'ID ' + t.tu.ma;
     $('moiNoi').hidden = false;
   }
   function vaoMoi(t) {
@@ -276,10 +351,11 @@
   $('moiSau').addEventListener('click', () => { $('moiNoi').hidden = true; });
 
   // Chọn bạn để mời (game gọi BF.moi_ban). Trả về số bạn đã mời.
+  const nhanBan = (th) => th.phong ? 'phòng ' + th.phong : th.chung ? 'bàn ' + th.chung : '';   // TLVQ gọi là bàn (?chung=ABCD)
   function chonBan(g, tham) {
     return new Promise((xong) => {
       const ds = XH.ban.filter((x) => x.trang === 'ban').sort((a, b) => (b.online - a.online));
-      $('cbPhu').textContent = g.ten + (tham.phong ? ' · phòng ' + tham.phong : '');
+      $('cbPhu').textContent = g.ten + (nhanBan(tham) ? ' · ' + nhanBan(tham) : '');
       $('cbDs').innerHTML = ds.length ? ds.map((x) => '<label><input type="checkbox" value="' + esc(x.ma) + '"><span class="av-o' + (x.online ? ' on' : '') + '">' + avTag(x) + '</span><span><b>' + esc(x.ten) + '</b><small class="mo">' + (x.choi ? 'Đang chơi ' + esc((gameTheoId(x.choi) || {}).ten || x.choi) : x.online ? 'Online' : 'Không online') + '</small></span></label>').join('')
         : '<p class="mo2">Chưa có bạn nào. Vào Bloodflame › Bạn bè để kết bạn bằng ID.</p>';
       $('cbLoi').textContent = ''; $('cbGui').hidden = !ds.length; $('chonBan').hidden = false;
@@ -290,6 +366,7 @@
         if (!chon.length) { $('cbLoi').textContent = 'Chọn ít nhất một bạn.'; return; }
         $('cbGui').disabled = true; let n = 0, loi = '';
         for (const ma of chon) { const r = await rpc('bf_moi', { p_phien: TK.phien, p_ma_ban: ma, p_game: g.id, p_tham: tham }); if (r.ok) n++; else loi = r.loi; }
+        if (n) goCua();
         $('cbGui').disabled = false;
         if (!n) { $('cbLoi').textContent = loiChu(loi); return; }
         bao('Đã mời ' + n + ' bạn'); dong({ da_moi: n });
@@ -300,7 +377,7 @@
   function veChamTin() { const doc = new Set(luu.doc(DOC, [])); $('chamTin').hidden = !(XH.chua_doc > 0 || (DS.tin || []).some((t) => !doc.has(khoaTin(t)))); }
 
   // ----- Các trang -----
-  const TRANG = ['kham-pha', 'thu-vien', 'ban-be', 'ho-so', 'cai-dat'];
+  const TRANG = ['kham-pha', 'thu-vien', 'ban-be', 'ho-so', 'cai-dat', 'quan-tri'];
   function tuyen() {
     const h = decodeURIComponent(location.hash.slice(1));
     if (h.startsWith('g-') && gameTheoId(h.slice(2))) return { t: 'game', id: h.slice(2) };
@@ -311,7 +388,7 @@
   const theGame = (g) => '<button class="the' + (g.sap ? ' sap' : '') + '" type="button" data-l="trang" data-id="' + esc(g.id) + '"><img class="bia" src="' + esc(g.bia) + '" alt="" loading="lazy">'
     + '<span class="dong-ten"><img class="icg" src="' + esc(g.icon) + '" alt=""><span><b>' + esc(g.ten) + '</b><small>' + esc(g.loai) + '</small></span><span class="gia">' + (g.sap ? 'Sắp có' : 'Miễn phí') + '</span></span></button>';
   const dongTin = (t, moi) => { const g = gameTheoId(t.game); return '<li' + (moi ? ' class="moi"' : '') + '>' + (g ? '<img src="' + esc(g.icon) + '" alt="">' : '') + '<span><small>' + esc(g ? g.ten : 'Bloodflame') + ' · ' + esc(t.ngay) + '</small>' + esc(t.chu) + '</span></li>'; };
-  const nutChoi = (g, to) => (g.sap ? '<button class="nut' + (to ? ' to' : '') + '" type="button" disabled>Sắp có</button>'
+  const nutChoi = (g, to) => (g.sap || (baoTri(g.id) && !(dangMo && dangMo.g.id === g.id)) ? '<button class="nut' + (to ? ' to' : '') + '" type="button" disabled>' + (g.sap ? 'Sắp có' : 'Đang bảo trì') + '</button>'
     : '<button class="nut' + (to ? ' to' : '') + '" type="button" data-l="choi" data-id="' + esc(g.id) + '">' + ic('choi') + (dangMo && dangMo.g.id === g.id ? 'Quay lại' : 'Chơi') + '</button>');
 
   function pHom() {
@@ -343,9 +420,16 @@
     return '<div class="nhac-hom" id="nhacHom"><span class="tb-ic">' + ic('qua') + '</span><button class="nhac-chu" type="button" data-l="toi-hom">' + chu + '</button>'
       + (!h.qua.da_nhan ? '<button class="nut nho" type="button" data-l="qua-nhan">Nhận</button>' : '<button class="nut nho phu" type="button" data-l="toi-hom">Xem</button>') + '</div>';
   }
+  const AN_GIU = 'bf_an_giu';
+  function pNhacGiu() {   // khách đã chơi từ 10 phút: nhắc giữ tài khoản (đổi máy, xoá trình duyệt không mất tiến trình); ẩn 3 ngày khi bấm ×
+    const n = TK.nguoi; if (!n || !n.khach || TK.tt !== 'ok' || (luu.doc(AN_GIU, 0) || 0) > Date.now()) return '';
+    const t = tv(), phut = Object.keys(t).reduce((s, id) => s + (t[id].phut || 0), 0); if (phut < 10) return '';
+    return '<div class="nhac-hom nhac-giu" id="nhacGiu"><span class="tb-ic">' + ic('khoa') + '</span><button class="nhac-chu" type="button" data-l="' + (TK.cau.email ? 'email' : 'tao-ma') + '"><b>Bạn đang chơi bằng tài khoản khách</b><small>Giữ tài khoản để đổi máy, xoá trình duyệt vẫn còn tiến trình</small></button>'
+      + '<button class="nut nho" type="button" data-l="' + (TK.cau.email ? 'email' : 'tao-ma') + '">' + (TK.cau.email ? 'Giữ bằng email' : 'Giữ tài khoản') + '</button><button class="nut-x" type="button" data-l="an-giu" aria-label="Ẩn nhắc">×</button></div>';
+  }
   function pKhamPha() {
     const gan = luu.doc(GAN, null), nb = (gan && DS.game.find((g) => g.id === gan.id)) || DS.game.find((g) => g.noi_bat) || DS.game[0];
-    return pNhacHom() + '<div class="bia-to"><a href="#g-' + esc(nb.id) + '" tabindex="-1" aria-hidden="true"><img class="bia-anh" src="' + esc(nb.bia) + '" alt=""></a>'
+    return (pNhacHom() || pNhacGiu()) + '<div class="bia-to"><a href="#g-' + esc(nb.id) + '" tabindex="-1" aria-hidden="true"><img class="bia-anh" src="' + esc(nb.bia) + '" alt=""></a>'
       + '<div class="nd"><div><small>' + (gan && gan.id === nb.id ? 'Chơi gần nhất' : 'Nổi bật') + '</small><h1>' + esc(nb.ten) + '</h1><p>' + esc(nb.cau) + '</p><div class="nhan">' + (nb.the || []).slice(0, 4).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div></div>'
       + '<div class="nut-dong">' + nutChoi(nb, true) + '<a class="nut phu to" href="#g-' + esc(nb.id) + '">Xem trang game</a></div></div></div>'
       + pHom()
@@ -356,7 +440,7 @@
   function pGame(id) {
     const g = gameTheoId(id), co = !!tv()[id], mong = luu.doc(MONG, []).includes(id), anh = g.anh && g.anh.length ? g.anh : [g.bia];
     const tinG = (DS.tin || []).filter((t) => t.game === id), ttG = ttCuaGame(id);
-    const mua = '<div class="o tg-mua"><b>' + (g.sap ? 'Sắp lên Bloodflame' : 'Miễn phí') + '</b>' + nutChoi(g, true)
+    const mua = '<div class="o tg-mua"><b>' + (g.sap ? 'Sắp lên Bloodflame' : 'Miễn phí') + '</b>' + nutChoi(g, true) + (baoTri(id) ? '<p class="bao-tri">' + esc(CH.tat[id] || 'Game đang bảo trì, quay lại sau ít phút nhé.') + '</p>' : '')
       + (g.sap ? '<button class="nut phu" type="button" data-l="mong" data-id="' + esc(id) + '">' + (mong ? ic('dung') + 'Sẽ báo khi có' : 'Báo tôi khi lên') + '</button>'
         : (co ? '<span class="nut da">' + ic('dung') + 'Trong thư viện</span>' : '<button class="nut phu" type="button" data-l="them-tv" data-id="' + esc(id) + '">' + ic('them') + 'Thêm vào thư viện</button>')) + '</div>';
     const bang = '<table class="bang"><tr><td>Thể loại</td><td>' + esc(g.loai) + '</td></tr><tr><td>Số người</td><td>' + esc(g.nguoi) + '</td></tr><tr><td>Nhà làm game</td><td>' + esc(g.nha || 'Bloodflame') + '</td></tr><tr><td>Cập nhật</td><td>' + esc(g.cap_nhat || '—') + (g.ban ? ' · bản ' + esc(g.ban) : '') + '</td></tr>' + (g.nang ? '<tr><td>Tải lần đầu</td><td>' + esc(g.nang) + '</td></tr>' : '') + '</table>';
@@ -412,9 +496,10 @@
     if (!n) return '<h2>Hồ sơ</h2><div class="o"><p>' + (TK.tt === 'ngoai_tuyen' ? 'Đang ngoại tuyến. Có mạng lại là hồ sơ hiện ra.' : TK.tt === 'loi' ? 'Chưa vào được tài khoản. Mở lại Bloodflame sau ít phút nhé.' : 'Đang vào tài khoản…') + '</p></div>';
     const t = tv(), ids = Object.keys(t), phut = ids.reduce((s, id) => s + (t[id].phut || 0), 0), gan = ids.map((id) => [id, t[id].gan || 0]).sort((a, b) => b[1] - a[1])[0];
     const cach = (n.lien_ket || []).map((l) => '<div class="dong"><span>' + (l.loai === 'ma' ? 'Mã đăng nhập · ' + esc(l.goi_y) : l.loai === 'google' ? 'Google · ' + esc(l.goi_y) : 'Email · ' + esc(l.goi_y)) + '</span>' + (l.loai === 'ma' ? '<button class="nut-chu" type="button" data-l="tao-ma">Đổi mã</button>' : '') + '</div>').join('');
-    const them = (!coCach('ma') ? '<button class="nut" type="button" data-l="tao-ma">Tạo mã đăng nhập</button>' : '')
+    const emCo = TK.cau.email && !coCach('email');   // 13/12: mã gửi qua mail là cách chính (Founder chọn), mã đăng nhập là cách dự phòng
+    const them = (emCo ? '<button class="nut" type="button" data-l="email">' + ic('thu') + 'Giữ bằng email</button>' : '')
+      + (!coCach('ma') ? '<button class="nut' + (emCo ? ' phu' : '') + '" type="button" data-l="tao-ma">Tạo mã đăng nhập</button>' : '')
       + (TK.cau.google && !coCach('google') ? '<div class="gbtn" id="gNut"></div>' : '')
-      + (TK.cau.email && !coCach('email') ? '<button class="nut phu" type="button" data-l="email">Nhận mã qua email</button>' : '')
       + (!TK.cau.google || !TK.cau.email ? '<p class="mo">' + [!TK.cau.google && 'Google', !TK.cau.email && 'email'].filter(Boolean).join(' và ') + ': sắp mở.</p>' : '');
     const c = n.cap || { cap: 1, kn: 0, can: 100 };
     const nhom = [['tong', 'Tổng quan'], ['thanh-tich', 'Thành tích'], ['trang-tri', 'Trang trí']];
@@ -468,6 +553,8 @@
       + dong('Đăng nhập tài khoản khác', 'Bằng mã đăng nhập' + (TK.cau.email ? ', email' : '') + (TK.cau.google ? ', Google' : ''), '<button class="nut phu nho" type="button" data-l="dang-nhap">Đăng nhập</button>')
       + (n ? dong('Đăng xuất khỏi máy này', n.khach ? 'Tài khoản khách chưa giữ sẽ mất hẳn' : 'Vào lại bằng cách đăng nhập đã giữ', '<button class="nut phu nho" type="button" data-l="thoat">Đăng xuất</button>')
         + dong('Xoá tài khoản', 'Xoá hẳn hồ sơ và mọi cách đăng nhập. Không lấy lại được.', '<button class="nut nguy nho" type="button" data-l="xoa">Xoá tài khoản</button>') : '')
+      + (n && n.quan_tri ? dong('Quản trị Bloodflame', n.quan_tri === 'chu' ? 'Số liệu người chơi, lỗi, gửi tin, bật tắt game' : 'Vai thử: chỉ tác động lên chính bạn và game thử', '<a class="nut phu nho" href="#quan-tri">Mở</a>') : '')
+      + '</section><section class="cd-nhom" id="cdDay"><h3>Thông báo</h3>' + cdDay(dong)
       + '</section><section class="cd-nhom"><h3>Ứng dụng</h3>'
       + dong('Cài lên màn hình chính', daCai ? 'Đang chạy như app' : 'Mở Bloodflame từ một biểu tượng, toàn màn hình', daCai ? '<span class="huy giu">' + ic('dung') + 'Đã cài</span>' : '<button class="nut phu nho" type="button" data-l="cai">Cài</button>')
       + dong('Phiên bản', esc(BAN), '')
@@ -475,12 +562,91 @@
       + '</section><section class="cd-nhom"><h3>Quyền riêng tư</h3>'
       + dong('Chính sách quyền riêng tư', 'Bloodflame lưu gì, để làm gì, giữ bao lâu', '<a class="nut phu nho" href="quyen-rieng-tu.html">Đọc</a>') + '</section>';
   }
+  function cdDay(dong) {
+    if (!DAY.ho_tro) return laIos && !laApp() ? dong('Nhận thông báo trên iPhone', 'Cài Bloodflame lên màn hình chính, mở từ biểu tượng đó rồi bật thông báo ở đây.', '<button class="nut phu nho" type="button" data-l="cai">Cài</button>')
+      : dong('Nhận thông báo', 'Trình duyệt này chưa nhận được thông báo của Bloodflame.', '');
+    if (!TK.nguoi) return dong('Nhận thông báo', 'Vào tài khoản trước để bật thông báo.', '');
+    const loi = DAY.loi ? '<p class="loi">' + esc(DAY.loi) + '</p>' : '';
+    if (Notification.permission === 'denied') return dong('Nhận thông báo', 'Bạn đã chặn thông báo. Mở cài đặt của máy, cho phép Bloodflame gửi thông báo.', '') + loi;
+    if (!DAY.dk || !DAY.loai) return dong('Nhận thông báo', 'Lời mời vào game, lời mời kết bạn, nhắc quà hằng ngày, tin từ Bloodflame. Chỉ báo khi bạn không mở Bloodflame.', '<button class="nut nho" type="button" data-l="bat-day">Bật</button>') + loi;
+    const loai = [['moi', 'Lời mời vào game', 'Bạn bè mời bạn vào bàn'], ['ban', 'Lời mời kết bạn', 'Có người muốn kết bạn'], ['qua', 'Nhắc quà hằng ngày', 'Quà vào game và nhiệm vụ ngày đang chờ'], ['tin', 'Tin từ Bloodflame', 'Game mới, sự kiện, bảo trì']];
+    return loai.map(([k, t, p]) => dong(t, p, '<button class="cong-tac" type="button" role="switch" aria-checked="' + !!DAY.loai[k] + '" aria-label="' + t + '" data-l="day-loai" data-id="' + k + '"><i></i></button>')).join('')
+      + dong('Tắt thông báo trên máy này', 'Máy khác của bạn vẫn nhận nếu đã bật.', '<button class="nut phu nho" type="button" data-l="tat-day">Tắt</button>') + loi;
+  }
+  // ----- Trang quản trị (đợt 5): số liệu ẩn danh, lỗi, gửi tin, bật tắt game, thông báo đẩy. Máy chủ kiểm quyền ở từng hàm -----
+  const QT = { so: null, loi: null, dang: false };
+  async function qtNap() {
+    if (!TK.phien || !TK.nguoi || !TK.nguoi.quan_tri || QT.dang) return;
+    QT.dang = true;
+    const [a, b] = await Promise.all([rpc('bf_qt_so', { p_phien: TK.phien }), rpc('bf_qt_loi', { p_phien: TK.phien })]);
+    QT.dang = false; if (!a.loi) QT.so = a; if (b.ds) QT.loi = b.ds; chNap(); veLaiNeu('quan-tri');
+  }
+  const ngayNgan = (d) => { const x = String(d).split('-'); return x.length === 3 ? Number(x[2]) + '/' + Number(x[1]) : esc(d); };
+  const phanTram = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '—');
+  function pQuanTri() {
+    const n = TK.nguoi;
+    if (!n || !n.quan_tri) return '<h2>Quản trị</h2><div class="o"><p class="mo2">Trang này chỉ dành cho quản trị Bloodflame.</p></div>';
+    const s = QT.so, chu = n.quan_tri === 'chu';
+    const o = (t, so, phu) => '<div class="o so-o"><small>' + t + '</small><b>' + so + '</b>' + (phu ? '<small>' + phu + '</small>' : '') + '</div>';
+    const dau = '<div class="khoi-dau"><h2>Quản trị</h2><button class="nut phu nho" type="button" data-l="qt-moi">Làm mới</button></div>'
+      + (chu ? '' : '<p class="huy khach">Vai thử: gửi tin, bật tắt chỉ tác động lên chính bạn và game Thử Móng</p>');
+    if (!s) return dau + '<p class="mo">Đang tải…</p>';
+    const so = '<div class="luoi-so">' + o('Người chơi', s.tong, s.giu + ' đã giữ tài khoản') + o('Vào hôm nay', s.vao_hom_nay, s.moi_hom_nay + ' người mới') + o('Vào trong 7 ngày', s.vao_7) + o('Vào trong 30 ngày', s.vao_30) + o('Bật thông báo', s.day, 'người') + o('Lỗi 7 ngày', s.loi_7, 'lần') + '</div>';
+    const cong = (x, n) => { const t = new Date(x + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+    const chuaGhi = (x) => !s.tu || x < s.tu;   // trước ngày bắt đầu ghi hoạt động: không có số liệu, không phải 0
+    const quayLai = (r, so, n) => (!r.moi || so === null ? '—' : chuaGhi(cong(r.ngay, n)) ? 'chưa ghi' : so + ' · ' + phanTram(so, r.moi));
+    const bang14 = '<div class="o khoi-tt"><h3>14 ngày gần nhất</h3><div class="cuon-ngang"><table class="bang-so"><thead><tr><th>Ngày</th><th>Mới</th><th>Vào</th><th>Hôm sau</th><th>Sau 7 ngày</th></tr></thead><tbody>'
+      + (s.ngay || []).map((r) => '<tr><td>' + ngayNgan(r.ngay) + '</td><td>' + r.moi + '</td><td>' + (chuaGhi(r.ngay) ? 'chưa ghi' : r.vao) + '</td><td>' + quayLai(r, r.d1, 1) + '</td><td>' + quayLai(r, r.d7, 7) + '</td></tr>').join('')
+      + '</tbody></table></div><p class="mo">Mới: tài khoản tạo trong ngày. Vào: số người mở Bloodflame. Hôm sau, Sau 7 ngày: trong số người mới của ngày đó, bao nhiêu người quay lại vào ngày kế tiếp và đúng 7 ngày sau.'
+      + (s.tu ? ' Số liệu hoạt động bắt đầu ghi từ ' + ngayNgan(s.tu) + '.' : '') + ' Chỉ có số đếm, không xem được từng người.</p></div>';
+    const gm = '<div class="o khoi-tt"><h3>Theo game · 7 ngày</h3>' + ((s.game || []).length ? '<div class="cuon-ngang"><table class="bang-so"><thead><tr><th>Game</th><th>Người chơi</th><th>Phút chơi</th><th>Phút mỗi người</th></tr></thead><tbody>'
+      + s.game.map((g) => '<tr><td>' + esc(g.ten) + '</td><td>' + g.nguoi + '</td><td>' + Math.round(Number(g.phut)) + '</td><td>' + (g.nguoi ? Math.round(Number(g.phut) / g.nguoi) : '—') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="mo2">Chưa ai chơi game nào trong 7 ngày.</p>') + '</div>';
+    const tin = '<div class="o khoi-tt"><h3>Gửi tin cho mọi người</h3><p class="mo2">Tin vào hộp thư của ' + (chu ? 'mọi tài khoản (' + s.tong + ' người)' : 'chính bạn') + '. Ai đã bật thông báo loại "Tin từ Bloodflame" nhận thêm thông báo đẩy.</p>'
+      + '<input class="o-nhap" id="qtTieu" maxlength="80" placeholder="Tiêu đề, ví dụ: Game mới đã lên" aria-label="Tiêu đề tin"><textarea class="o-nhap" id="qtChu" maxlength="300" rows="3" placeholder="Nội dung (tối đa 300 chữ)" aria-label="Nội dung tin"></textarea>'
+      + '<label class="hop-chon"><input type="checkbox" id="qtDay" checked> Gửi cả thông báo đẩy</label><button class="nut" type="button" data-l="qt-tin">Gửi tin</button></div>';
+    const games = [...DS.game, ...(DS.cho_len || []), ...(DS.noi_bo || [])];
+    const gt = '<div class="o khoi-tt"><h3>Bật tắt game</h3><p class="mo2">Tắt để bảo trì: người chơi thấy nút "Đang bảo trì" và lời nhắn bên dưới, ai đang chơi thì chơi tiếp.</p><div class="ds-ban">'
+      + games.map((g) => { const tat = baoTri(g.id), duoc = chu || g.id === 'thu-mong';
+        return '<div class="dong"><img class="icg" src="' + esc(g.icon) + '" alt=""><span><b>' + esc(g.ten) + '</b><small>' + (tat ? 'Đang bảo trì' + (CH.tat[g.id] ? ': ' + esc(CH.tat[g.id]) : '') : 'Đang mở') + '</small></span>'
+          + (duoc ? (tat ? '<button class="nut nho" type="button" data-l="qt-game" data-id="' + esc(g.id) + '" data-tat="0">Mở lại</button>' : '<button class="nut nho phu" type="button" data-l="qt-game" data-id="' + esc(g.id) + '" data-tat="1">Bảo trì</button>') : '<small class="mo">vai thử</small>') + '</div>'; }).join('')
+      + '</div></div>';
+    const day = '<div class="o khoi-tt"><h3>Thông báo đẩy</h3><p class="mo2">' + s.day + ' người đã bật trên ít nhất một máy.</p><div class="hang-nut"><button class="nut phu" type="button" data-l="qt-day" data-id="thu">Gửi thử cho máy của tôi</button><button class="nut phu" type="button" data-l="qt-day" data-id="nhac_qua">Gửi nhắc quà hôm nay</button></div>'
+      + '<p class="mo">Nhắc quà tự động mỗi tối cần bật bộ hẹn giờ của máy chủ (pg_cron). Chưa bật thì gửi tay bằng nút trên.</p></div>';
+    const loi = '<div class="o khoi-tt"><div class="khoi-dau"><h3>Lỗi 7 ngày</h3><span class="mo">' + (QT.loi || []).length + ' loại</span></div>' + ((QT.loi || []).length ? (QT.loi || []).map((l) => '<details class="loi-dong"><summary><b>' + esc(l.chu) + '</b><small>' + esc(l.nguon) + (l.ban ? ' · ' + esc(l.ban) : '') + ' · ' + l.dem + ' lần · lần cuối ' + esc(ngay(l.cuoi)) + '</small></summary>' + (l.cho ? '<pre>' + esc(l.cho) + '</pre>' : '') + (l.may ? '<small class="mo">' + esc(l.may) + '</small>' : '') + '</details>').join('') : '<p class="mo2">Chưa có lỗi nào trong 7 ngày.</p>') + '</div>';
+    return dau + so + '<div class="luoi2">' + bang14 + gm + '</div><div class="luoi2">' + tin + gt + '</div><div class="luoi2">' + day + loi + '</div>';
+  }
+  async function qtTin(nut) {
+    const tieu = ($('qtTieu').value || '').trim(), chu = ($('qtChu').value || '').trim(), day = $('qtDay').checked;
+    if (!tieu || !chu) return bao('Gõ tiêu đề và nội dung trước.');
+    const ai = TK.nguoi.quan_tri === 'chu' ? (QT.so ? QT.so.tong + ' người' : 'mọi người') : 'chính bạn (vai thử)';
+    QT.tinCho = { tieu, chu, day };
+    hop('<h3 id="hopTieuDe">Gửi tin tới ' + esc(ai) + '?</h3><p><b>' + esc(tieu) + '</b><br>' + esc(chu) + '</p><p class="mo2">' + (day ? 'Gửi cả thông báo đẩy tới máy đã bật.' : 'Chỉ vào hộp thư.') + ' Tin đã gửi không thu hồi được.</p><button class="nut" type="button" data-h="qt-tin">Gửi</button><button class="nut phu" type="button" data-h="dong">Thôi</button>');
+  }
+  async function qtTinGui(nut) {
+    const t = QT.tinCho; if (!t) return dongHop();
+    dangLam(nut, true); const r = await rpc('bf_qt_tin', { p_phien: TK.phien, p_tieu: t.tieu, p_chu: t.chu, p_day: t.day }); dangLam(nut, false);
+    if (r.loi) return bao(loiChu(r.loi === 'sai' ? 'sai' : r.loi));
+    QT.tinCho = null; dongHop(); goCua(); xhThu();
+    bao('Đã gửi ' + r.thu + ' thư' + (r.day ? ', ' + r.day + ' thông báo đẩy' : '')); veTrang();
+  }
+  async function qtGame(id, tat) {
+    const r = await rpc('bf_qt_game', { p_phien: TK.phien, p_game: id, p_tat: tat, p_chu: tat ? 'Game đang bảo trì, quay lại sau ít phút nhé.' : '' });
+    if (r.loi) return bao(loiChu(r.loi));
+    CH.tat = r.tat || {}; bao(tat ? 'Đã tắt để bảo trì' : 'Đã mở lại'); veTrang();
+  }
+  async function qtDay(viec) {
+    const r = await rpc('bf_qt_day', { p_phien: TK.phien, p_viec: viec });
+    if (r.loi) return bao(loiChu(r.loi));
+    goCua();
+    if (viec === 'thu') bao(r.xep ? 'Đã gửi thử tới ' + r.so_may + ' máy của bạn' : 'Bạn chưa bật thông báo trên máy nào (Cài đặt › Thông báo)');
+    else bao('Đã xếp ' + r.xep + ' lời nhắc quà');
+  }
   function veTrang() {
     const tu = tuyen();
     if (tu.t === 'choi') return;
-    const tab = tu.t === 'game' ? 'kham-pha' : tu.t;
+    const tab = tu.t === 'game' ? 'kham-pha' : tu.t === 'quan-tri' ? 'cai-dat' : tu.t;
     document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('dang', a.dataset.tab === tab));
-    const html = tu.t === 'game' ? pGame(tu.id) : tu.t === 'thu-vien' ? pThuVien() : tu.t === 'ban-be' ? pBanBe() : tu.t === 'ho-so' ? pHoSo() : tu.t === 'cai-dat' ? pCaiDat() : pKhamPha();
+    const html = tu.t === 'game' ? pGame(tu.id) : tu.t === 'thu-vien' ? pThuVien() : tu.t === 'ban-be' ? pBanBe() : tu.t === 'ho-so' ? pHoSo() : tu.t === 'cai-dat' ? pCaiDat() : tu.t === 'quan-tri' ? pQuanTri() : pKhamPha();
     $('trang').innerHTML = html;
     $('dangMo').hidden = !dangMo;
     if (dangMo) { $('dmTen').textContent = dangMo.g.ten; $('dmIcon').src = dangMo.g.icon; }
@@ -491,11 +657,13 @@
   // ----- Chơi game -----
   function moGame(id, them) {
     const g = gameTheoId(id); if (!g) return;
+    if (baoTri(id) && !(dangMo && dangMo.g.id === id)) { bao(CH.tat[id] || 'Game đang bảo trì, quay lại sau ít phút nhé.'); if (tuyen().t === 'choi') history.replaceState(null, '', location.pathname + location.search + '#g-' + id); veTrang(); return; }
     luu.ghi(GAN, { id, at: Date.now() }); tvThem(id, true);
     if (!dangMo || dangMo.g.id !== id || them) {
       dongGame(true);
       const u = new URL(g.url, location.href); if (them) for (const [k, v] of them) if (/^[a-z0-9_]{1,16}$/.test(k) && String(v).length <= 64) u.searchParams.set(k, String(v));
       u.searchParams.set('tu', 'launcher');
+      u.searchParams.set('bf_sdk', new URL('sdk/bf-1.js', location.href).href);   // chỗ bộ nối của chính launcher này (bản thử /thu/<tên>/ có bộ nối mới hơn bản chính)
       const f = document.createElement('iframe');
       f.src = u.href; f.title = g.ten;
       f.allow = 'autoplay; fullscreen; clipboard-write; web-share; screen-wake-lock';
@@ -507,26 +675,27 @@
       dangMo = { g, khung: f };
     }
     dangMo.khung.hidden = false;
-    $('app').hidden = true; $('choi').hidden = false; dongMenu(); setTimeout(xhNhip, 0);
+    $('app').hidden = true; $('choi').hidden = false; dongMenu(); apXoay(); setTimeout(xhNhip, 0);
     if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
     try { dangMo.khung.focus(); } catch (e) { /* không sao */ }
   }
   function dongGame(imLang) {
     if (dangMo) { dangMo.khung.remove(); dangMo = null; }
-    $('cho').hidden = true;
+    $('cho').hidden = true; apXoay();
     if (!imLang) veSanh();
   }
   function veSanh() {
-    $('choi').hidden = true; $('app').hidden = false; dongMenu(); setTimeout(xhNhip, 0);
+    $('choi').hidden = true; $('app').hidden = false; dongMenu(); apXoay(); setTimeout(xhNhip, 0);
     if (tuyen().t === 'choi') history.replaceState(null, '', location.pathname + location.search + '#kham-pha');
     veTrang(); window.scrollTo(0, 0);
   }
   function theoDiaChi() {
     const tu = tuyen();
     if (tu.t === 'choi') { if (!gameTheoId(tu.id)) return; if (!dangMo || dangMo.g.id !== tu.id || $('choi').hidden) moGame(tu.id); return; }
-    if (!$('choi').hidden) { $('choi').hidden = true; $('app').hidden = false; dongMenu(); }
+    if (!$('choi').hidden) { $('choi').hidden = true; $('app').hidden = false; dongMenu(); apXoay(); }
     $('timKq').hidden = true; veTrang(); window.scrollTo(0, 0);
     if (tu.t === 'ban-be') xhBan();   // vào trang Bạn bè thì lấy trạng thái mới nhất
+    if (tu.t === 'quan-tri') qtNap();
   }
 
   // Cầu nối với game (postMessage, phiên 1). Game nào chưa biết gì về launcher vẫn chạy bình thường.
@@ -538,7 +707,9 @@
     if (!dangMo || e.source !== dangMo.khung.contentWindow || e.origin !== goc(dangMo.g.url)) return;
     const d = e.data || {}, f = dangMo.khung, g = dangMo.g;
     if (d.bf === 've_sanh') veSanh();
+    else if (d.bf === 'huong') { dangMo.xoay = +d.xoay === 90; apXoay(); }
     else if (d.bf === 'hoi_nguoi') chao(f, g);
+    else if (d.bf === 'loi') ghiLoi(g.id, d.chu, d.cho, g.ban || '');
     else if (d.bf === 'hoi' && Number.isInteger(d.id)) xuLyHoi(d, g).then((kq) => { try { f.contentWindow.postMessage({ bf: 'dap', id: d.id, kq }, goc(g.url)); } catch (er) { /* game đã đóng */ } });
   });
   // Lệnh của bộ nối bf.js. Mã game lấy theo khung đang mở, không theo lời game, nên game chỉ đọc ghi được ngăn của chính nó.
@@ -590,16 +761,21 @@
   {
     const tay = $('tay'); let bat = null, keo = false;
     tay.style.top = luu.doc('bf_tay', 42) + '%';
-    tay.addEventListener('pointerdown', (e) => { bat = { y: e.clientY, top: tay.offsetTop }; keo = false; tay.setPointerCapture(e.pointerId); });
+    tay.addEventListener('pointerdown', (e) => { bat = { x: e.clientX, y: e.clientY, top: tay.offsetTop }; keo = false; tay.setPointerCapture(e.pointerId); });
     tay.addEventListener('pointermove', (e) => {
-      if (!bat) return; const dy = e.clientY - bat.y;
+      if (!bat) return; const dy = gameXoay() ? bat.x - e.clientX : e.clientY - bat.y;   // lớp xoay 90°: "xuống" của lớp là sang trái trên máy
       if (Math.abs(dy) > 6) { keo = true; tay.classList.add('keo'); dongMenu(); }
-      if (keo) { const h = $('choi').clientHeight; const t = Math.max(8, Math.min(h - 44, bat.top + dy)); tay.style.top = (100 * t / h) + '%'; }
+      if (keo) { const h = $('choiLop').clientHeight; const t = Math.max(8, Math.min(h - 44, bat.top + dy)); tay.style.top = (100 * t / h) + '%'; }
     });
     tay.addEventListener('pointerup', () => { if (keo) luu.ghi('bf_tay', parseFloat(tay.style.top)); else moMenu(); bat = null; keo = false; tay.classList.remove('keo'); });
     tay.addEventListener('pointercancel', () => { bat = null; keo = false; tay.classList.remove('keo'); });
   }
-  function moMenu() { const m = $('tayMenu'); if (!m.hidden) return dongMenu(); m.style.top = Math.min($('tay').offsetTop, $('choi').clientHeight - 160) + 'px'; m.hidden = false; }
+  function moMenu() { const m = $('tayMenu'); if (!m.hidden) return dongMenu(); m.style.top = Math.min($('tay').offsetTop, $('choiLop').clientHeight - 160) + 'px'; m.hidden = false; }
+  // Hướng màn: game báo đang tự xoay (máy cầm dọc, game chơi ngang) thì lớp của launcher trên game xoay theo; về sảnh thì sảnh đứng như thường
+  const gameXoay = () => document.documentElement.classList.contains('game-xoay');
+  function apXoay() { const x = !!(dangMo && dangMo.xoay && !$('choi').hidden); if (x !== gameXoay()) { document.documentElement.classList.toggle('game-xoay', x); dongMenu(); } }
+  const doKhung = () => { const r = document.documentElement.style; r.setProperty('--lw', innerWidth + 'px'); r.setProperty('--lh', innerHeight + 'px'); };
+  addEventListener('resize', doKhung); doKhung();
   function dongMenu() { $('tayMenu').hidden = true; }
   $('tayMenu').addEventListener('click', (e) => {
     const b = e.target.closest('button'), l = b && b.dataset.l;
@@ -628,10 +804,10 @@
   }
   let confirmHop = false;
   function hopDangNhap(kieu) {
-    const k = kieu || 'ma', khach = TK.nguoi && TK.nguoi.khach;
-    const tabs = !TK.cau.email ? '' : '<div class="chon-hai"><button type="button" data-h="dn-ma"' + (k === 'ma' ? ' class="dang"' : '') + '>Mã đăng nhập</button>' + (TK.cau.email ? '<button type="button" data-h="dn-email"' + (k === 'email' ? ' class="dang"' : '') + '>Email</button>' : '') + '</div>';
+    const k = kieu || (TK.cau.email ? 'email' : 'ma'), khach = TK.nguoi && TK.nguoi.khach;
+    const tabs = !TK.cau.email ? '' : '<div class="chon-hai"><button type="button" data-h="dn-email"' + (k === 'email' ? ' class="dang"' : '') + '>Email</button><button type="button" data-h="dn-ma"' + (k === 'ma' ? ' class="dang"' : '') + '>Mã đăng nhập</button></div>';
     const canh = khach ? '<p class="mo">Tài khoản khách đang dùng trên máy này sẽ được thay bằng tài khoản bạn đăng nhập.</p>' : '';
-    const than = k === 'email' ? '<input class="o-nhap" id="dnEmail" type="email" inputmode="email" autocomplete="email" placeholder="email của bạn"><button class="nut" type="button" data-h="email-gui">Gửi mã</button>'
+    const than = k === 'email' ? '<p class="mo">Nhập email, Bloodflame gửi mã 6 số để vào tài khoản. Không cần mật khẩu.</p><input class="o-nhap" id="dnEmail" type="email" inputmode="email" autocomplete="email" placeholder="email của bạn" value="' + esc(emailDang) + '"><button class="nut" type="button" data-h="email-gui">Gửi mã</button>'
       : '<input class="o-nhap" id="dnMa" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20"><button class="nut" type="button" data-h="ma-vao">Đăng nhập</button>';
     hop('<h3 id="hopTieuDe">Đăng nhập Bloodflame</h3>' + canh + (TK.cau.google ? '<div class="gbtn" id="gNutHop" style="margin-top:10px"></div><p class="mo" style="text-align:center">hoặc</p>' : '') + tabs + than + '<p class="loi" id="dnLoi"></p>');
     if (TK.cau.google) nutGoogle($('gNutHop'));
@@ -643,12 +819,17 @@
     await doiPhien(moi, r.nguoi); dongHop(); bao('Đã vào tài khoản ' + r.nguoi.ten);
   }
   let emailDang = '';
-  async function emailGui(nut, lienKet) {
-    const e = ($('dnEmail').value || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return ($('dnLoi').textContent = 'Email chưa đúng.');
+  let emailHen = 0;
+  async function emailGui(nut, lienKet, lai) {
+    const e = lai ? emailDang : ($('dnEmail').value || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return ($('dnLoi').textContent = 'Email chưa đúng.');
     dangLam(nut, true); const r = await dn('email_gui', { email: e }); dangLam(nut, false);
     if (!r.ok) return ($('dnLoi').textContent = loiChu(r.loi));
     emailDang = e;
-    hop('<h3 id="hopTieuDe">Nhập mã trong thư</h3><p>Bloodflame vừa gửi mã 6 số tới <b>' + esc(e) + '</b>. Không thấy thì xem thư mục Spam.</p><input class="o-nhap" id="dnMaEmail" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 số"><button class="nut" type="button" data-h="email-xac">' + (lienKet ? 'Giữ tài khoản bằng email này' : 'Đăng nhập') + '</button><p class="loi" id="dnLoi"></p>');
+    hop('<h3 id="hopTieuDe">Nhập mã trong thư</h3><p>Bloodflame vừa gửi mã 6 số tới <b>' + esc(e) + '</b>. Mã dùng được 10 phút. Không thấy thư thì xem thư mục Spam hoặc Quảng cáo.</p><input class="o-nhap" id="dnMaEmail" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 số"><button class="nut" type="button" data-h="email-xac">' + (lienKet ? 'Giữ tài khoản bằng email này' : 'Đăng nhập') + '</button>'
+      + '<div class="hang-nut"><button class="nut-chu" type="button" data-h="email-lai" id="emLai" disabled>Gửi lại mã</button><button class="nut-chu" type="button" data-h="email-doi">Đổi email</button></div><p class="loi" id="dnLoi"></p>');
+    if (lai) $('dnLoi').textContent = 'Đã gửi mã mới.';
+    clearTimeout(emailHen); emailHen = setTimeout(() => { const b = $('emLai'); if (b) b.disabled = false; }, 30000);
+    try { $('dnMaEmail').focus(); } catch (e2) { /* */ }
   }
   async function emailXac(nut) {
     const ma = ($('dnMaEmail').value || '').replace(/\D/g, ''); if (ma.length !== 6) return ($('dnLoi').textContent = 'Mã gồm 6 số.');
@@ -736,6 +917,7 @@
   async function kbGui(ma) {
     const r = await rpc('bf_kb_gui', { p_phien: TK.phien, p_ma: ma });
     if (r.loi) return bao(loiChu(r.loi));
+    goCua();
     bao(r.quan_he === 'ban' ? 'Hai bạn đã là bạn bè' : 'Đã gửi lời mời kết bạn'); await xhBan(); if ($('oTimBan') && $('oTimBan').value) timBan();
   }
   async function kbTra(ma, nhan) {
@@ -756,7 +938,7 @@
     const ds = DS.game.filter((g) => !g.sap);
     if (ds.length > 1 && !ruGame) return hop('<h3 id="hopTieuDe">Rủ ' + esc(x.ten) + ' chơi game nào?</h3>' + ds.map((g) => '<button class="nut phu" type="button" data-h="ru-game" data-id="' + esc(g.id) + '" data-ma="' + esc(ma) + '">' + esc(g.ten) + '</button>').join(''));
     const g = gameTheoId(ruGame) || ds[0]; ruGame = null; dongHop();
-    const r = await rpc('bf_moi', { p_phien: TK.phien, p_ma_ban: ma, p_game: g.id, p_tham: {} });
+    const r = await rpc('bf_moi', { p_phien: TK.phien, p_ma_ban: ma, p_game: g.id, p_tham: {} }); if (r.ok) goCua();
     bao(r.ok ? 'Đã rủ ' + x.ten + ' chơi ' + g.ten : loiChu(r.loi));
   }
   let ruGame = null;
@@ -769,7 +951,7 @@
       const dau = '<span class="av" style="width:32px;height:32px;font-size:15px">' + avHtml(tu) + '</span><span><small>' + esc(ngay(t.tao)) + '</small>';
       if (t.loai === 'ket_ban') return '<li' + moi + '>' + dau + '<b>' + esc(tu.ten) + '</b> (ID ' + esc(tu.ma) + ') muốn kết bạn' + (cho.has(tu.ma) ? '<span class="hanh"><button class="nut nho" type="button" data-l="kb-nhan" data-ma="' + esc(tu.ma) + '">Nhận</button><button class="nut nho phu" type="button" data-l="kb-bo" data-ma="' + esc(tu.ma) + '">Bỏ</button></span>' : '') + '</span></li>';
       if (t.loai === 'nhan_ban') return '<li' + moi + '>' + dau + '<b>' + esc(tu.ten) + '</b> đã nhận lời kết bạn</span></li>';
-      if (t.loai === 'moi_choi') { const g = gameTheoId(t.noi_dung.game), th = thamSach(t.noi_dung.tham); return '<li' + moi + '>' + dau + '<b>' + esc(tu.ten) + '</b> mời bạn chơi ' + esc(g ? g.ten : t.noi_dung.game) + (th.phong ? ' · phòng ' + esc(th.phong) : '') + (g ? '<span class="hanh"><button class="nut nho" type="button" data-l="moi-vao" data-id="' + esc(t.id) + '">Vào ngay</button></span>' : '') + '</span></li>'; }
+      if (t.loai === 'moi_choi') { const g = gameTheoId(t.noi_dung.game), th = thamSach(t.noi_dung.tham); return '<li' + moi + '>' + dau + '<b>' + esc(tu.ten) + '</b> mời bạn chơi ' + esc(g ? g.ten : t.noi_dung.game) + (nhanBan(th) ? ' · ' + esc(nhanBan(th)) : '') + (g ? '<span class="hanh"><button class="nut nho" type="button" data-l="moi-vao" data-id="' + esc(t.id) + '">Vào ngay</button></span>' : '') + '</span></li>'; }
       if (t.loai === 'he_thong') { const nd = t.noi_dung || {}; return '<li' + moi + '><span class="tb-ic nho">' + (nd.cap ? capHuy(nd.cap) : ic(nd.tt ? 'cup' : nd.vat ? 'qua' : 'chuong')) + '</span><span><small>' + esc(ngay(t.tao)) + '</small>' + esc(nd.chu || '') + '</span></li>'; }
       return '<li' + moi + '>' + dau + esc((t.noi_dung && t.noi_dung.chu) || '') + '</span></li>';
     }).join('') || '<li class="mo">Chưa có thư nào.</li>';
@@ -797,8 +979,9 @@
     else if (l === 'huy-ten') veTrang();
     else if (l === 'chon-anh') hopAnh();
     else if (l === 'tao-ma') { confirmHop = false; taoMa(); }
-    else if (l === 'dang-nhap') hopDangNhap('ma');
+    else if (l === 'dang-nhap') { emailLienKet = false; hopDangNhap(); }
     else if (l === 'email') { hopDangNhap('email'); emailLienKet = true; }
+    else if (l === 'an-giu') { luu.ghi(AN_GIU, Date.now() + 3 * 864e5); veTrang(); }
     else if (l === 'thoat') hopThoat();
     else if (l === 'xoa') hopXoa();
     else if (l === 'cai') caiApp();
@@ -814,6 +997,13 @@
     else if (l === 'hs-tab') { TT.hsTab = id; veTrang(); }
     else if (l === 'khung') { if (b.getAttribute('aria-disabled') !== 'true') deoKhung(id || null); }
     else if (l === 'bang-loai') { TT.ban[id] = b.dataset.ban === '1'; veTrang(); }
+    else if (l === 'bat-day') batDay(b);
+    else if (l === 'tat-day') tatDay();
+    else if (l === 'day-loai') doiLoaiDay(id);
+    else if (l === 'qt-moi') { QT.so = null; veTrang(); qtNap(); }
+    else if (l === 'qt-tin') qtTin(b);
+    else if (l === 'qt-game') qtGame(id, b.dataset.tat === '1');
+    else if (l === 'qt-day') qtDay(id);
   });
   let emailLienKet = false;
   $('hopNd').addEventListener('click', (e) => {
@@ -827,11 +1017,14 @@
     else if (h === 'ma-vao') maVao(b);
     else if (h === 'email-gui') emailGui(b, emailLienKet);
     else if (h === 'email-xac') emailXac(b);
+    else if (h === 'email-lai') emailGui(b, emailLienKet, true);
+    else if (h === 'email-doi') hopDangNhap('email');
     else if (h === 'anh') datAnh(b.dataset.ma);
     else if (h === 'thoat') thoat();
     else if (h === 'xoa') xoa(b);
     else if (h === 'kb-huy') kbHuy(confirmHuy);
     else if (h === 'ru-game') { ruGame = b.dataset.id; ruChoi(b.dataset.ma); }
+    else if (h === 'qt-tin') qtTinGui(b);
   });
   $('hopNd').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -880,14 +1073,16 @@
     try { const r = await fetch('games.json', { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.game) && d.game.length) DS = d; } } catch (e) { /* không mạng: dùng bản dự phòng hoặc bản service worker giữ */ }
     try { const r = await fetch('ket_noi.json', { cache: 'no-cache' }); if (r.ok) { const k = await r.json(); if (k && k.url && k.key) KN = k; } } catch (e) { /* dùng bản dự phòng */ }
   }
+  $('banTai').addEventListener('click', () => location.reload());
+  $('banSau').addEventListener('click', () => { banBo = true; $('banMoi').hidden = true; });
   luu.xoa('bf_khach');   // khách tạm của bản 0.1, giờ đã có tài khoản thật trên máy chủ
   veTk(); veTrang();
   napDanhSach().then(() => {
     const q = new URLSearchParams(location.search), mo = q.get('mo');
     if (mo && gameTheoId(mo)) { q.delete('mo'); history.replaceState(null, '', location.pathname + '#kham-pha'); moGame(mo, [...q.entries()]); }
     else theoDiaChi();
-    tkKhoiDong();
+    tkKhoiDong(); chNap(); setTimeout(banKiem, 5000);
   });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* không có cũng chạy */ });
-  window.__BF = { xh: () => ({ ban: XH.ban, thu: XH.thu, chua_doc: XH.chua_doc, cho_nhan: XH.cho_nhan, ws: !!(XH.ws && XH.ws.readyState === 1) }), moGame, veSanh, dongGame, ds: () => DS, dangMo: () => dangMo && dangMo.g.id, tt: () => ({ hom: TT.hom, ds: TT.ds, kho: TT.kho, bang: TT.bang }), tk: () => ({ phien: TK.phien, nguoi: TK.nguoi, cau: TK.cau, tt: TK.tt }), BAN };
+  window.__BF = { xh: () => ({ ban: XH.ban, thu: XH.thu, chua_doc: XH.chua_doc, cho_nhan: XH.cho_nhan, ws: !!(XH.ws && XH.ws.readyState === 1) }), moGame, veSanh, dongGame, ds: () => DS, dangMo: () => dangMo && dangMo.g.id, tt: () => ({ hom: TT.hom, ds: TT.ds, kho: TT.kho, bang: TT.bang }), tk: () => ({ phien: TK.phien, nguoi: TK.nguoi, cau: TK.cau, tt: TK.tt }), ch: () => CH.tat, qt: () => ({ so: QT.so, loi: QT.loi }), day: () => ({ ho_tro: DAY.ho_tro, co: !!DAY.dk, loai: DAY.loai, loi: DAY.loi }), banKiem, BAN };
 }

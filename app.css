@@ -5,8 +5,8 @@
   --lua: #e3141f; --lua2: #ff3b33; --vang: #f2c14e; --xanh: #7fd18b;
   --tieu: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --than: 'Be Vietnam Pro', system-ui, sans-serif;
-  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
-  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  --e-t: env(safe-area-inset-top, 0px); --e-r: env(safe-area-inset-right, 0px); --e-b: env(safe-area-inset-bottom, 0px); --e-l: env(safe-area-inset-left, 0px);
+  --st: var(--e-t); --sb: var(--e-b); --sl: var(--e-l); --sr: var(--e-r);
   --ray-r: 220px; --tab-h: 0px;
   color-scheme: dark;
 }
@@ -203,6 +203,14 @@ p { margin: 6px 0; }
 
 /* ----- Màn chơi: game trọn màn, tay cầm ở mép trái ----- */
 #choi { position: fixed; inset: 0; background: #000; z-index: 50; }
+/* Một luật xoay (13/12, Founder: "lỗi hiển thị ngang dọc lung tung"): game tự xoay khi máy cầm dọc (TLVQ quay #app 90° theo chiều kim đồng hồ)
+   thì báo launcher { bf: 'huong', xoay: 90 }; mọi thứ của launcher nằm trên game (tay cầm, menu, lời mời, mời bạn, thông báo nổi) quay cùng chiều.
+   Hai lớp .xoay-lop: #choiLop (trong màn chơi) và #lopTren (trên cả màn). Mép trái lớp xoay là mép trên của máy: đổi chỗ vùng an toàn như TLVQ. */
+.xoay-lop { position: absolute; inset: 0; pointer-events: none; }
+.xoay-lop > * { pointer-events: auto; }
+.lop-tren { position: fixed; z-index: 58; }
+html.game-xoay .xoay-lop { inset: auto; left: 0; top: 0; width: var(--lh, 100vh); height: var(--lw, 100vw); transform-origin: 0 0; transform: rotate(90deg) translateY(-100%);
+  --st: var(--e-r); --sr: var(--e-b); --sb: var(--e-l); --sl: var(--e-t); --tab-h: 0px; }
 .khung-game { position: absolute; inset: 0; }
 .khung-game iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 .khung-game iframe[hidden] { display: none; }
@@ -342,6 +350,9 @@ p { margin: 6px 0; }
 /* Hôm nay */
 .nhac-hom { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 8px 10px 8px 8px; border-radius: 14px; background: linear-gradient(135deg, #2a1a12, var(--o)); box-shadow: inset 0 0 0 1px #6b5220; }
 .nhac-hom .tb-ic { width: 40px; height: 40px; }
+.nhac-giu { background: linear-gradient(135deg, #12202a, var(--o)); box-shadow: inset 0 0 0 1px #2c4f66; }
+.nut-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--chu2, #b9b9c2); font-size: 22px; line-height: 1; cursor: pointer; }
+.nut-x:hover { background: rgba(255,255,255,.06); }
 .nhac-chu { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; }
 .nhac-chu b { display: block; font-weight: 600; line-height: 1.25; }
 .nhac-chu small { display: block; color: var(--chu2); font-size: 12px; }
@@ -430,3 +441,34 @@ button.o-tt:hover { box-shadow: inset 0 0 0 1px var(--vien2); }
   .cap-dong { min-width: 0; flex: 1; max-width: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { .tb { animation: none; transition: none; } }
+
+/* ----- Đợt 5: bản mới, bảo trì, thông báo, trang quản trị ----- */
+.ban-moi { position: fixed; z-index: 45; left: 50%; bottom: calc(var(--sb) + var(--tab-h) + 14px); transform: translateX(-50%); width: min(480px, calc(100vw - 24px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--o2); box-shadow: 0 14px 34px rgba(0, 0, 0, .6), inset 0 0 0 1px var(--vien2); }
+.ban-moi > span { flex: 1; min-width: 0; }
+.ban-moi b { display: block; font-weight: 600; }
+.ban-moi small { display: block; color: var(--chu2); font-size: 12px; }
+.bao-tri { margin: 0; padding: 8px 10px; border-radius: 10px; background: #3a2c10; color: var(--vang); font-size: 13px; }
+.cong-tac { position: relative; flex: none; width: 52px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: var(--vien2); }
+.cong-tac i { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--chu); transition: transform .15s; }
+.cong-tac[aria-checked="true"] { background: var(--xanh); }
+.cong-tac[aria-checked="true"] i { transform: translateX(20px); }
+#cdDay .loi { margin: 0 0 6px; }
+.luoi-so { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 0; }
+.so-o { padding: 12px 14px; }
+.so-o small { display: block; color: var(--chu3); font-size: 12px; }
+.so-o b { display: block; font: 800 32px/1.1 var(--tieu); }
+.cuon-ngang { overflow-x: auto; }
+.bang-so { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+.bang-so th { text-align: left; color: var(--chu3); font-weight: 600; font-size: 12px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--vien2); }
+.bang-so td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--vien); font-variant-numeric: tabular-nums; }
+.o-nhap { display: block; width: 100%; margin: 8px 0 0; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--o2); box-shadow: inset 0 0 0 1px var(--vien2); font-size: 16px; resize: vertical; }
+.hop-chon { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--chu2); }
+.hop-chon input { width: 20px; height: 20px; accent-color: var(--lua); }
+.hang-nut { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.ds-ban .icg { width: 36px; height: 36px; border-radius: 8px; image-rendering: pixelated; flex: none; }
+.loi-dong { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--o2); }
+.loi-dong summary { cursor: pointer; list-style: none; }
+.loi-dong summary b { display: block; font-weight: 600; word-break: break-word; }
+.loi-dong summary small { display: block; color: var(--chu3); font-size: 12px; }
+.loi-dong pre { margin: 8px 0 4px; padding: 8px; border-radius: 8px; background: var(--muc); color: var(--chu2); font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+@media (prefers-reduced-motion: reduce) { .cong-tac i { transition: none; } }

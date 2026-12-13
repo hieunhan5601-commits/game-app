@@ -7,15 +7,15 @@
       "cau": "Đánh bài dàn binh, giữ Thành qua ba ải",
       "loai": "Thẻ bài · chiến thuật",
       "nguoi": "1–4 người",
-      "url": "https://tlvq.bloodflame.app/",
+      "url": "https://tlvq.bloodflame.app/?bf=1",
       "bia": "img/tlvq_bia.webp",
       "icon": "img/tlvq_icon.png",
       "mau": "#c8283a",
       "nang": "khoảng 20 MB",
       "noi_bat": true,
       "nha": "Bloodflame",
-      "cap_nhat": "12/12/2026",
-      "ban": "74",
+      "cap_nhat": "13/12/2026",
+      "ban": "75",
       "the": [
         "Thẻ bài",
         "Chiến thuật",
@@ -38,6 +38,16 @@
     }
   ],
   "tin": [
+    {
+      "ngay": "13/12",
+      "game": "tlvq",
+      "chu": "Tiến Lên Vương Quyền lưu theo tài khoản Bloodflame: đổi máy, đăng nhập lại vẫn còn tiến trình"
+    },
+    {
+      "ngay": "13/12",
+      "game": "tlvq",
+      "chu": "Bản 75: Huyết Thống, Uy Thế, bộ bài Huyết Nha, Lời Nguyền"
+    },
     {
       "ngay": "12/12",
       "game": "tlvq",

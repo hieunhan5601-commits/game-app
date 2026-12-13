@@ -1,6 +1,6 @@
 // Service worker của launcher: giữ khung sảnh để mở được cả khi mạng yếu.
 // Chỉ giữ tệp của launcher. Mỗi game tự lo bộ đệm của nó. Không bao giờ giữ câu trả lời của máy chủ tài khoản (khác nguồn, bỏ qua bên dưới).
-const BO = 'bf-launcher-4';
+const BO = 'bf-launcher-5';
 const AV = ['tlvq_khien_dong', 'tlvq_co_mau', 'tlvq_hu_vang', 'tlvq_vay_rong', 'tlvq_minh_chu', 'tlvq_tien_phong', 'tlvq_thanh_dong', 'tlvq_ke_vai', 'tlvq_heo_vang', 'tlvq_trong_tran', 'tlvq_ken_doi', 'tlvq_bien_thuy'].map((x) => 'img/av/' + x + '.png')
   .concat(['bfsl_pg01', 'bfsl_pg02', 'bfsl_pg05', 'bfsl_pg09', 'bfsl_pm01', 'bfsl_pm03'].map((x) => 'img/av/' + x + '.webp'));
 const VO = ['./', 'index.html', 'app.css', 'app.js', 'games.json', 'ket_noi.json', 'manifest.webmanifest', 'quyen-rieng-tu.html',
@@ -14,6 +14,20 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== BO).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Thông báo đẩy (đợt 5): hàm bf-day gửi { tieu, chu, url, loai } đã mã hoá; chạm vào thì mở hoặc đưa Bloodflame lên trước
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { tieu: 'Bloodflame', chu: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.tieu || 'Bloodflame', { body: d.chu || '', icon: 'img/icon-192.png', badge: 'img/icon-192.png', tag: 'bf-' + (d.loai || 'tin'), lang: 'vi', data: { url: d.url || './' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ds) => {
+    for (const c of ds) if (c.url.startsWith(self.registration.scope)) { return c.focus().then((w) => (w && 'navigate' in w ? w.navigate(url) : w)).catch(() => null); }
+    return self.clients.openWindow(url);
+  }));
 });
 // Có mạng thì lấy bản mới nhất (game mới, tin mới hiện ngay), cất lại; mất mạng thì dùng bản đã cất.
 self.addEventListener('fetch', (e) => {

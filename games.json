@@ -29,6 +29,33 @@
         "img/tlvq_anh2.webp",
         "img/tlvq_anh1.webp"
       ]
+    },
+    {
+      "id": "ma-soi",
+      "ten": "Ma Sói",
+      "cau": "Mỗi người một điện thoại, máy gọi từng vai dậy trong đêm",
+      "loai": "Suy luận · chơi cùng bàn",
+      "nguoi": "6–20 người",
+      "url": "g/ma-soi/",
+      "bia": "img/masoi_bia.webp",
+      "icon": "img/masoi_icon.png",
+      "mau": "#b3261e",
+      "nang": "khoảng 7 MB",
+      "nha": "Bloodflame",
+      "cap_nhat": "22/12/2026",
+      "ban": "thử 1",
+      "the": [
+        "Suy luận",
+        "Ngồi cùng bàn",
+        "Có người dẫn",
+        "Chơi chung"
+      ],
+      "mo_ta": "Bản chơi thử. Một người mở phòng, cả bàn quét mã vào. Máy chia lá ngẫu nhiên, có giọng người dẫn gọi từng vai dậy trong đêm, sáng báo ai chết, rồi canh giờ cho cả bàn cãi nhau và bỏ phiếu. Chủ phòng chọn Dễ hay Khó, số Sói và những lá có trong bộ. Ai không muốn chơi thì nhận làm người dẫn. Hình trên lá là phác hoạ.",
+      "anh": [
+        "img/masoi_bia.webp",
+        "img/masoi_anh1.webp",
+        "img/masoi_anh2.webp"
+      ]
     }
   ],
   "sap_co": [
@@ -38,6 +65,11 @@
     }
   ],
   "tin": [
+    {
+      "ngay": "22/12",
+      "game": "ma-soi",
+      "chu": "Ma Sói bản chơi thử: 6 tới 20 người, mỗi người một điện thoại, hai cấp Dễ và Khó"
+    },
     {
       "ngay": "13/12",
       "game": "tlvq",

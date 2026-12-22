@@ -1,6 +1,6 @@
 // Service worker của launcher: giữ khung sảnh để mở được cả khi mạng yếu.
 // Chỉ giữ tệp của launcher. Mỗi game tự lo bộ đệm của nó. Không bao giờ giữ câu trả lời của máy chủ tài khoản (khác nguồn, bỏ qua bên dưới).
-const BO = 'bf-launcher-6';
+const BO = 'bf-launcher-7';
 const AV = ['tlvq_khien_dong', 'tlvq_co_mau', 'tlvq_hu_vang', 'tlvq_vay_rong', 'tlvq_minh_chu', 'tlvq_tien_phong', 'tlvq_thanh_dong', 'tlvq_ke_vai', 'tlvq_heo_vang', 'tlvq_trong_tran', 'tlvq_ken_doi', 'tlvq_bien_thuy'].map((x) => 'img/av/' + x + '.png')
   .concat(['bfsl_pg01', 'bfsl_pg02', 'bfsl_pg05', 'bfsl_pg09', 'bfsl_pm01', 'bfsl_pm03'].map((x) => 'img/av/' + x + '.webp'));
 const VO = ['./', 'index.html', 'app.css', 'app.js', 'games.json', 'ket_noi.json', 'manifest.webmanifest', 'quyen-rieng-tu.html',
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
   e.respondWith(fetch(e.request).then((r) => {
-    if (r.ok) { const ban = r.clone(); caches.open(BO).then((c) => c.put(e.request, ban)); }
+    if (r.status === 200) { const ban = r.clone(); caches.open(BO).then((c) => c.put(e.request, ban)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('index.html'))));
 });

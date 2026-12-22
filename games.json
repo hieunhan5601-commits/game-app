@@ -42,7 +42,7 @@
       "mau": "#b3261e",
       "nang": "khoảng 12 MB",
       "nha": "Bloodflame",
-      "cap_nhat": "22/12/2026",
+      "cap_nhat": "23/12/2026",
       "ban": "thử 3",
       "the": [
         "Suy luận",
@@ -65,6 +65,7 @@
     }
   ],
   "tin": [
+    {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: ai không chơi mà muốn dẫn thì có màn riêng mới bằng gỗ, đủ câu đọc, sổ từng đêm và lá của từng người"},
     {
       "ngay": "22/12",
       "game": "ma-soi",

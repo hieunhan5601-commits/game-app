@@ -1,6 +1,6 @@
 // Service worker của launcher: giữ khung sảnh để mở được cả khi mạng yếu.
 // Chỉ giữ tệp của launcher. Mỗi game tự lo bộ đệm của nó. Không bao giờ giữ câu trả lời của máy chủ tài khoản (khác nguồn, bỏ qua bên dưới).
-const BO = 'bf-launcher-7';
+const BO = 'bf-launcher-8';
 const AV = ['tlvq_khien_dong', 'tlvq_co_mau', 'tlvq_hu_vang', 'tlvq_vay_rong', 'tlvq_minh_chu', 'tlvq_tien_phong', 'tlvq_thanh_dong', 'tlvq_ke_vai', 'tlvq_heo_vang', 'tlvq_trong_tran', 'tlvq_ken_doi', 'tlvq_bien_thuy'].map((x) => 'img/av/' + x + '.png')
   .concat(['bfsl_pg01', 'bfsl_pg02', 'bfsl_pg05', 'bfsl_pg09', 'bfsl_pm01', 'bfsl_pm03'].map((x) => 'img/av/' + x + '.webp'));
 const VO = ['./', 'index.html', 'app.css', 'app.js', 'games.json', 'ket_noi.json', 'manifest.webmanifest', 'quyen-rieng-tu.html',

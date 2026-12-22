@@ -43,14 +43,14 @@
       "nang": "khoảng 12 MB",
       "nha": "Bloodflame",
       "cap_nhat": "22/12/2026",
-      "ban": "thử 2",
+      "ban": "thử 3",
       "the": [
         "Suy luận",
         "Ngồi cùng bàn",
         "Có người dẫn",
         "Chiếu lên TV"
       ],
-      "mo_ta": "Bản chơi thử. Một người mở phòng, cả bàn quét mã vào, chọn nhân vật và xếp chỗ đúng như ngồi thật. Máy chia lá ngẫu nhiên, người dẫn gọi từng vai dậy trong đêm, sáng báo ai chết, rồi canh giờ cho cả bàn cãi nhau và bỏ phiếu. Có TV hay laptop thì chiếu ngôi làng lên cho cả bàn cùng xem. Chưa đủ người thì thêm người máy để chơi thử.",
+      "mo_ta": "Bản chơi thử. Một người mở phòng, cả bàn quét mã vào, chọn nhân vật rồi kéo mặt mọi người về đúng chỗ đang ngồi. Máy chia lá ngẫu nhiên, người dẫn gọi từng vai dậy trong đêm, sáng báo ai chết, rồi canh giờ cho cả bàn cãi nhau và bỏ phiếu. Có TV hay laptop thì chiếu ngôi làng lên cho cả bàn cùng xem. Chưa đủ người thì thêm người máy để chơi thử.",
       "anh": [
         "img/masoi_bia.webp",
         "img/masoi_anh1.webp",
@@ -65,6 +65,11 @@
     }
   ],
   "tin": [
+    {
+      "ngay": "22/12",
+      "game": "ma-soi",
+      "chu": "Ma Sói: màn hình lớn mượt hơn, chọn được 30 hay 60 hình mỗi giây, kéo mặt mọi người về đúng chỗ ngồi ngay trong ván"
+    },
     {
       "ngay": "22/12",
       "game": "ma-soi",

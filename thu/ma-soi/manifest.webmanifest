@@ -1,0 +1,19 @@
+{
+  "name": "Bloodflame",
+  "short_name": "Bloodflame",
+  "description": "Mọi game của Bloodflame trong một biểu tượng",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0a0709",
+  "theme_color": "#0a0709",
+  "lang": "vi",
+  "icons": [
+    { "src": "img/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

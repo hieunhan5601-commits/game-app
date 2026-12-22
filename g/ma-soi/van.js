@@ -889,7 +889,7 @@ manLon = (() => {
 
   /* --- phim cắt cảnh: một thẻ video nằm trên khung vẽ. TV chỉ chạy nổi một phim một lúc, nên chỉ có một thẻ, và phim không đi qua khung vẽ --- */
   const PHIM = (() => {
-    const co = new Set(window.PHIM_VAI ?? []), kho = {}, hang = []; let dangTai1 = false, dangLa = '', chay = false, lenLuc = 0, hong = new Set(), bangThang = false, daBao = '';
+    const co = new Set(window.PHIM_VAI ?? []), kho = {}, hang = []; let dangTai1 = false, dangLa = '', chay = false, lenLuc = 0, hong = new Set(), bangThang = false, daBao = '', daAn = false;
     oPhim.muted = true; oPhim.playsInline = true; oPhim.setAttribute('playsinline', ''); oPhim.setAttribute('webkit-playsinline', ''); oPhim.disablePictureInPicture = true;
     const duong = (v) => (bangThang || !kho[v] ? `phim/${v}.mp4` : kho[v]);
     async function tai() { if (dangTai1 || !hang.length) return; dangTai1 = true; const v = hang.shift(); try { const r = await fetch(`phim/${v}.mp4`); if (!r.ok) throw r.status; kho[v] = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); } catch { /* lúc chiếu thì mở thẳng từ mạng */ } dangTai1 = false; tai(); }
@@ -899,8 +899,10 @@ manLon = (() => {
       co: (v) => co.has(v) && !hong.has(v), sanSang(ds) { for (const v of ds) if (co.has(v) && !(v in kho) && !hang.includes(v)) { kho[v] = ''; hang.push(v); } tai(); }, chuanBi(v) { if (this.co(v)) dat(v); },
       /** Mỗi khung hình: S.clip.phim là phim cần hiện, .t là giây của phim. Trả về độ hiện thật để biết khung vẽ có bị che kín không. */
       theo(S, now) {
-        const c = S.clip, v = c?.phim; if (!v || !this.co(v)) { if (dangLa && chay) { oPhim.pause(); chay = false; } if (oPhim.style.opacity !== '0') oPhim.style.opacity = '0'; return 0; }
-        dat(v); const dai = oPhim.duration || 9; if (c.t >= 0 && c.t < dai - .1 && !chay && dang && oPhim.readyState >= 2) { chay = true; if (c.t > 1) try { oPhim.currentTime = c.t; } catch { /* phim chưa tua được thì chạy từ đầu */ } oPhim.play()?.catch?.(() => { chay = false; }); }
+        const c = S.clip, v = c?.phim; if (!v || !this.co(v)) { if (dangLa && chay) { oPhim.pause(); chay = false; } if (oPhim.style.opacity !== '0') oPhim.style.opacity = '0'; daAn = true; return 0; }
+        dat(v); const dai = oPhim.duration || 9; // chiếu lại đúng phim vừa xong (Thẩm phán đêm rồi ngày, kể lại cuối ván) thì phải tua về, không thì đứng ở khung cuối
+        if ((daAn || (chay && oPhim.currentTime - c.t > 1.5)) && oPhim.currentTime > .3 && oPhim.currentTime - c.t > .5) { oPhim.pause(); chay = false; lenLuc = 0; try { oPhim.currentTime = Math.max(0, c.t); } catch { /* chưa tua được */ } } daAn = false;
+        if (c.t >= 0 && c.t < dai - .1 && !chay && dang && oPhim.readyState >= 2) { chay = true; if (c.t - oPhim.currentTime > 1) try { oPhim.currentTime = c.t; } catch { /* phim chưa tua được thì chạy từ đầu */ } oPhim.play()?.catch?.(() => { chay = false; }); }
         if (!dang && !oPhim.paused) { oPhim.pause(); chay = false; }
         const daChay = oPhim.readyState >= 2 && oPhim.currentTime > .03; if (daChay && !lenLuc) lenLuc = now; const mo = daChay ? Math.min(1, (now - lenLuc) / 260) * c.al : 0; const chu = mo.toFixed(2); if (oPhim.style.opacity !== chu) oPhim.style.opacity = chu; if (daBao !== v && mo > .9) daBao = v; return mo;
       }, dang: () => ({ dangLa, chay, t: oPhim.currentTime, hong: [...hong], bangThang, daBao }),

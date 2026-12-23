@@ -11,11 +11,11 @@
       "bia": "img/tlvq_bia.webp",
       "icon": "img/tlvq_icon.png",
       "mau": "#c8283a",
-      "nang": "khoảng 20 MB",
+      "nang": "khoảng 23 MB",
       "noi_bat": true,
       "nha": "Bloodflame",
-      "cap_nhat": "13/12/2026",
-      "ban": "75",
+      "cap_nhat": "23/12/2026",
+      "ban": "78",
       "the": [
         "Thẻ bài",
         "Chiến thuật",
@@ -23,7 +23,11 @@
         "Pixel",
         "Chơi chung"
       ],
-      "mo_ta": "Đánh bài Tiến Lên để dàn binh giữ Thành. Mỗi phé đánh ra thành một toán quân trên bãi, phé càng lớn quân càng mạnh. Chọn Lord, mua bài ở chợ, khắc ấn lên lá, vượt ba ải tới trùm cuối. Chơi một mình, hoặc rủ tới bốn người giữ chung một Thành.",
+      "mo_ta": "Đánh bài Tiến Lên để dàn binh giữ Thành. Mỗi phé đánh ra thành một toán quân trên bãi, phé càng lớn quân càng mạnh. Chọn vùng và độ khó trên Sa Bàn, chọn Lord, mua bài ở chợ, khắc ấn lên lá, vượt ba ải tới trùm cuối. Thua hay thắng đều mang Uy Danh về để nâng Cây Vương Quyền cho chuyến sau. Chơi một mình, hoặc rủ tới bốn người giữ chung một Thành.",
+      "trailer": {
+        "tep": "img/tlvq_trailer.mp4",
+        "bia": "img/tlvq_trailer.webp"
+      },
       "anh": [
         "img/tlvq_bia.webp",
         "img/tlvq_anh2.webp",
@@ -65,6 +69,7 @@
     }
   ],
   "tin": [
+    {"ngay": "23/12", "game": "tlvq", "chu": "Tiến Lên Vương Quyền bản 78: vùng mới Đất Trăng Máu, ba độ khó, Cây Vương Quyền và chín Lord mới. Xem trailer ở trang game"},
     {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: đủ 35 lá đều có phim cắt cảnh trên màn hình lớn, thêm Người dắt gấu, Thằng ngốc, Kẻ thế mạng, Kẻ song trùng và mười lá nữa"},
     {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: phòng chờ thấy đủ mặt cả làng, bỏ qua được phần giới thiệu, bận việc thì rời ván giữa chừng, người máy cầm tiếp lá"},
     {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: hết ván có giọng kể lại đúng chuyện của ván vừa chơi, cảnh xử tội có thêm tiếng dân làng"},

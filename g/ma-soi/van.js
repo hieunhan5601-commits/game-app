@@ -913,7 +913,12 @@ manLon = (() => {
   /** Chiêu cả làng cùng thấy giữa ban ngày: có phim thì chạy phim, chưa có thì phóng chậm khung hình chính trong `tinh` giây. */
   function phimNgay(v, tinh, D) {
     const co = PHIM.co(v), b = .5, het = Math.min(co ? b + 9.1 : tinh, D); if (co) PHIM.chuanBi(v);
-    return { het, am: co ? [[b, 'phim_' + v, .9]] : [], clip: (t) => ({ anh: 'kh_' + v, k: co ? 0 : t / (tinh + .4), al: doan(t, .1, .7) * (1 - doan(t, het - .8, het)), lac: co ? 0 : 1, phim: co ? v : null, t: t - b }) };
+    return { co, het, am: co ? [[b, 'phim_' + v, .9]] : [], clip: (t) => ({ anh: 'kh_' + v, k: co ? 0 : t / (tinh + .4), al: doan(t, .1, .7) * (1 - doan(t, het - .8, het)), lac: co ? 0 : 1, phim: co ? v : null, t: t - b }) };
+  }
+  /** Một khúc của phim, từ giây `tu`, chiếu từ giây `b` tới giây `het` của cảnh. Dùng khi cảnh ngắn hơn phim. */
+  function khucPhim(v, tu, b, het, to = .9) {
+    const co = PHIM.co(v); if (co) PHIM.chuanBi(v);
+    return { co, am: co ? [[b, 'phim_' + v, to, 1, tu]] : [], clip: (t) => (co && t > b - .05 && t < het ? { anh: 'kh_' + v, k: 0, al: doan(t, b, b + .45) * (1 - doan(t, het - .6, het)), lac: 0, phim: v, t: t - b + tu } : null) };
   }
   /** Chữ dẫn và bảng tên cảnh nằm trên cả phim, nên là chữ của trang chứ không vẽ trong khung. */
   function chuNgoai(S) {
@@ -972,15 +977,15 @@ manLon = (() => {
           const x = het(), al = doan(t, b - .5, b + .2) * (1 - doan(t, x - .8, x)); S.matRung = t > x ? .5 + .5 * Math.sin(T * 1.7) : doan(t, .6, 1.2); S.cam = [W2, mix(540, 450, em(doan(t, 0, b))), mix(1, 1.28, em(doan(t, 0, b + .2)))]; if (t > x) S.cam = [W2, 540, 1];
           if (al > 0) S.clip = { anh: 'kh_' + v, k: coPhim ? 0 : (t - b + .5) / 13, al, lac: coPhim ? 0 : v.length % 2 ? 1 : -1, phim: coPhim ? v : null, t: t - b }; } }; }
       case 'mo_mat': return { nhac: ['chieu', .25], am: [[.02, 'ga', .75], [2, 'ga_xa', .5]], chay(t, S) { const S2 = { ...S }; demToi(S2, 0, r); const k = em(doan(t, 0, D - .5)); ngaySang(S, .2, r); S.L = mix(S2.L, S.L, k); S.matTroi = mix(-.14, .1, k); S.trang = t < 3 ? .55 + t * .15 : null; S.suong = mix(.6, S.suong + .15, k); S.mua = S2.mua ? S2.mua * (1 - k) : S.mua; ngoiXuong(S, cu); song.forEach((g) => { S.nguoi[nc(g)].al = 0; }); } };
-      case 'bao_tin': { const e = cuoi('sang') ?? { chet: [] }, n = e.chet.length, w = n ? Math.min(6.4, (D - 4.4) / n) : 0, luc1 = (j) => 3.1 + j * w;
-        return { nhac: n ? ['tang', .55] : ['chieu', .4], am: [[.05, 'mo_don', .55], ...e.chet.flatMap((g, j) => [[luc1(j) + .75, 'do', .75], [luc1(j) + 1.5, 'qua', .5]]), ...(e.gau ? [[D - 5, 'hu_2', .8, .8]] : [])], chay(t, S) {
+      case 'bao_tin': { const e = cuoi('sang') ?? { chet: [] }, n = e.chet.length, w = n ? Math.min(6.4, (D - 4.4) / n) : 0, luc1 = (j) => 3.1 + j * w, G = e.gau ? khucPhim('dat_gau', 2.3, D - 5.2, D - .1) : null;
+        return { nhac: n ? ['tang', .55] : ['chieu', .4], am: [[.05, 'mo_don', .55], ...e.chet.flatMap((g, j) => [[luc1(j) + .75, 'do', .75], [luc1(j) + 1.5, 'qua', .5]]), ...(G ? (G.co ? G.am : [[D - 5, 'hu_2', .8, .8]]) : [])], chay(t, S) {
           sanNgay(S, 0); S.matTroi = mix(.1, .2, doan(t, 0, D)); let j = -1, z = 0; for (let q = 0; q < n; q++) { const k = em(doan(t, luc1(q), luc1(q) + 1)) * (1 - em(doan(t, luc1(q) + w - .8, luc1(q) + w))); if (k > 0) { z = k; j = q; } }
           const v = j >= 0 ? S.nha[nc(e.chet[j])] : null, xs = song.map((g) => S.nha[nc(g)].cx), a = Math.min(...xs), b = Math.max(...xs), bo = v ? (v.lat ? v.x - 215 * v.s - 40 : v.x + 215 * v.s + 40) : 0; // cả làng nép sang bên cho thấy ngôi nhà có tang
           song.forEach((g) => { const i = nc(g), h = S.nha[i], q = S.nguoi[i], b0 = .2 + bam(i + 3) * 1.4, k = doan(t, b0, b0 + 1.6), k2 = em(k); let cx = h.cx; if (v && b > a) cx = v.lat ? (b > bo ? mix(cx, a + (cx - a) * (bo - a) / (b - a), z) : cx) : a < bo ? mix(cx, b - (b - cx) * (b - bo) / (b - a), z) : cx;
             S.cua[i] = doan(t, b0 - .2, b0); q.al = doan(t, b0, b0 + .12); q.x = mix(h.mx, cx, k2); q.y = mix(h.my, h.cy, k2); q.s = mix(h.cs, h.ns, k2); q.nay = k > 0 && k < 1 ? Math.abs(Math.sin(k * 15)) : 0; if (n) { q.so = t > 2.9 + bam(i) * .8 ? 1 : 0; q.run = q.so * z; } else if (t > 3) q.nay = Math.max(0, Math.sin(t * 6 + i)) * .8 * (1 - doan(t, 6, 8)); });
           e.chet.forEach((g, q) => { const i = nc(g), t1 = luc1(q); S.nguoi[i].al = 0; S.cua[i] = 0; S.nga[i] = doan(t, t1 + .7, t1 + 1.35); S.chet[i] = doan(t, t1 + 1, t1 + 2); for (let c = 0; c < 3; c++) { const k = doan(t, t1 + .2 + c * .4, t1 + 1.5 + c * .4); if (k > 0) S.qua.push({ i, j: c, k: em(k) }); } });
           if (v) { S.vong = { i: v.i, k: z }; S.khoi = { i: v.i, k: z }; const zo = kep(1.4 / v.s, 1.5, 2.3); S.cam = [mix(W2, v.x, z), mix(540, v.y - 185 * v.s, z), mix(1, zo, z)]; S.toi = .28 * z; }
-          if (e.gau && t > D - 5.2) S.laGiua = { v: 'dat_gau', k: doan(t, D - 5.2, D - 4.5) * (1 - doan(t, D - .6, D)), ten: VAI.dat_gau.ten }; toY(S); } }; }
+          if (G?.co) { const c = G.clip(t); if (c) S.clip = c; } else if (e.gau && t > D - 5.2) S.laGiua = { v: 'dat_gau', k: doan(t, D - 5.2, D - 4.5) * (1 - doan(t, D - .6, D)), ten: VAI.dat_gau.ten }; toY(S); } }; }
       case 'ban_bac': return { nhac: ['ban', .24], dong: .4, am: [[.02, 'mo', .6], [.35, 'mo', .5], ...[10, 7, 4, 1].map((x) => [D - x, 'mo', .5]), [D - .3, 'trong', .7]], chay(t, S) { const k = kep(t / D); sanNgay(S, mix(-.1, .95, k)); S.L = Math.max(0, S.L); S.matTroi = mix(.16, .93, k); S.so = con(); S.gap = con() <= 10; song.forEach((g) => { const q = S.nguoi[nc(g)]; q.nay = Math.max(0, Math.sin(T * .9 + g * 2.4) - .93) * 5; if (X.camNoi === g) q.so = 1; }); toY(S); } };
       case 'bieu_quyet': return { nhac: ['xu', .3], dong: .2, am: [[.1, 'trong', .5], [D - 3, 'mo', .5], [D - 2, 'mo', .5], [D - 1, 'mo', .6]], chay(t, S) { sanNgay(S, 1); S.matTroi = .95; S.tieuGap = con() <= 5; song.forEach((g) => { S.nguoi[nc(g)].nay = Math.max(0, Math.sin(T * 1.4 + g * 1.9) - .9) * 4; }); S.tieuDe = `Bỏ phiếu ${dongHo()}`; } };
       case 'lat_phieu': { const e = X.nhatKy.filter((x) => x.loai === 'lat_phieu').pop(), ph = Object.entries(e?.phieu ?? {}).filter(([, m]) => typeof m === 'number').map(([a, m]) => [+a, m]), dem = e?.dem ?? {}, ra = Object.entries(dem).filter(([, x]) => x > 0).sort((a, b) => b[1] - a[1]).map(([g]) => +g).slice(0, 4), xc = (g) => W2 + (ra.indexOf(g) - (ra.length - 1) / 2) * Math.min(400, 1240 / ra.length);
@@ -1008,7 +1013,7 @@ manLon = (() => {
         const i = treo ? (o[v] = (o[v] ?? -1) + 1) : 0, xy = m === 1 ? [W2 + Math.cos(goc) * (430 + h1 * 62), 868 + Math.sin(goc) * (108 + h1 * 26)] : treo ? [xc(v) + LECH[i % 7] * 34, 984 + Math.floor(i / 7) * 22] : [W2 + (j - ph.length / 2) * 30, 1046]; S.duoc.push({ tu: nc(a), xy, k: em(k), chay: 1, tat: treo ? 0 : k, giua: 1 }); if (k >= 1) { if (treo) { tr++; S.dem[nc(v)] = (S.dem[nc(v)] ?? 0) + 1; } else th++; } });
       if (m === 1) { const xong = t > 4.2, treoThat = e2?.dem?.[cao[0]] ?? 0; S.dem = null; S.haiSo = { k: doan(t, .8, 1.2), treo: xong ? treoThat : Math.min(tr, treoThat), tha: xong ? e2?.tha ?? th : th }; } else if (t > 4.2) for (const [g, n] of Object.entries(e2?.dem ?? {})) if (n > 0) S.dem[nc(+g)] = n; S.lua = doan(t, 2, 3.4) * .8; toY(S); } }; }
     if (x?.kieu === 'treo') return treo(x, song, nen);
-    if (x?.kieu === 'ngoc' || x?.kieu === 'the_mang') { const v = x.kieu === 'ngoc' ? 'thang_ngoc' : 'the_mang'; return { nhac: x.kieu === 'ngoc' ? ['chieu', .5] : ['tang', .5], am: [[.6, 'lat', .8], [.8, 'trong', .6]], chay(t, S) { sanNgay(S, 1.1); song.forEach((g) => { S.nguoi[nc(g)].nay = Math.max(0, Math.sin(t * 5 + g)) * .4 * doan(t, 1, 2); }); x.chet.forEach((g) => { const i = nc(g); S.nguoi[i].al = 1 - doan(t, 7, 8); S.nguoi[i].nga = em(doan(t, 6.6, 7)); S.chet[i] = doan(t, 7, 8); S.nga[i] = doan(t, 7.4, 8); }); S.laGiua = { v, k: doan(t, .4, 1.2) * (1 - doan(t, 6, 6.6)), ten: VAI[v].ten }; } }; }
+    if (x?.kieu === 'ngoc' || x?.kieu === 'the_mang') { const v = x.kieu === 'ngoc' ? 'thang_ngoc' : 'the_mang', F = khucPhim(v, x.kieu === 'ngoc' ? 0 : 1.6, .5, x.kieu === 'ngoc' ? D - .1 : 6.6); return { nhac: x.kieu === 'ngoc' ? ['chieu', .5] : ['tang', .5], am: [[.6, 'lat', .8], [.8, 'trong', .6], ...F.am], chay(t, S) { sanNgay(S, 1.1); song.forEach((g) => { S.nguoi[nc(g)].nay = Math.max(0, Math.sin(t * 5 + g)) * .4 * doan(t, 1, 2); }); x.chet.forEach((g) => { const i = nc(g); S.nguoi[i].al = 1 - doan(t, 7, 8); S.nguoi[i].nga = em(doan(t, 6.6, 7)); S.chet[i] = doan(t, 7, 8); S.nga[i] = doan(t, 7.4, 8); }); if (F.co) { const c = F.clip(t); if (c) S.clip = c; } else S.laGiua = { v, k: doan(t, .4, 1.2) * (1 - doan(t, 6, 6.6)), ten: VAI[v].ten }; } }; }
     return { nhac: ['chieu', .45], am: [[.3, 'chuong', .5], [.6, 'ga_xa', .35]], chay(t, S) { sanNgay(S, 1); S.matTroi = .95; const k = 1 - em(doan(t, 2.6, 4.4)); cao.forEach((g) => { const q = cho1(S, g, xc(g), 955, .8, k); q.so = t < .8 ? 1 : 0; q.nay = Math.max(0, Math.sin(t * 7)) * .8 * doan(t, .8, 1.2) * (1 - doan(t, 6, 8)); }); song.forEach((g) => { if (!cao.includes(g)) S.nguoi[nc(g)].nay = Math.max(0, Math.sin(t * 6 + g)) * .6 * (1 - doan(t, 6, 8)); }); if (t < 6) S.tieuDe = 'Làng tha'; } };
   }
 
@@ -1060,7 +1065,7 @@ manLon = (() => {
     if (!coHinh && !tai) return; const S = xem && coHinh ? SK.veS(chay1, t, N, T) : (() => { const nha = SK.xepNha(N), S1 = SK.moiS(N, nha); chay1(t, S1); return S1; })();
     if (!tai || !TIENG.c() || (X && !dang)) return; TIENG.theo(S, { id: k, dong: C.dong }, t);
     const nh = C.nhacSau && t >= C.nhacSau[0] ? C.nhacSau.slice(1) : C.nhac, kn = JSON.stringify(nh ?? null); if (kn !== nhacGiu) { nhacGiu = kn; nh ? TIENG.doiNhac(nh[0], nh[1], nh[0] === 'khuya' ? 19 : 0) : TIENG.doiNhac(null); }
-    (C.am ?? []).forEach((a, i) => { if (t >= a[0] && !daKeu.has(i)) { daKeu.add(i); if (t - a[0] < .6) TIENG.keu(a[1], a[2], a[3]); } });
+    (C.am ?? []).forEach((a, i) => { if (t >= a[0] && !daKeu.has(i)) { daKeu.add(i); if (t - a[0] < .6) TIENG.keu(a[1], a[2], a[3], a[4]); } });
   }
   const phuChu2 = (S) => { if (!S.chu) phuChu(S); };
   requestAnimationFrame(vong1);

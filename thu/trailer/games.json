@@ -1,0 +1,184 @@
+{
+  "phien": 1,
+  "game": [
+    {
+      "id": "tlvq",
+      "ten": "Tiến Lên Vương Quyền",
+      "cau": "Đánh bài dàn binh, giữ Thành qua ba ải",
+      "loai": "Thẻ bài · chiến thuật",
+      "nguoi": "1–4 người",
+      "url": "https://tlvq.bloodflame.app/?bf=1",
+      "bia": "img/tlvq_bia.webp",
+      "icon": "img/tlvq_icon.png",
+      "mau": "#c8283a",
+      "nang": "khoảng 20 MB",
+      "noi_bat": true,
+      "nha": "Bloodflame",
+      "cap_nhat": "13/12/2026",
+      "ban": "75",
+      "the": [
+        "Thẻ bài",
+        "Chiến thuật",
+        "Xây bộ bài",
+        "Pixel",
+        "Chơi chung"
+      ],
+      "mo_ta": "Đánh bài Tiến Lên để dàn binh giữ Thành. Mỗi phé đánh ra thành một toán quân trên bãi, phé càng lớn quân càng mạnh. Chọn Lord, mua bài ở chợ, khắc ấn lên lá, vượt ba ải tới trùm cuối. Chơi một mình, hoặc rủ tới bốn người giữ chung một Thành.",
+      "trailer": { "tep": "img/tlvq_trailer.mp4", "bia": "img/tlvq_trailer.webp" },
+      "anh": [
+        "img/tlvq_bia.webp",
+        "img/tlvq_anh2.webp",
+        "img/tlvq_anh1.webp"
+      ]
+    },
+    {
+      "id": "ma-soi",
+      "ten": "Ma Sói",
+      "cau": "Mỗi người một điện thoại, cả bàn cùng xem ngôi làng trên màn hình lớn",
+      "loai": "Suy luận · chơi cùng bàn",
+      "nguoi": "6–20 người",
+      "url": "g/ma-soi/",
+      "bia": "img/masoi_bia.webp",
+      "icon": "img/masoi_icon.png",
+      "mau": "#b3261e",
+      "nang": "khoảng 12 MB",
+      "nha": "Bloodflame",
+      "cap_nhat": "23/12/2026",
+      "ban": "thử 3",
+      "the": [
+        "Suy luận",
+        "Ngồi cùng bàn",
+        "Có người dẫn",
+        "Chiếu lên TV"
+      ],
+      "mo_ta": "Bản chơi thử. Một người mở phòng, cả bàn quét mã vào, chọn nhân vật rồi kéo mặt mọi người về đúng chỗ đang ngồi. Máy chia lá ngẫu nhiên, người dẫn gọi từng vai dậy trong đêm, sáng báo ai chết, rồi canh giờ cho cả bàn cãi nhau và bỏ phiếu. Có TV hay laptop thì chiếu ngôi làng lên cho cả bàn cùng xem. Chưa đủ người thì thêm người máy để chơi thử.",
+      "anh": [
+        "img/masoi_bia.webp",
+        "img/masoi_anh1.webp",
+        "img/masoi_anh2.webp"
+      ]
+    }
+  ],
+  "sap_co": [
+    {
+      "ten": "Game mới",
+      "cau": "Ra mắt là tự hiện ở đây, không phải tải gì thêm"
+    }
+  ],
+  "tin": [
+    {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: đủ 35 lá đều có phim cắt cảnh trên màn hình lớn, thêm Người dắt gấu, Thằng ngốc, Kẻ thế mạng, Kẻ song trùng và mười lá nữa"},
+    {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: phòng chờ thấy đủ mặt cả làng, bỏ qua được phần giới thiệu, bận việc thì rời ván giữa chừng, người máy cầm tiếp lá"},
+    {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: hết ván có giọng kể lại đúng chuyện của ván vừa chơi, cảnh xử tội có thêm tiếng dân làng"},
+    {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: màn hình lớn đã có 21 phim cắt cảnh, mới thêm Sói chúa, Thầy bùa, Thẩm phán, Ba anh em, Kẻ thổi sáo và bốn lá nữa"},
+    {"ngay": "23/12", "game": "ma-soi", "chu": "Ma Sói: ai không chơi mà muốn dẫn thì có màn riêng mới bằng gỗ, đủ câu đọc, sổ từng đêm và lá của từng người"},
+    {
+      "ngay": "22/12",
+      "game": "ma-soi",
+      "chu": "Ma Sói: màn hình lớn mượt hơn, chọn được 30 hay 60 hình mỗi giây, kéo mặt mọi người về đúng chỗ ngồi ngay trong ván"
+    },
+    {
+      "ngay": "22/12",
+      "game": "ma-soi",
+      "chu": "Ma Sói đổi áo gỗ mới: ngôi làng trên màn hình lớn, tự chọn nhân vật, chơi thử được với người máy"
+    },
+    {
+      "ngay": "22/12",
+      "game": "ma-soi",
+      "chu": "Ma Sói bản chơi thử: 6 tới 20 người, mỗi người một điện thoại, hai cấp Dễ và Khó"
+    },
+    {
+      "ngay": "13/12",
+      "game": "tlvq",
+      "chu": "Tiến Lên Vương Quyền lưu theo tài khoản Bloodflame: đổi máy, đăng nhập lại vẫn còn tiến trình"
+    },
+    {
+      "ngay": "13/12",
+      "game": "tlvq",
+      "chu": "Bản 75: Huyết Thống, Uy Thế, bộ bài Huyết Nha, Lời Nguyền"
+    },
+    {
+      "ngay": "12/12",
+      "game": "tlvq",
+      "chu": "Bản 74: Năm Đôi Thông và Sảnh Rồng chỉ tới trắng ở tay chia đầu trận"
+    },
+    {
+      "ngay": "12/12",
+      "game": "tlvq",
+      "chu": "Chơi chung với bạn bè: bỏ phiếu chọn đường, máy giữ ghế khi văng, mở lại link là vào lại"
+    }
+  ],
+  "cho_len": [
+    {
+      "id": "bfsl",
+      "ten": "Bloodflame Super League",
+      "cau": "Bóng phủi Sài Gòn: cốt truyện, Giải Tứ Hùng",
+      "loai": "Bóng đá · xây đội",
+      "nguoi": "1–4 người",
+      "url": "https://bfsl.bloodflame.app/choi/",
+      "bia": "img/bfsl_bia.webp",
+      "icon": "img/bfsl_icon.png",
+      "mau": "#9b4dff",
+      "nang": "khoảng 140 MB, nên dùng Wi-Fi",
+      "nha": "Bloodflame",
+      "cap_nhat": "sắp lên launcher",
+      "the": [
+        "Bóng đá",
+        "Xây đội",
+        "Cốt truyện",
+        "Chơi chung"
+      ],
+      "mo_ta": "Bóng phủi Sài Gòn: dẫn đội qua các giải trong cốt truyện, hoặc vào Giải Tứ Hùng bốn người, xây đội, ghép hệ, người cuối còn đứng là vô địch.",
+      "anh": [
+        "img/bfsl_bia.webp",
+        "img/bfsl_anh1.webp",
+        "img/bfsl_anh2.webp"
+      ],
+      "sap": true
+    }
+  ],
+  "anh_dai_dien": [
+    "tlvq_khien_dong",
+    "tlvq_co_mau",
+    "tlvq_hu_vang",
+    "tlvq_vay_rong",
+    "tlvq_minh_chu",
+    "tlvq_tien_phong",
+    "tlvq_thanh_dong",
+    "tlvq_ke_vai",
+    "tlvq_heo_vang",
+    "tlvq_trong_tran",
+    "tlvq_ken_doi",
+    "tlvq_bien_thuy",
+    "bfsl_pg01",
+    "bfsl_pg02",
+    "bfsl_pg05",
+    "bfsl_pg09",
+    "bfsl_pm01",
+    "bfsl_pm03"
+  ],
+  "noi_bo": [
+    {
+      "id": "thu-mong",
+      "ten": "Thử Móng",
+      "cau": "Game thử của Bloodflame: kiểm tài khoản, lưu mây, bạn bè, thành tích, bảng hạng",
+      "loai": "Nội bộ · thử nền",
+      "nguoi": "1 người",
+      "url": "g/thu-mong/",
+      "bia": "img/thu_mong_bia.webp",
+      "icon": "img/icon-192.png",
+      "nha": "Bloodflame",
+      "the": [
+        "Thử nền"
+      ],
+      "anh": [
+        "img/thu_mong_bia.webp"
+      ],
+      "bang": [
+        {
+          "ma": "thu-mong:10s",
+          "ten": "Thử thách 10 giây"
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ window.NHA={"1": {"w": 431.2, "h": 302.4, "cua": [-35.7, -70.7, 32.9, 88.9], "no
 window.CO_SO=1;window.DAU={"1": [109.0, 86.1, 88.7], "2": [108.0, 81.3, 83.8], "3": [115.0, 78.9, 81.3], "4": [101.0, 73.9, 76.2], "5": [135.0, 86.6, 89.2], "6": [99.0, 83.7, 86.2], "7": [102.0, 86.1, 88.7], "8": [124.5, 80.9, 83.3], "9": [112.0, 79.2, 81.6], "10": [103.0, 81.2, 83.6], "11": [109.0, 86.6, 89.2], "12": [105.0, 84.8, 87.4], "13": [113.0, 83.5, 86.0], "14": [113.0, 81.5, 84.0], "15": [105.0, 83.8, 86.4], "16": [139.0, 81.5, 84.0], "17": [105.0, 83.0, 85.5], "18": [119.0, 64.0, 66.0], "19": [152.0, 82.0, 84.5], "20": [152.0, 83.8, 86.4]};
 window.CO_NGUOI={1:[223,522],2:[220,493],3:[234,478],4:[202,448],5:[285,525],6:[205,507],7:[208,522],8:[273,490],9:[244,480],10:[213,492],11:[216,525],12:[213,514],13:[230,506],14:[233,494],15:[211,508],16:[287,494],17:[233,503],18:[244,388],19:[267,497],20:[258,508]};
 
-window.AM={"mo": 0.43, "mo_canh": 3.1, "mo_don": 3.7, "trong": 3.6, "trong_ba": 5.6, "trong_don": 5.6, "ga": 2.4, "ga_xa": 3.5, "cho": 4.7, "hu": 6.8, "hu_2": 6.6, "tac_ke": 4.55, "cu": 1.7, "cua": 1.7, "qua": 3.6, "duoc": 1.55, "day": 2.8, "do": 0.72, "go": 0.3, "lat": 0.75, "chuong": 7.6, "sam": 5.65, "phim_tien_tri": 9.2, "phim_soi": 9.2, "nen_dem": [0.12, 13.52], "nen_sang": [0.12, 20.12], "nen_lua": [0.12, 12.62], "nen_mua": [0.12, 18.12], "nen_tre": [0.12, 13.52], "nen_dong": [0.12, 12.62], "nhac_chieu": [0.12, 39.0466], "nhac_dem": [0.12, 51.901], "nhac_tang": [0.12, 30.2215], "nhac_ban": [0.12, 45.2125], "nhac_xu": [0.12, 39.49], "nhac_khuya": [0.12, 42.12]};
+window.AM={"mo": 0.43, "mo_canh": 3.1, "mo_don": 3.7, "trong": 3.6, "trong_ba": 5.6, "trong_don": 5.6, "ga": 2.4, "ga_xa": 3.5, "cho": 4.7, "hu": 6.8, "hu_2": 6.6, "tac_ke": 4.55, "cu": 1.7, "cua": 1.7, "qua": 3.6, "duoc": 1.55, "day": 2.8, "do": 0.72, "go": 0.3, "lat": 0.75, "chuong": 7.6, "sam": 5.65, "la_nam": 2.4, "la_nu": 2.35, "dam_dong": 3.87, "day_treo": 3.02, "phim_tien_tri": 9.2, "phim_soi": 9.2, "nen_dem": [0.12, 13.52], "nen_sang": [0.12, 20.12], "nen_lua": [0.12, 12.62], "nen_mua": [0.12, 18.12], "nen_tre": [0.12, 13.52], "nen_dong": [0.12, 12.62], "nhac_chieu": [0.12, 39.0466], "nhac_dem": [0.12, 51.901], "nhac_tang": [0.12, 30.2215], "nhac_ban": [0.12, 45.2125], "nhac_xu": [0.12, 39.49], "nhac_khuya": [0.12, 42.12]};
 
 /* Tiếng của màn chung: giọng dẫn, tiếng làng, nền trời đất, nhạc từng giai đoạn. Chỉ máy chiếu phát tiếng, điện thoại im.
    Mọi tiếng bám việc cả làng đang nhìn thấy, nên không tiếng nào mách vai của ai. */
@@ -14,7 +14,9 @@ const nap = (duong) => { if (!kho.has(duong)) kho.set(duong, fetch(duong).then((
 const loa = (cha, v = 1) => { const g = c.createGain(); g.gain.value = v; g.connect(cha); return g; };
 function mo(san) { // san: đường tiếng đã được một cú chạm mở sẵn
   if (c) { c.resume(); return; } const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
-  c = san || new K(); const ep = c.createDynamicsCompressor(); ep.threshold.value = -9; ep.ratio.value = 6; ep.attack.value = .004; ep.release.value = .22; ep.connect(c.destination);
+  c = san || new K(); const ep = c.createDynamicsCompressor(); ep.threshold.value = -9; ep.ratio.value = 6; ep.attack.value = .004; ep.release.value = .22;
+  // chặn đỉnh: sét, trống, tiếng la dồn một lúc thì loa khỏi rè. Bộ nén của trình duyệt tự nâng tiếng lên nên phải hạ bù lại, tiếng thường giữ nguyên độ to.
+  const chan = c.createDynamicsCompressor(), bu = c.createGain(); chan.threshold.value = -6; chan.knee.value = 0; chan.ratio.value = 20; chan.attack.value = .001; chan.release.value = .12; bu.gain.value = .675; ep.connect(chan).connect(bu).connect(c.destination);
   tong = loa(ep, im ? 0 : 1); gNhac = loa(tong); gNen = loa(tong); gLe = loa(tong); gNoi = loa(tong, 1.15);
   for (const t of Object.keys(AM)) if (!Array.isArray(AM[t])) nap(`am/${t}.mp3`); for (const t of ['dem', 'sang', 'lua', 'mua', 'tre', 'dong']) moNen(t);
 }

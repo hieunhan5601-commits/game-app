@@ -844,7 +844,7 @@ manLon = (() => {
   const khung = $('#chung .hinh'), cv = $('canvas', khung), oNap = $('.sk-nap', khung), oPhim = $('.sk-phim', khung), oTen = $('.sk-ten', khung), oChu = $('.sk-chu', khung);
   let T = 0, truoc = 0, dangTai = null, coHinh = false, tiLe = 0, canh = null, khoa = '', daKeu = new Set(), nhacGiu = '', ys = [], imLang = false, vaoLang = new Map(), daNap = new Set(), gM = 0;
   const hien = () => cv.offsetParent !== null && !document.hidden, nghe = () => laLoa() && !!amThanh && !laDan() && (!!X || !!phong);
-  const taiMa = () => (dangTai ??= new Promise((ok) => { const e = document.createElement('script'); e.src = 'lang.js?bb0247fb20'; e.onload = ok; e.onerror = () => { dangTai = null; e.remove(); }; document.head.append(e); }));
+  const taiMa = () => (dangTai ??= new Promise((ok) => { const e = document.createElement('script'); e.src = 'lang.js?348f96ac54'; e.onload = ok; e.onerror = () => { dangTai = null; e.remove(); }; document.head.append(e); }));
   let dangHinh = false; const choLen = []; // hình đã tải, chờ đưa lên card đồ hoạ mỗi khung một hình, để lúc diễn không bị khựng
   function taiHinh() { // hình của làng tải một lần, chỉ ở máy có màn lớn
     if (dangHinh) return; dangHinh = true; coLai(); SK.gan(cv);

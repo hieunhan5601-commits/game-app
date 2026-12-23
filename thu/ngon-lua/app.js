@@ -279,9 +279,13 @@
   // Lửa: máy chủ là gốc, máy giữ bản sao theo tài khoản để mở nhanh và khi mất mạng
   const khoaLua = () => 'bf_lua_' + ((TK.nguoi && TK.nguoi.ma) || 'may');
   const luaHop = (l) => !!(l && Number.isInteger(l.cap) && Number.isInteger(l.tuoc) && l.can > 0);
+  const taiHinh = new Set();   // tải trước hình của tước đang có (và mồi, bia đá): vào Hồ sơ là thấy lửa ngay, mạng chậm cũng không trống khung
+  function taiLua(k) {
+    for (const h of [hinhTuoc(k), 'img/lua/moi.png', 'img/lua/lua' + (k + 1) + '.png', 'img/lua/nut_da.png'].concat(TUOC[k].hq ? ['img/lua/ht_aura_t' + (k + 1) + '.png'] : [])) if (!taiHinh.has(h)) { taiHinh.add(h); new Image().src = h; }
+  }
   function datLua(l, im) {   // im: màn kết của game đã báo lên cấp, không nổi thêm thông báo
     if (!luaHop(l)) return;
-    const cu = TT.lua, doi = JSON.stringify(l) !== JSON.stringify(cu); TT.lua = l; luu.ghi(khoaLua(), l);
+    const cu = TT.lua, doi = JSON.stringify(l) !== JSON.stringify(cu); TT.lua = l; luu.ghi(khoaLua(), l); taiLua(l.tuoc);
     if (cu && l.cap > cu.cap && !im) tbHien({ noi_dung: { lua: l } });
     if (doi) { veTk(); veLaiNeu('kham-pha', 'ho-so'); }
   }
@@ -315,7 +319,7 @@
     for (const b of bangCuaTrang()) if (!TT.bang[khoaBang(b.ma)]) ttBang(b.ma);
   }
   function ttMoi() { ttLua(); ttDs(); ttKho(); for (const b of bangCuaTrang()) ttBang(b.ma); }   // có thư hệ thống mới: cấp, thành tích, đồ có thể đã đổi
-  function ttKhoiDong() { const l = luu.doc(khoaLua(), null); TT.lua = luaHop(l) ? l : null; TT.ds = TT.kho = null; TT.bang = {}; veTk(); ttLua(); diemDanh(); }
+  function ttKhoiDong() { const l = luu.doc(khoaLua(), null); TT.lua = luaHop(l) ? l : null; if (TT.lua) taiLua(l.tuoc); TT.ds = TT.kho = null; TT.bang = {}; veTk(); ttLua(); diemDanh(); }
   async function tkMoi() { if (!TK.phien) return; const r = await rpc('bf_toi', { p_phien: TK.phien }); if (r.nguoi) datNguoi(r.nguoi); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && TK.nguoi) { ttLua(); diemDanh(); } });   // qua 0 giờ thì có thêm mồi lửa
   async function deoKhung(ma) {

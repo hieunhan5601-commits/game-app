@@ -4,7 +4,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.22 · 24/12/2026';
+  const BAN = 'launcher 0.22.1 · 24/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -750,10 +750,13 @@
     const html = tu.t === 'game' ? pGame(tu.id) : tu.t === 'thu-vien' ? pThuVien() : tu.t === 'ban-be' ? pBanBe() : tu.t === 'ho-so' ? pHoSo() : tu.t === 'cai-dat' ? pCaiDat() : tu.t === 'quan-tri' ? pQuanTri() : pKhamPha();
     const phim = $('phimChinh');   // trang vẽ lại khi có tin từ máy chủ: giữ đúng phim đang xem, không phát lại từ đầu
     if (phim && tu.t === 'game' && (document.fullscreenElement === phim || phim.webkitDisplayingFullscreen)) return phim.addEventListener('pause', veTrang, { once: true });   // đang xem toàn màn hình: để yên, dừng xem thì vẽ lại
-    const dangXem = phim && phim.currentTime > 0 && phim.getAttribute('src'), dangChay = dangXem && !phim.paused;
+    const dangXem = phim && (phim.currentTime > 0 || !phim.paused) && phim.getAttribute('src'), dangChay = dangXem && !phim.paused;   // vừa bấm, phim còn đang tải (giây 0) cũng tính là đang xem
+    const chonAnh = document.querySelector('.tg-anh .nho button.dang[data-l="anh"]'), anhDang = chonAnh && chonAnh.dataset.src;
     $('trang').innerHTML = html;
     const phimMoi = dangXem && $('phimChinh'), nutPhim = phimMoi && [...document.querySelectorAll('.tg-anh [data-l="phim"]')].find((x) => x.dataset.src === dangXem);
-    if (nutPhim) { phimMoi.replaceWith(phim); nutPhim.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('dang', x === nutPhim)); if (phim.hidden) document.querySelector('.tg-anh [data-l="anh"]').click(); else if (dangChay) phim.play().catch(() => {}); }
+    if (nutPhim) { phimMoi.replaceWith(phim); nutPhim.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('dang', x === nutPhim)); if (dangChay) phim.play().catch(() => {}); }
+    const nutAnh = anhDang && [...document.querySelectorAll('.tg-anh .nho [data-l="anh"]')].find((x) => x.dataset.src === anhDang);
+    if (nutAnh && !nutAnh.classList.contains('dang')) nutAnh.click();   // đang xem ảnh nào thì vẽ lại vẫn ảnh đó
     $('dangMo').hidden = !dangMo;
     if (dangMo) { $('dmTen').textContent = dangMo.g.ten; $('dmIcon').src = dangMo.g.icon; }
     if ($('gNut')) nutGoogle($('gNut'));

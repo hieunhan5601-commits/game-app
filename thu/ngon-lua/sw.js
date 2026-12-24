@@ -1,9 +1,9 @@
 // Service worker của launcher: giữ khung sảnh để mở được cả khi mạng yếu.
 // Chỉ giữ tệp của launcher. Mỗi game tự lo bộ đệm của nó. Không bao giờ giữ câu trả lời của máy chủ tài khoản (khác nguồn, bỏ qua bên dưới).
-const BO = 'bf-launcher-17';
+const BO = 'bf-launcher-19';
 const AV = ['tlvq_khien_dong', 'tlvq_co_mau', 'tlvq_hu_vang', 'tlvq_vay_rong', 'tlvq_minh_chu', 'tlvq_tien_phong', 'tlvq_thanh_dong', 'tlvq_ke_vai', 'tlvq_heo_vang', 'tlvq_trong_tran', 'tlvq_ken_doi', 'tlvq_bien_thuy'].map((x) => 'img/av/' + x + '.png')
   .concat(['bfsl_pg01', 'bfsl_pg02', 'bfsl_pg05', 'bfsl_pg09', 'bfsl_pm01', 'bfsl_pm03'].map((x) => 'img/av/' + x + '.webp'));
-const LUA = ['hh1', 'hh2', 'hh3', 'hh4', 'hh5', 'hh6', 'lua1', 'lua2', 'lua3', 'lua4', 'lua5', 'lua6', 'moi', 'nut_da', 'ht_aura_t3', 'ht_aura_t5', 'ht_aura_t6'].map((x) => 'img/lua/' + x + '.png');
+const LUA = ['hh1', 'hh2', 'hh3', 'hh4', 'hh5', 'hh6', 'lua1', 'lua2', 'lua3', 'lua4', 'lua5', 'lua6', 'moi', 'nut_da', 'ht_aura_t3', 'ht_aura_t5', 'ht_aura_t6', 'ht_k_t1', 'ht_k_t2', 'ht_k_t3', 'ht_k_t4', 'ht_k_t5', 'ht_k_t6', 'kh_t1', 'kh_t2', 'kh_t3', 'kh_t4', 'kh_t5', 'kh_t6', 'ht_trum_1', 'ht_trum_2', 'ht_trum_3', 'ht_nl_lung', 'ht_i2_riu', 'ht_i2_hacky', 'ht_i2_huyet', 'ht_i2_lenh', 'ht_i2_uy', 'ht_ng_trum', 'nen_1', 'nen_2', 'nen_3', 'nen_4', 'nen_5', 'nen_6', 'hieu_chao', 'hieu_giu', 'hieu_hay', 'hieu_cuoi', 'hieu_cuu', 'hieu_dot'].map((x) => 'img/lua/' + x + '.png');
 const VO = ['./', 'index.html', 'app.css', 'app.js', 'games.json', 'ket_noi.json', 'manifest.webmanifest', 'quyen-rieng-tu.html',
   'img/logo.png', 'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png', 'img/app-192.png', 'img/app-512.png',
   'img/tlvq_bia.webp', 'img/tlvq_icon.png', 'img/tlvq_anh1.webp', 'img/tlvq_anh2.webp',

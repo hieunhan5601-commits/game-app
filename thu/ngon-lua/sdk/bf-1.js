@@ -196,7 +196,7 @@
       nop: function (bang, nhat_ky) { return hoi('diem_nop', { bang: bang, nhat_ky: nhat_ky }, 30000); },
       bang: function (bang, tuy) { return hoi('diem_bang', { bang: bang, ban: !!(tuy && tuy.ban) }); },
     },
-    lua: { chuyen: luaChuyen },
+    lua: { chuyen: luaChuyen, xem: function () { return hoi('lua_xem', {}); } },
     luu: {
       doc: luuDoc,
       ghi: luuGhi,

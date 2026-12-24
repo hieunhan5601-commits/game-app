@@ -4,7 +4,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.20 thử · 24/12/2026';
+  const BAN = 'launcher 0.21 thử · 24/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -59,13 +59,13 @@
     { chien: ['Hạ trùm ải 1', HL('ht_trum_1')], tam: ['Dùng đủ 6 kiểu phé', HL('ht_nl_lung')], hoi: ['Chơi chung, qua ải 1', KEN] },
     { chien: ['Hạ trùm ải 2', HL('ht_trum_2')], tam: ['Có 3 Gia Huy', HL('ht_i2_riu')], hoi: ['Cùng bạn hạ trùm ải 2', KEN] },
     { chien: ['Khải Hoàn một chuyến', HL('ht_trum_3')], tam: ['Mở 8 trong 12 ô Biên Niên', HL('ht_nl_lung')], hoi: ['Khải Hoàn cùng bạn', KEN] },
-    { chien: ['Khải Hoàn, Lời Nguyền 4', HL('ht_ng_trum')], tam: ['3 Gia Huy, mỗi cái một lần Khải Hoàn', HL('ht_i2_hacky')], hoi: ['Khải Hoàn cùng 3 người khác nhau', KEN] },
-    { chien: ['Khải Hoàn, Lời Nguyền 8', HL('ht_i2_huyet')], tam: ['Mở đủ 12 ô Biên Niên', HL('ht_nl_lung')], hoi: ['Dẫn 3 người mới lên Lam Hoả', KEN] }];
+    { chien: ['Khải Hoàn từ độ Thường, Lời Nguyền 4', HL('ht_ng_trum')], tam: ['3 Gia Huy, mỗi cái một lần Khải Hoàn', HL('ht_i2_hacky')], hoi: ['Khải Hoàn cùng 3 người khác nhau', KEN] },
+    { chien: ['Khải Hoàn từ độ Thường, Lời Nguyền 8', HL('ht_i2_huyet')], tam: ['Mở đủ 12 ô Biên Niên', HL('ht_nl_lung')], hoi: ['Dẫn 3 người mới lên Lam Hoả', KEN] }];
   const TEN_THIEU = { pair: 'Đôi', triple: 'Sám', seq: 'Sảnh', flush: 'Thùng', dseq: 'Đôi Thông', quad: 'Tứ Quý', xe: 'Xe Phá Thành', may: 'Máy Bắn Đá', thap: 'Tháp Huyết Tiễn', tuong: 'Khổng Tướng', tuky: 'Tứ Kỵ', hai: 'Bóng Lưỡi Hái', gai: 'Cây Gai Cổ', thach: 'Cự Thạch Pha Lê', phuong: 'Phượng Huyết', trum1: 'trùm ải 1', trum2: 'trùm ải 2', trum3: 'trùm ải 3' };
   const noiGan = (g) => (g.thang ? 'Khải Hoàn' : g.trum >= 3 || g.ai >= 3 ? 'tới hết ải 3' : 'dừng ở ải ' + (Number(g.ai) + 1));
   function thieuGi(k, d, c) {   // nói rõ đang ở đâu, còn thiếu cái gì
     const x = c[d]; if (x.xong) return 'Đã đủ';
-    if (d === 'chien') return k < 3 ? (c.gan ? 'Lần gần nhất: ' + noiGan(c.gan) : 'Chưa có chuyến nào') : x.co ? 'Cao nhất đã thắng: ' + x.co : 'Chưa thắng chuyến nào có Lời Nguyền';
+    if (d === 'chien') return k < 3 ? (c.gan ? 'Lần gần nhất: ' + noiGan(c.gan) : 'Chưa có chuyến nào') : x.de ? 'Lời Nguyền ' + x.de + ' thắng ở độ Dễ không tính' + (x.co ? '. Từ độ Thường: ' + x.co : '') : x.co ? 'Cao nhất đã thắng: ' + x.co : 'Chưa thắng chuyến nào có Lời Nguyền từ độ Thường';
     if (d === 'hoi') return k < 3 ? (c.gan_chung ? 'Lần gần nhất chơi chung: ' + noiGan(c.gan_chung) : 'Chưa chơi chung lần nào') : k === 3 ? 'Đang có ' + x.co + ' người' : 'Đang dẫn được ' + x.co + ' người';
     const thieu = (x.thieu || []).map((m) => TEN_THIEU[m]).filter(Boolean);
     return 'Đang có ' + x.co + (thieu.length && thieu.length <= 6 ? '. Còn thiếu: ' + thieu.join(', ') : '');

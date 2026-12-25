@@ -18,6 +18,11 @@
  *   await BF.diem.nop('thu-mong:10s', nhat_ky)    → máy chủ chấm lại nhật ký ván rồi ghi → { diem, tot_nhat, hang, ky } hoặc { loi }
  *   await BF.diem.bang('thu-mong:10s', { ban })   → { ten, don_vi, ky, ds: [{ id, ten, anh, khung, cap, hang, diem, toi }], toi }
  *   Game không gửi con số điểm: gửi nhật ký ván (mỗi bảng có hàm chấm riêng ở máy chủ, xem docs/BO_NOI.md mục 7).
+ * Lửa người chơi (L-34, 24/12):
+ *   await BF.lua.chuyen({ ma, uy, tt }) → báo một chuyến đã xong; ma: mã riêng của chuyến (chữ thường, số, : _ -), gửi lại không tính hai lần;
+ *                                        uy: Uy Danh của chuyến; tt: { ai, buoc, trum, thang, ng, dt, k, vb, tran, chung, gh, phe }
+ *                                        → { uy, kn, moi, trung, truoc, sau } (truoc, sau: { ten, mau, hinh, cap, kn, can, dung, du, du_toi }) hoặc { loi }
+ *                                        Mất mạng: bộ nối giữ lại trên máy, có mạng tự gửi, trả { cho: true }
  * Đợt 5: lỗi JavaScript của game (error, unhandledrejection) tự chuyển lên nhật ký lỗi của launcher khi chạy trong launcher.
  * Ngoài launcher (mở thẳng địa chỉ game): mọi hàm vẫn chạy, chỉ lưu trên máy này. Mất mạng: lưu trên máy, có mạng lại tự gửi lên.
  * 13/12: bản sao trên máy tách theo tài khoản (bf_luu1_<ID>_<khe>): hai người dùng chung một máy không thấy bản lưu của nhau.
@@ -101,10 +106,32 @@
       return { loi: r.loi || 'sai' };
     });
   }
+  // Lửa người chơi: chuyến chưa gửi được nằm trong hàng chờ của tài khoản, tối đa 20 chuyến
+  var luaKhoa = function () { return 'bf_lua_cho_' + nguoi.id; };
+  function luaDs() { var d = doc(luaKhoa()); return Array.isArray(d) ? d : []; }
+  function luaGui(x) {
+    var khoa = luaKhoa();
+    return hoi('lua_chuyen', { ma: x.ma, uy: x.uy, tt: x.tt }).then(function (r) {
+      if (['mang', 'may_chu', 'dong', 'chua_tai_khoan', 'het_phien'].indexOf(r.loi) >= 0) { henGui(); return { cho: true, loi: r.loi }; }
+      var d = doc(khoa); ghi(khoa, (Array.isArray(d) ? d : []).filter(function (y) { return y.ma !== x.ma; }));
+      return r;
+    });
+  }
+  function luaChuyen(x) {
+    return sanSang.then(function () {
+      if (!nguonLc) return { loi: 'ngoai_launcher' };
+      if (!nguoi || !nguoi.id) return { loi: 'chua_tai_khoan' };
+      if (!x || typeof x.ma !== 'string' || !(x.uy >= 0)) return { loi: 'sai' };
+      var c = { ma: x.ma, uy: Math.floor(x.uy), tt: x.tt || {} };
+      ghi(luaKhoa(), luaDs().filter(function (y) { return y.ma !== c.ma; }).concat([c]).slice(-20));
+      return luaGui(c);
+    });
+  }
   var hen = null, dangGui = {};
   function henGui() { if (!hen) hen = setTimeout(function () { hen = null; guiCho(); }, 30000); }
   function guiCho() {   // gửi các bản lưu còn chờ (mất mạng lúc ghi); máy khác đã ghi trước thì báo xung_dot cho game chọn
     if (!nguonLc || !nguoi || !nguoi.id) return;
+    luaDs().reduce(function (truoc, x) { return truoc.then(function () { return luaGui(x); }); }, Promise.resolve());
     var tt = tienTo(), ds = [];
     for (var i = 0; i < localStorage.length; i++) { var k0 = localStorage.key(i); if (k0 && k0.indexOf(tt) === 0 && khe_(k0.slice(tt.length)) === k0.slice(tt.length)) ds.push(k0); }
     for (var j = 0; j < ds.length; j++) {
@@ -169,6 +196,7 @@
       nop: function (bang, nhat_ky) { return hoi('diem_nop', { bang: bang, nhat_ky: nhat_ky }, 30000); },
       bang: function (bang, tuy) { return hoi('diem_bang', { bang: bang, ban: !!(tuy && tuy.ban) }); },
     },
+    lua: { chuyen: luaChuyen, xem: function () { return hoi('lua_xem', {}); } },
     luu: {
       doc: luuDoc,
       ghi: luuGhi,

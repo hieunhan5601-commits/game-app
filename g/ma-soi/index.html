@@ -41,7 +41,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 #mo .dan{max-width:62ch;color:var(--mo);margin:12px 0 0}
 #mo h2{font-size:24px;margin:34px 0 12px}
 .chon{display:flex;flex-wrap:wrap;gap:8px}
-.chon button{min-height:46px;padding:0 6px;border-style:solid;border-width:10px 12px;border-image:var(--van);background:none;font-weight:600;line-height:1.2;filter:brightness(.62) saturate(.8)}
+.chon button{min-height:46px;padding:0 6px;border-style:solid;border-width:10px 12px;border-image:var(--van);background:none;font-weight:600;line-height:1.2;filter:brightness(.8) saturate(.75)}
 .chon button[aria-pressed=true]{filter:drop-shadow(0 0 6px #ffb347aa) brightness(1.15)}
 .bb h3{font-size:19px;margin:26px 0 12px}
 .bb ul{list-style:none;margin:0;padding:0}
@@ -61,10 +61,20 @@ b.tg{padding:0 14px;height:52px;font:400 23px/1 var(--to)}
 .bb-tom{margin-top:18px;padding:14px;border-radius:10px;background:#120a06b8;box-shadow:inset 0 0 0 1.5px #6b3c22}
 .bb-tom.loi{background:#5a1a14}
 .bb-tom strong{font-weight:700}
-.bb-tom ul{display:flex;flex-wrap:wrap;gap:10px 11px}
-.bb-tom li{position:relative;width:44px}
-.bb-tom img{width:44px;aspect-ratio:5/8;display:block;filter:drop-shadow(0 3px 3px #000a)}
-.bb-tom u{position:absolute;right:-8px;bottom:-6px;min-width:23px;height:23px;padding:0 4px;border-radius:12px;background:#f0cf8a;color:#3a1a0a;font:400 13px/23px var(--to);text-align:center;text-decoration:none}
+.khayla{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:12px 7px}
+.khayla li{min-width:0}.khayla button{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:center;font-size:12.5px;line-height:1.2}
+.khayla img{width:100%;max-width:92px;margin:0 auto 5px;aspect-ratio:5/8;display:block;filter:drop-shadow(0 3px 3px #000a)}
+.khayla b{display:block;font-weight:600;text-wrap:balance}
+.khayla u{position:absolute;right:-3px;top:-5px;min-width:25px;height:25px;padding:0 5px;border-radius:7px;background:#f0cf8a;color:#3a1a0a;font:400 15px/25px var(--to);text-align:center;text-decoration:none;box-shadow:0 2px 3px #000a}
+.khayla i{position:absolute;left:-3px;top:-5px;padding:0 6px;border-radius:6px;background:#b32a18;color:#fff3e2;font:700 12px/21px "Be Vietnam Pro",sans-serif;box-shadow:0 2px 3px #000a}
+.bb-tom strong{display:block;margin-bottom:12px}
+.bb-kieu button{font-size:15px}.bb-ta{margin:10px 0 0;font-size:15.5px;line-height:1.45;color:#ecd9b6}.bb-ta b{color:var(--kem)}
+.bb-doi{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-top:14px}
+.bb-doi>div>span{display:block;color:var(--mo);font-size:14.5px;margin-bottom:4px}.bb-doi .nutto{min-height:56px;width:auto;flex:1 1 150px;max-width:230px;font-size:16.5px;padding:0}
+.bb-gap{display:grid;grid-template-columns:1fr 22px;gap:2px 12px;align-items:center;width:100%;min-height:62px;margin-top:12px;padding:10px 14px;border:0;border-radius:10px;background:#120a06b8;box-shadow:inset 0 0 0 1.5px #6b3c22;text-align:left}
+.bb-gap b{font:400 18px/1.2 var(--to)}.bb-gap span{grid-column:1;color:var(--mo);font-size:14.5px;line-height:1.35}
+.bb-gap::after{content:"";grid-column:2;grid-row:1/3;width:11px;height:11px;border:solid #f0cf8a;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);justify-self:center}.bb-gap[aria-expanded=true]::after{transform:translateY(3px) rotate(-135deg)}
+.bb-gap+.bb-luat{margin-top:16px}
 .bb-tom p{margin:12px 0 0;font-size:15px;color:var(--mo)}
 .bb-tom .nhac{color:var(--lua)}
 .bb ul.bb-la{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 12px}
@@ -117,6 +127,7 @@ body.lang.sang::before{background:linear-gradient(#1a0f0a33,#1a0f0aa8 28%,#1a0f0
 #sanh header{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 14px;align-items:center;border-style:solid;border-width:30px 34px;border-image:var(--khay);margin:0 -8px;padding:0;filter:drop-shadow(0 8px 10px #0009)}
 #sanh header small{display:block;color:#f0dcb6;font-size:14px;font-weight:600;line-height:1.2;text-shadow:var(--khac)}
 .s-ma{display:block;font:400 clamp(37px,12.3vw,58px)/1.05 var(--to);letter-spacing:.03em;color:#ffe2ab;text-shadow:var(--khac)}
+#sanh .s-link{margin:6px 0 0;text-align:center;font-weight:700;font-size:15.5px;color:#ffe2ab;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}
 .s-qr{width:104px;height:104px;border:0;border-radius:6px;background:#fff;padding:0;overflow:hidden;box-shadow:0 3px 8px #000a}.s-qr svg{display:block;width:100%;height:100%}
 .s-nut{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.s-nut .nutto{font-size:15.5px;border-width:15px 13px;padding:0;display:flex;align-items:center;justify-content:center;gap:9px;text-align:left}.s-nut svg{font-size:25px;flex:none}
 .s-nut .ca{grid-column:1/-1}.n-duoi.mot{grid-template-columns:1fr}
@@ -325,6 +336,15 @@ svg.phieu path{stroke:#ffb347;stroke-width:3;fill:none;stroke-linecap:round;stro
 @keyframes lat{from{transform:perspective(900px) rotateY(-88deg)}}
 /* giữ để xem lá của mình */
 .xem{position:absolute;inset:0;z-index:12;background:#0d0705f0;display:grid;align-content:center;justify-items:center;gap:9px;padding:14px 20px;text-align:center;font-size:15px;line-height:1.42}
+.solang{position:absolute;inset:calc(var(--dau) + 60px) 0 0;z-index:8;background:#160c07fa;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px 14px max(12px,env(safe-area-inset-bottom));justify-items:center}
+.solang>*{width:100%;max-width:560px}.solang .chon{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.solang .chon button{font-size:15px;padding:0}
+.trangso{overflow-y:auto;overscroll-behavior:contain;padding:8px 6px 12px;outline-offset:-2px}.trangso p{margin:0 0 14px;color:#ecd9b6;font-size:15px}.trangso h4{margin:18px 0 8px;font:400 18px/1.2 var(--to);color:#ffe2ab}.trangso h4:first-child{margin-top:2px}
+.trangso .khayla{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:15px 10px}.trangso .khayla button{font-size:13px}
+.hangso{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hangso li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center}.hangso .mat{width:40px;height:40px;margin:3px}.hangso li.trong{grid-template-columns:1fr;padding-left:58px}
+.hangso b{font-weight:700;font-size:15.5px;margin-right:8px}.hangso em{font-style:normal;font-weight:700;font-size:14px;color:#ffcf7a;white-space:nowrap}.hangso small{display:block;font-size:14px;line-height:1.35;color:#d9c7a5;overflow-wrap:anywhere}
+.solang .nutto{max-width:300px;min-height:56px}
+.nutso{pointer-events:auto;min-height:52px;font-size:16px;border-width:14px;padding:0 4px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;width:auto}.nutso svg{font-size:22px}
+.tren:not(:has(#so[hidden])):not(:has(#tieng[hidden])):not(:has(#qua[hidden])) .gioi{display:none}
 .xem .lato{width:min(60cqw,33cqh);animation:lat .32s cubic-bezier(.3,1.2,.5,1) both}
 .xem h3{font-size:28px}
 .xem p{margin:0;max-width:30em}
@@ -366,6 +386,11 @@ svg.phieu path{stroke:#ffb347;stroke-width:3;fill:none;stroke-linecap:round;stro
 .sk-chu{position:absolute;inset:auto 0 0;padding:4.6cqw 4cqw 1.35cqw;text-align:center;font:600 2.1cqw/1.3 "Be Vietnam Pro",sans-serif;color:#fbf0d8;background:linear-gradient(#0a050300,#0a0503cc 60%);text-shadow:0 1px 3px #000;pointer-events:none;text-wrap:balance}
 .sk-ten{position:absolute;left:50%;top:2.2cqw;transform:translateX(-50%);padding:.1cqw 1.6cqw .4cqw;border-style:solid;border-width:1.2cqw 1.6cqw;border-image:var(--khay);font:400 3cqw/1.1 var(--to);color:#ffe2ab;text-shadow:var(--khac);white-space:nowrap;pointer-events:none}
 .sk-chu[hidden],.sk-ten[hidden]{display:none}
+.sk-so{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:1.8cqw;padding:3.4cqw 2.4cqw 1.3cqw;background:linear-gradient(#0a050300,#0a0503d9 42%);color:#fbf0d8;opacity:0;transition:opacity .45s;pointer-events:none}
+.sk-so.hien{opacity:1}.sk-so>b{flex:none;max-width:9cqw;font:400 1.85cqw/1.15 var(--to);color:#ffe2ab;text-shadow:var(--khac)}
+.sk-so ul{flex:1;min-width:0;list-style:none;margin:0;padding:0;display:flex;justify-content:space-evenly;gap:1.1cqw}
+.sk-so li{display:flex;align-items:center;gap:.65cqw;min-width:0;text-shadow:0 1px 3px #000}.sk-so img{width:3.7cqw;aspect-ratio:5/8;flex:none;filter:drop-shadow(0 .2cqw .3cqw #000)}
+.sk-so .mat{width:3.6cqw;height:3.6cqw;margin:.3cqw}.sk-so span:not(.mat){min-width:0;font:600 1.32cqw/1.22 "Be Vietnam Pro",sans-serif}.sk-so em{display:block;font-style:normal;font-weight:500;font-size:1.18cqw;color:#ffcf7a}
 .sk-nap{position:absolute;inset:0;display:grid;place-items:center;font:400 22px/1.3 var(--to);color:var(--mo)}
 .sk-nut{position:absolute;right:14px;top:12px;display:flex;gap:8px;z-index:3;opacity:0;transition:opacity .4s}.sk-nut.hien,.sk-nut:focus-within{opacity:1}
 .sk-nut button{width:52px;height:52px;border-style:solid;border-width:8px;border-image:var(--nutgo);background:none;display:grid;place-items:center;font-size:24px;color:#ffe2ab}.sk-nut .chu{font:700 17px/1 "Be Vietnam Pro",sans-serif}
@@ -587,18 +612,19 @@ if (!(window.CSS && CSS.supports && CSS.supports('width', '1cqw') && [].findLast
 <div id="mang" role="status" hidden>Mất mạng, đang nối lại</div>
 
 <div id="van" hidden>
- <section id="chung" aria-label="Màn hình lớn"><div class="hinh"><canvas></canvas><video class="sk-phim" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><div class="sk-ten" hidden></div><div class="sk-chu" hidden></div><div class="sk-nap"></div><div class="sk-moi" hidden></div>
+ <section id="chung" aria-label="Màn hình lớn"><div class="hinh"><canvas></canvas><video class="sk-phim" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><div class="sk-ten" hidden></div><div class="sk-so" aria-hidden="true"></div><div class="sk-chu" hidden></div><div class="sk-nap"></div><div class="sk-moi" hidden></div>
   <div class="sk-nut"><button type="button" data-m="khung" class="chu"></button><button type="button" data-m="to" aria-label="Phóng to cả màn hình"></button><button type="button" data-m="ra" aria-label="Thôi chiếu"></button></div></div></section>
  <div id="may">
   <div class="canh"></div>
   <div class="phude" aria-live="polite"></div>
   <div class="bangkq" aria-live="polite"></div>
+  <div class="solang" hidden></div>
   <div class="vong"></div>
   <div class="ke2"></div>
   <button type="button" id="boqua" class="nutto" hidden>Bỏ qua giới thiệu</button>
   <div class="mi a"></div><div class="mi b"></div>
   <div class="tren"><span class="gioi"></span><span class="pha"></span><span class="gio"></span>
-   <button id="tieng" aria-label="Tắt tiếng"></button><button id="qua" aria-label="Tới khúc sau"></button><button id="dung" aria-label="Tạm dừng"></button></div>
+   <button id="so" aria-label="Sổ làng" hidden></button><button id="tieng" aria-label="Tắt tiếng"></button><button id="qua" aria-label="Tới khúc sau"></button><button id="dung" aria-label="Tạm dừng"></button></div>
   <div class="tay"></div>
   <div class="lopy"></div>
   <div class="xem" hidden></div>
@@ -631,12 +657,12 @@ const VAI                           = {
   tien_tri: {
     ten: 'Tiên tri', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Mỗi đêm soi một người, biết có phải Sói không.',
-    khiGoi: 'Nghe gọi Tiên tri thì kéo lá Soi lên một người. Thả tay là biết ngay.',
+    khiGoi: 'Nghe gọi Tiên tri thì chạm vào người muốn soi rồi bấm Soi. Biết ngay người đó có phải Sói không.',
   },
   bao_ve: {
     ten: 'Bảo vệ', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Đoán đêm nay Sói tìm ai mà đứng che. Không che một người hai đêm liền.',
-    khiGoi: 'Bạn dậy trước Sói nên không biết ai sẽ bị cắn. Kéo lá Che lên một người, che mình cũng được.',
+    khiGoi: 'Bạn dậy trước Sói nên không biết ai sẽ bị cắn. Chạm vào người muốn che, che mình cũng được.',
   },
   phu_thuy: {
     ten: 'Phù thuỷ', phe: 'dan', soi: false, toiDa: 1,
@@ -651,7 +677,7 @@ const VAI                           = {
   tinh_yeu: {
     ten: 'Thần tình yêu', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Đêm đầu ghép đôi hai người. Một người chết, người kia chết theo.',
-    khiGoi: 'Chỉ dậy đêm đầu. Kéo hai lá Duyên lên hai người, chọn cả mình cũng được.',
+    khiGoi: 'Chỉ dậy đêm đầu. Chạm vào hai người để ghép đôi, chọn cả mình cũng được.',
   },
   gia_lang: {
     ten: 'Già làng', phe: 'dan', soi: false, toiDa: 1,
@@ -666,7 +692,7 @@ const VAI                           = {
   co_be: {
     ten: 'Cô bé', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Được hé mắt lúc Sói thức. Bị bắt gặp thì chết thay người Sói chọn.',
-    khiGoi: 'Lúc gọi Sói, kéo lá Hé mắt lên giữa bàn nếu dám. Bạn sẽ thấy hai bóng, một là Sói.',
+    khiGoi: 'Lúc gọi Sói, dám thì chạm nút Hé mắt ở giữa. Bạn sẽ thấy hai bóng, một là Sói.',
   },
   the_mang: {
     ten: 'Kẻ thế mạng', phe: 'dan', soi: false, toiDa: 1,
@@ -676,7 +702,7 @@ const VAI                           = {
   cao: {
     ten: 'Cáo', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Ngửi ba người ngồi liền nhau, biết trong đó có Sói không. Không có thì mất mũi.',
-    khiGoi: 'Nghe gọi Cáo thì kéo lá Ngửi lên một người, máy tô sáng luôn hai nhà sát bên. Hoặc thôi đêm nay.',
+    khiGoi: 'Nghe gọi Cáo thì chạm vào một người rồi bấm Ngửi, Cáo ngửi luôn hai nhà sát bên. Hoặc thôi đêm nay.',
   },
   dat_gau: {
     ten: 'Người dắt gấu', phe: 'dan', soi: false, toiDa: 1,
@@ -721,22 +747,22 @@ const VAI                           = {
   thay_dong: {
     ten: 'Thầy đồng', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Mỗi đêm hỏi một người đã chết, biết người đó cầm lá gì.',
-    khiGoi: 'Dậy từ đêm hai. Kéo lá Gọi hồn lên một người đã chết.',
+    khiGoi: 'Dậy từ đêm hai. Chạm vào một người đã chết rồi bấm Hỏi.',
   },
   thay_bua: {
     ten: 'Thầy bùa', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Mỗi đêm bịt miệng một người. Hôm sau người đó không được nói.',
-    khiGoi: 'Nghe gọi Thầy bùa thì kéo lá Bùa lên một người, hoặc thôi. Không bịt một người hai ngày liền.',
+    khiGoi: 'Nghe gọi Thầy bùa thì chạm vào người muốn bịt miệng, hoặc thôi. Không bịt một người hai ngày liền.',
   },
   tham_phan: {
     ten: 'Thẩm phán', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Một lần cả ván: bắt làng xử hai lượt trong cùng một ngày.',
-    khiGoi: 'Đêm nào cũng được hỏi. Kéo lá Phán vào giữa bàn thì mai làng xử hai lượt.',
+    khiGoi: 'Đêm nào cũng được hỏi. Chạm nút Xử hai lượt thì mai làng xử hai lượt.',
   },
   soi: {
     ten: 'Sói', phe: 'soi', soi: true, toiDa: 0,
     chieu: 'Mỗi đêm cả bầy cùng chọn một người để cắn.',
-    khiGoi: 'Nghe gọi Sói thì kéo lá Cắn. Cả bầy phải chọn cùng người, hoà thì đêm đó nhịn.',
+    khiGoi: 'Nghe gọi Sói thì chạm vào người muốn cắn. Nhiều Sói chọn ai thì cắn người đó, ngang nhau thì đêm đó nhịn.',
   },
   soi_nguyen: {
     ten: 'Sói nguyền', phe: 'soi', soi: true, toiDa: 1,
@@ -756,7 +782,7 @@ const VAI                           = {
   ta_nu: {
     ten: 'Tà nữ', phe: 'soi', soi: false, toiDa: 1,
     chieu: 'Là người nhưng theo Sói. Mỗi đêm dò một người, biết có phải Tiên tri không.',
-    khiGoi: 'Nghe gọi Tà nữ thì kéo lá Dò lên một người. Bạn không biết ai là Sói, Sói cũng không biết bạn.',
+    khiGoi: 'Nghe gọi Tà nữ thì chạm vào một người rồi bấm Dò. Bạn không biết ai là Sói, Sói cũng không biết bạn.',
   },
   phan_boi: {
     ten: 'Kẻ phản bội', phe: 'soi', soi: false, toiDa: 1,
@@ -766,7 +792,7 @@ const VAI                           = {
   con_hoang: {
     ten: 'Đứa con hoang', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Chọn một thần tượng. Người đó chết thì bạn hoá Sói.',
-    khiGoi: 'Dậy đêm đầu, kéo lá Thần tượng lên một người. Hoá Sói rồi thì dậy cùng bầy.',
+    khiGoi: 'Dậy đêm đầu, chạm vào người bạn chọn làm thần tượng. Hoá Sói rồi thì dậy cùng bầy.',
   },
   ke_trom: {
     ten: 'Kẻ trộm', phe: 'dan', soi: false, toiDa: 1,
@@ -781,7 +807,7 @@ const VAI                           = {
   song_trung: {
     ten: 'Kẻ song trùng', phe: 'dan', soi: false, toiDa: 1,
     chieu: 'Đêm đầu chọn một người. Người đó chết thì bạn nhận lá của họ.',
-    khiGoi: 'Dậy đêm đầu, kéo lá Mượn lên một người. Người đó chết thì giữ lá xem mình thành ai.',
+    khiGoi: 'Dậy đêm đầu, chạm vào người bạn muốn mượn lá. Người đó chết thì giữ lá xem mình thành ai.',
   },
   soi_trang: {
     ten: 'Sói trắng', phe: 'soi_trang', soi: true, toiDa: 1,
@@ -791,7 +817,7 @@ const VAI                           = {
   thoi_sao: {
     ten: 'Kẻ thổi sáo', phe: 'thoi_sao', soi: false, toiDa: 1,
     chieu: 'Mỗi đêm mê hai người. Ai còn sống cũng bị mê thì bạn thắng.',
-    khiGoi: 'Nghe gọi Kẻ thổi sáo thì kéo hai lá Sáo lên hai người.',
+    khiGoi: 'Nghe gọi Kẻ thổi sáo thì chạm vào hai người.',
   },
   chan_doi: {
     ten: 'Kẻ chán đời', phe: 'chan_doi', soi: false, toiDa: 1,
@@ -841,14 +867,14 @@ const BO_GOI_Y                                           = {
     10: { soi: 2, soi_nguyen: 1, ...NAM, thang_ngoc: 1, dan: 1 },
     11: { soi: 2, soi_nguyen: 1, ...NAM, thang_ngoc: 1, thay_dong: 1, dan: 1 },
     12: { soi: 2, soi_nguyen: 1, ...NAM, gia_lang: 1, co_be: 1, tham_phan: 1, dan: 1 },
-    13: { soi: 2, soi_nguyen: 1, ta_nu: 1, ...NAM, tap_su: 1, gia_lang: 1, thay_bua: 1, dan: 1 },
+    13: { soi: 2, soi_nguyen: 1, phan_boi: 1, ...NAM, gia_lang: 1, thang_ngoc: 1, thay_dong: 1, dan: 1 },
     14: { soi: 2, soi_nguyen: 1, soi_con: 1, ...NAM, gia_lang: 1, co_be: 1, mang_benh: 1, chan_doi: 1, dan: 1 },
-    15: { soi: 2, soi_nguyen: 1, soi_con: 1, ...NAM, gia_lang: 1, thay_dong: 1, cho_soi: 1, thoi_sao: 1, dan: 2 },
-    16: { soi: 2, soi_nguyen: 1, soi_con: 1, ta_nu: 1, ...NAM, tap_su: 1, cao: 1, thay_bua: 1, tham_phan: 1, dan: 2 },
+    15: { soi: 2, soi_nguyen: 1, soi_con: 1, ...NAM, gia_lang: 1, thay_dong: 1, cho_soi: 1, mang_benh: 1, dan: 2 },
+    16: { soi: 2, soi_nguyen: 1, soi_con: 1, ...NAM, gia_lang: 1, cao: 1, dat_gau: 1, hiep_si: 1, mau_soi: 1, dan: 2 },
     17: { soi: 2, soi_chua: 1, soi_con: 1, ...NAM, gia_lang: 1, cao: 1, dat_gau: 1, mang_benh: 1, song_trung: 1, chan_doi: 1, dan: 2 },
-    18: { soi: 2, soi_nguyen: 1, soi_con: 1, soi_trang: 1, ...NAM, gia_lang: 1, co_be: 1, thang_ngoc: 1, cao: 1, dat_gau: 1, con_hoang: 1, dan: 2 },
-    19: { soi: 2, soi_nguyen: 1, soi_chua: 1, soi_con: 1, ...NAM, gia_lang: 1, thay_dong: 1, mau_soi: 1, hiep_si: 1, the_mang: 1, song_trung: 1, thoi_sao: 1, dan: 2 },
-    20: { soi: 3, soi_nguyen: 1, soi_trang: 1, ta_nu: 1, ...NAM, gia_lang: 1, co_be: 1, thang_ngoc: 1, cao: 1, dat_gau: 1, hiep_si: 1, the_mang: 1, dan: 2 },
+    18: { soi: 2, soi_nguyen: 1, soi_con: 1, soi_trang: 1, ...NAM, gia_lang: 1, co_be: 1, thang_ngoc: 1, mang_benh: 1, dat_gau: 1, con_hoang: 1, dan: 2 },
+    19: { soi: 3, soi_nguyen: 1, soi_con: 1, ...NAM, gia_lang: 1, thay_dong: 1, dat_gau: 1, hiep_si: 1, the_mang: 1, song_trung: 1, mang_benh: 1, dan: 2 },
+    20: { soi: 3, soi_nguyen: 1, soi_trang: 1, phan_boi: 1, ...NAM, gia_lang: 1, co_be: 1, thang_ngoc: 1, mang_benh: 1, dat_gau: 1, hiep_si: 1, the_mang: 1, dan: 2 },
   },
 };
 function boVaiGoiY(n        , cap               = 'kho')        {
@@ -877,6 +903,7 @@ const GOI_THEO_VAI                       = {
   anh_em: ['anh_em'], cho_soi: ['cho_soi'], song_trung: ['song_trung'], tap_su: ['tap_su'], ta_nu: ['ta_nu'], thay_dong: ['thay_dong'],
   soi_chua: ['soi_chua'], thay_bua: ['thay_bua'], tham_phan: ['tham_phan'],
 };
+const GIAY_BAY_LECH = 6;
 const GIAY_LAM                        = {
   ke_trom: 20, tinh_yeu: 25, tin_doi: 8, chi_em: 7, con_hoang: 20, phan_boi: 7,
   tien_tri: 20, cao: 20, bao_ve: 20, soi: 35, soi_nguyen: 16, soi_trang: 18,
@@ -917,6 +944,7 @@ const THOI_GIAN_MAC_DINH           = {
   xu: 15,
   xuThem: 9,
 };
+const GIOI_THIEU_TIEP = 3;
 const NGUNG_THEM = { nhamMat: [0, 2, 4], moMat: [0, 1.5, 3] };
 const CHON_BAN_BAC = [120, 180, 300, 420];
 const banBacGoiY = (n        ) => (n > 12 ? 300 : 180);
@@ -954,7 +982,7 @@ const NGHE                                             = [
   { ma: 'nau_ruou', ten: 'Nấu rượu', goi: 'ông nấu rượu' },
 ];
 
-return {SO_NGUOI_IT_NHAT, SO_NGUOI_NHIEU_NHAT, BO_GOI_Y, boVaiGoiY, LUAT_NHA_MAC_DINH, THU_TU_GOI, CHI_DEM_DAU, LA_TIN, CHI_NHIN, GOI_THEO_VAI, GIAY_LAM, giayGoi, NHAC_LUC, GIAY_NHAC, giayDoiY, GIA_LAM, NHIP_DEM, THOI_GIAN_MAC_DINH, NGUNG_THEM, CHON_BAN_BAC, banBacGoiY, CHON_BIEN_HO, doRon, TRONG_SO_TROI, TRANG_TRON, HE_BI_BAT, BI_CAO_TOI_DA, soDemToiDa, NGHE};
+return {SO_NGUOI_IT_NHAT, SO_NGUOI_NHIEU_NHAT, BO_GOI_Y, boVaiGoiY, LUAT_NHA_MAC_DINH, THU_TU_GOI, CHI_DEM_DAU, LA_TIN, CHI_NHIN, GOI_THEO_VAI, GIAY_BAY_LECH, GIAY_LAM, giayGoi, NHAC_LUC, GIAY_NHAC, giayDoiY, GIA_LAM, NHIP_DEM, THOI_GIAN_MAC_DINH, GIOI_THIEU_TIEP, NGUNG_THEM, CHON_BAN_BAC, banBacGoiY, CHON_BIEN_HO, doRon, TRONG_SO_TROI, TRANG_TRON, HE_BI_BAT, BI_CAO_TOI_DA, soDemToiDa, NGHE};
 })();
 const M_ngau_nhien = (() => {
 function rand(o       )         {
@@ -1005,7 +1033,7 @@ function saoChep   (x   )    {
 return {saoChep};
 })();
 const M_van = (() => {
-const { BI_CAO_TOI_DA, CHI_DEM_DAU, CHI_NHIN, CHON_BAN_BAC, CHON_BIEN_HO, GIA_LAM, GIAY_LAM, GIAY_NHAC, GOI_THEO_VAI, HE_BI_BAT, LA_TIN, LUAT_NHA_MAC_DINH, NGHE, NGUNG_THEM, NHAC_LUC, giayDoiY, giayGoi, SO_NGUOI_IT_NHAT, SO_NGUOI_NHIEU_NHAT, THOI_GIAN_MAC_DINH, THU_TU_GOI, TRANG_TRON, TRONG_SO_TROI, banBacGoiY, boVaiGoiY, doRon, soDemToiDa, } = M_cau_hinh;
+const { BI_CAO_TOI_DA, GIAY_BAY_LECH, GIOI_THIEU_TIEP, CHI_DEM_DAU, CHI_NHIN, CHON_BAN_BAC, CHON_BIEN_HO, GIA_LAM, GIAY_LAM, GIAY_NHAC, GOI_THEO_VAI, HE_BI_BAT, LA_TIN, LUAT_NHA_MAC_DINH, NGHE, NGUNG_THEM, NHAC_LUC, giayDoiY, giayGoi, SO_NGUOI_IT_NHAT, SO_NGUOI_NHIEU_NHAT, THOI_GIAN_MAC_DINH, THU_TU_GOI, TRANG_TRON, TRONG_SO_TROI, banBacGoiY, boVaiGoiY, doRon, soDemToiDa, } = M_cau_hinh;
 const { MOI_VAI, VAI } = M_vai;
 const { saoChep } = M_sao_chep;
 const { bocSo, bocMot, bocTheoTrongSo, rand, tron, } = M_ngau_nhien;
@@ -1105,6 +1133,8 @@ function taoVan(ch         , hatGiong        , bayGio        , hatChia         =
   if (!CHON_BAN_BAC.includes(thoiGian.banBacDau)) throw new Error('ban_bac_khong_co_muc_nay');
   if (!CHON_BIEN_HO.includes(thoiGian.bienHo)) throw new Error('bien_ho_khong_co_muc_nay');
   const boVai = [...chia.vai, ...chia.laDu].sort((a, b) => MOI_VAI.indexOf(a) - MOI_VAI.indexOf(b));
+  const daNghe = ch.daGioiThieu ?? [];
+  const gioiThieu = [...new Set(boVai)].filter((v) => !daNghe.includes(v));
   const s            = {
     phienBan: 2, maVan, rng: o.rng,
     ghe: ch.nguoi.map((p, i) => ({
@@ -1113,7 +1143,7 @@ function taoVan(ch         , hatGiong        , bayGio        , hatChia         =
     })),
     chuPhong: ch.chuPhong ?? 0,
     nguoiDan: ch.nguoiDan ?? null, truoc: null,
-    boVai, laDu: chia.laDu,
+    boVai, gioiThieu, daQuen: daNghe.length > 0, laDu: chia.laDu,
     luatNha: { ...LUAT_NHA_MAC_DINH, ...ch.luatNha }, thoiGian, troi,
     pha: 'gioi_thieu', dem: 0, ngay: 0, lich: [], viTri: 0, batDau: bayGio, khoa: bayGio, hetGio: bayGio,
     xongLuc: null, giaXong: null, bamXong: [], nhipCu: {},
@@ -1124,7 +1154,8 @@ function taoVan(ch         , hatGiong        , bayGio        , hatChia         =
     choPhieu: null, choPhieuMai: null, dangBienHo: 0, xongSom: false,
     nhatKy: [{ cho: 'ca_lang', luc: bayGio, loai: 'bat_dau', soNguoi: n }], thang: null, thangGhe: [],
   };
-  vao(s, 'gioi_thieu', bayGio, thoiGian.gioiThieuDau + thoiGian.gioiThieuMoiVai * new Set(boVai).size);
+  if (gioiThieu.length) vao(s, 'gioi_thieu', bayGio, (daNghe.length ? GIOI_THIEU_TIEP : thoiGian.gioiThieuDau) + thoiGian.gioiThieuMoiVai * gioiThieu.length);
+  else vao(s, 'chia_bai', bayGio, thoiGian.chiaBai);
   return s;
 }
 function vao(s           , pha     , t        , giay        , giayKhoa = 0)       {
@@ -1173,16 +1204,27 @@ function daXong(s           )          {
   const bam = (x        ) => s.bamXong.includes(x);
   if (!viec.every((v) => bam(v.x) || v.tay.every((t) => t.muc !== null))) return false;
   if (ma !== 'soi') return true;
-  const { biCan, thieu } = bauBay(s);
-  return viec.every((v) => bam(v.x) || v.tay.every((t) => (t.muc === 'khong' ? thieu : biCan.includes(t.muc          ))));
+  return !bauBay(s).hoa || viec.every((v) => bam(v.x));
+}
+function bayCungY(s           )          {
+  const d = demNay(s);
+  const y = nguoiDuocGoi(s, 'soi').map((w) => JSON.stringify((d.can[w] ?? []).slice().sort()));
+  return new Set(y).size <= 1;
 }
 function dongGoi(s           , t        )       {
   const ma = s.lich[s.viTri];
   const nhac = nhacLuc(s);
-  let khoa = Math.max(t + giayDoiY(ma) * GIAY, s.batDau + (giayGoi(ma, s.thoiGian) + 1) * GIAY);
+  let khoa = Math.max(t + (ma === 'soi' && !bayCungY(s) ? GIAY_BAY_LECH : giayDoiY(ma)) * GIAY, s.batDau + (giayGoi(ma, s.thoiGian) + 1) * GIAY);
   if (nhac !== null && t >= nhac) khoa = Math.max(khoa, nhac + GIAY_NHAC * GIAY);
   s.xongLuc = t;
   s.khoa = Math.min(s.khoa, Math.round(khoa));
+  s.hetGio = s.khoa + Math.round(s.thoiGian.loiRu * GIAY);
+}
+function moLaiBay(s           )       {
+  const ma = s.lich[s.viTri];
+  if (ma !== 'soi' || s.xongLuc === null || daXong(s)) return;
+  s.xongLuc = null;
+  s.khoa = s.batDau + Math.round((giayGoi(ma, s.thoiGian) + GIAY_LAM[ma] * s.thoiGian.nhipDem) * GIAY);
   s.hetGio = s.khoa + Math.round(s.thoiGian.loiRu * GIAY);
 }
 function bocGiaXong(s           , ma       )         {
@@ -1353,6 +1395,7 @@ function apDung(s0           , ghe        , lenh      , bayGio        )         
     return { ok: true, s };
   }
   duPhieu(s, bayGio);
+  if (s.pha === 'goi') moLaiBay(s);
   if (s.pha === 'goi' && s.xongLuc === null && daXong(s)) dongGoi(s, bayGio);
   chayGio(s, bayGio);
   return { ok: true, s };
@@ -1728,18 +1771,22 @@ function chotGoi(s           , t        )       {
       return;
   }
 }
-function bauBay(s           )                                      {
+function bauBay(s           )                                                    {
   const d = demNay(s);
   const dem                         = {};
   for (const w of nguoiDuocGoi(s, 'soi')) for (const m of d.can[w] ?? []) if (m !== null) dem[String(m)] = (dem[String(m)] ?? 0) + 1;
   const biCan           = [];
+  let hoa = false;
   const muc = [...new Set(Object.values(dem))].sort((a, b) => b - a);
   for (const x of muc) {
     const nhom = Object.keys(dem).filter((k) => dem[k] === x);
-    if (nhom.includes('khong') || biCan.length + nhom.length > d.soCan) break;
+    if (nhom.includes('khong') || biCan.length + nhom.length > d.soCan) {
+      hoa = biCan.length < d.soCan && nhom.length > 1;
+      break;
+    }
     biCan.push(...nhom.map(Number));
   }
-  return { biCan, thieu: biCan.length < d.soCan };
+  return { biCan, thieu: biCan.length < d.soCan, hoa };
 }
 function chotBay(s           , t        )       {
   const d = demNay(s);
@@ -2061,6 +2108,8 @@ function chung(s           , toi               , nhatKy          )              
     troi: s.dem ? s.troi[s.dem - 1] : null,
     doRon: doRon(s.dem, song, s.ghe.length),
     boVai: s.boVai,
+    gioiThieu: s.gioiThieu ?? [...new Set(s.boVai)], // ván mở từ bản trước chưa có hai ô này
+    daQuen: s.daQuen ?? false,
     luatNha: s.luatNha,
     ban: chanDung(s, toi, nhatKy),
     biCao: trongNgay && n ? n.biCao : [],
@@ -2198,6 +2247,7 @@ return {gocNhinChung, gocNhin, gocNhinDan};
 const M_bo_bai = (() => {
 const { BO_GOI_Y, CHI_DEM_DAU, GIAY_LAM, GOI_THEO_VAI, LA_TIN, SO_NGUOI_IT_NHAT, SO_NGUOI_NHIEU_NHAT, THOI_GIAN_MAC_DINH, THU_TU_GOI, giayDoiY, giayGoi, } = M_cau_hinh;
 const { MOI_VAI, VAI } = M_vai;
+const { bocSo, } = M_ngau_nhien;
 const VAI_DE        = [
   'dan', 'tien_tri', 'bao_ve', 'phu_thuy', 'tho_san', 'tinh_yeu', 'gia_lang', 'thang_ngoc', 'chi_em', 'anh_em', 'dat_gau', 'soi', 'soi_con',
 ];
@@ -2207,10 +2257,99 @@ const trongBay = (v     ) => VAI[v].soi && v !== 'soi_trang';
 const theoSoi = (c        ) => c.la.filter((v) => !trongBay(v) && (VAI[v].soi || VAI[v].phe === 'soi')).length;
 const soiToiDa = (c        ) => Math.max(1, Math.ceil(c.so / 2) - 1 - theoSoi(c));
 const soiDacBiet = (c        ) => c.la.filter(trongBay).length;
-function goiYBo(cap     , so        )         {
+function boSan(cap     , so        )         {
   const bo = BO_GOI_Y[cap][so];
   const la        = (Object.keys(bo)         ).filter((v) => v !== 'dan' && v !== 'soi');
   return { cap, so, soi: (bo.soi ?? 0) + la.filter(trongBay).length, la: MOI_VAI.filter((v) => la.includes(v)) };
+}
+const KIEU                                            = {
+  can_bang: { ten: 'Cân bằng', ta: 'Đủ lá soi, lá che, lá cứu. Hợp bàn có người mới.' },
+  nhanh: { ten: 'Đêm ngắn', ta: 'Ít lá phải dậy đêm, cả bàn đỡ phải chờ.' },
+  muu_mo: { ten: 'Khó đoán', ta: 'Có người bị nghi oan, có người giả làm dân.' },
+  ron: { ten: 'Nhiều người chết', ta: 'Nhiều lá kéo người khác chết theo, một đêm dễ mất hai người.' },
+  la_moi: { ten: 'Lá chưa chơi', ta: 'Mỗi ván thử thêm vài lá nhóm mình chưa chơi, còn lại là lá đã quen.' },
+};
+const kieuCua = (cap     )         => (Object.keys(KIEU)          ).filter((k) => cap === 'kho' || k !== 'muu_mo');
+const SUC                      = {
+  dan: 1, tien_tri: 7, bao_ve: 3, phu_thuy: 4, tho_san: 3, tinh_yeu: -3, gia_lang: 2, thang_ngoc: 2, co_be: 3, the_mang: 1, cao: 4, dat_gau: 4,
+  hiep_si: 2, chi_em: 2, anh_em: 2, mau_soi: -1, bi_nguyen: -3, mang_benh: 3, tap_su: 4, thay_dong: 3, thay_bua: 1, tham_phan: 1,
+  soi: -6, soi_nguyen: -9, soi_con: -8, soi_chua: -10, ta_nu: -3, phan_boi: -6, con_hoang: -3, ke_trom: -2, cho_soi: -3, song_trung: -2,
+  soi_trang: -5, thoi_sao: -3, chan_doi: -2,
+};
+const sucBo = (bo       ) => bo.reduce((a, v) => a + SUC[v], 0);
+const LECH_VUA = 6;
+const NEN                               = { bao_ve: 6, phu_thuy: 6, tho_san: 6, gia_lang: 4, thang_ngoc: 4, tinh_yeu: 3, dat_gau: 3, co_be: 3, soi_con: 4, soi_nguyen: 4 };
+const HOP                                                                = {
+  can_bang: { ...NEN, cao: 2, thay_dong: 3, chi_em: 3, anh_em: 1, mang_benh: 3, hiep_si: 2, the_mang: 2, tham_phan: 1, tap_su: 1, mau_soi: 1, thay_bua: 1 },
+  nhanh: { bao_ve: 4, phu_thuy: 3, tho_san: 6, gia_lang: 5, thang_ngoc: 5, the_mang: 4, dat_gau: 5, hiep_si: 4, mau_soi: 3, mang_benh: 4, chi_em: 3, anh_em: 2, chan_doi: 2, soi_con: 6 },
+  muu_mo: { bao_ve: 2, phu_thuy: 2, tho_san: 1, mau_soi: 6, phan_boi: 6, chan_doi: 6, ta_nu: 3, thang_ngoc: 4, the_mang: 3, cho_soi: 5, con_hoang: 5, tinh_yeu: 5, song_trung: 4, ke_trom: 3, bi_nguyen: 4, thay_bua: 2, tham_phan: 2, co_be: 2, soi_nguyen: 4, soi_trang: 5, soi_con: 4, cao: 2, thay_dong: 2, gia_lang: 2, dat_gau: 3, hiep_si: 3, mang_benh: 3, chi_em: 2, anh_em: 2 },
+  ron: { bao_ve: 1, phu_thuy: 6, tho_san: 6, tinh_yeu: 5, hiep_si: 5, bi_nguyen: 3, con_hoang: 3, thoi_sao: 2, the_mang: 2, tham_phan: 4, co_be: 3, dat_gau: 2, gia_lang: 1, thang_ngoc: 1, mang_benh: 1, soi_con: 6, soi_chua: 6, soi_nguyen: 3, soi_trang: 5 },
+};
+const DOI_VAI        = ['con_hoang', 'ke_trom', 'cho_soi', 'song_trung'];
+const MOT_MINH        = ['soi_trang', 'thoi_sao', 'chan_doi'];
+const THEO_SOI        = ['ta_nu', 'phan_boi'];
+const DO_TIN        = ['cao', 'co_be', 'dat_gau', 'thay_dong', 'tap_su'];
+const LA_QUEN        = ['dan', 'soi', 'tien_tri', 'bao_ve', 'phu_thuy', 'tho_san'];
+const LA_MOI_MOT_VAN = (so        ) => (so < 10 ? 3 : so < 15 ? 4 : 5);
+const SO_SOI = (so        ) => (so < 10 ? 2 : so < 13 ? 3 : so < 17 ? 4 : 5);
+function thu(cap     , so        , kieu      , gap       , lat         , o       )         {
+  const nang = (v     ) => (kieu === 'la_moi' ? (gap.includes(v) ? HOP.can_bang[v] ?? 1 : 9) : HOP[kieu][v] ?? 0);
+  const thuMoi = LA_MOI_MOT_VAN(so), laMoi = (v     ) => kieu === 'la_moi' && !gap.includes(v);
+  const con = laChonDuoc(cap).filter((v) => v !== 'tien_tri' && nang(v) > 0 && !(v === 'thay_dong' && lat) && !(v === 'soi_chua' && so < 12) && !(v === 'soi_trang' && so < 12)
+    && !(v === 'chi_em' && so < 9) && !(v === 'anh_em' && so < 12) && !(v === 'soi_con' && cap === 'de' && so < 9) && !(THEO_SOI.includes(v) && so < 10) && !(v === 'con_hoang' && so < 8));
+  const boc = (ds       )             => {
+    let r = bocSo(o, ds.reduce((a, v) => a + nang(v), 0));
+    for (const v of ds) if ((r -= nang(v)) < 0) return v;
+    return null;
+  };
+  const la        = ['tien_tri'], dem = (ds       ) => la.filter((v) => ds.includes(v)).length;
+  const hetMoi = (x     ) => laMoi(x) && la.filter(laMoi).length >= thuMoi;
+  let soi = SO_SOI(so);
+  const dacBiet = Math.min(soi - 1, so < 13 || kieu === 'muu_mo' ? 1 : 2);
+  const danVua = BO_GOI_Y[cap][so].dan ?? 1;
+  const cho = () => so - soi - la.filter((v) => !trongBay(v)).reduce((a, v) => a + choCua(v), 0);
+  const cuu = boc(con.filter((v) => v === 'bao_ve' || v === 'phu_thuy')); // bàn nào cũng có người giữ mạng
+  if (cuu) la.push(cuu);
+  for (let i = 0; i < dacBiet; i++) {
+    const v = boc(con.filter((x) => trongBay(x) && !la.includes(x) && !hetMoi(x)));
+    if (v) la.push(v);
+  }
+  for (let i = 0; i < 40 && cho() > danVua; i++) {
+    const v = boc(con.filter((x) => !la.includes(x) && !trongBay(x) && !hetMoi(x) && choCua(x) <= cho() - danVua
+      && !(MOT_MINH.includes(x) && dem(MOT_MINH) >= (so >= 16 ? 2 : 1)) && !(THEO_SOI.includes(x) && dem(THEO_SOI))
+      && !(DOI_VAI.includes(x) && dem(DOI_VAI) >= (so >= 15 ? 2 : 1)) && !(DO_TIN.includes(x) && dem(DO_TIN) >= (so >= 14 ? 3 : so >= 10 ? 2 : 1))
+      && !(['chi_em', 'anh_em'].includes(x) && dem(['chi_em', 'anh_em']))));
+    if (!v) break;
+    la.push(v);
+    if ((THEO_SOI.includes(v) || v === 'soi_trang') && soi > 2 && soi - 1 > la.filter(trongBay).length) soi--; // đã có người theo Sói thì bầy bớt một con
+  }
+  return { cap, so, soi, la: MOI_VAI.filter((v) => la.includes(v)) };
+}
+const LAN_NHIEU_NHAT = 40; // bấm quá thì quay lại bộ đầu
+const daXep = new Map                ();
+function goiYBo(cap     , so        , y         = {})         {
+  const kieu = y.kieu && kieuCua(cap).includes(y.kieu) ? y.kieu : 'can_bang', lan = (y.lan ?? 0) % LAN_NHIEU_NHAT, lat = !!y.lat;
+  if (kieu === 'can_bang' && lan === 0) return boSan(cap, so);
+  const gap = kieu === 'la_moi' ? MOI_VAI.filter((v) => (y.gap?.length ? y.gap : LA_QUEN).includes(v)) : [];
+  const khoa = [cap, so, kieu, lan, lat, gap.join()].join('|');
+  const co = daXep.get(khoa);
+  if (co) return { ...co, la: co.la.slice() };
+  const o        = { rng: ((so * 7919 + lan * 104729 + Object.keys(KIEU).indexOf(kieu) * 1299709 + (cap === 'kho' ? 15485863 : 0)) | 0) };
+  const demVua = kieu === 'nhanh' ? 80 : cap === 'de' ? 100 : 130;
+  const giong = (a        , b        ) => a.soi === b.soi && a.la.join() === b.la.join();
+  const truoc = lan > 0 ? goiYBo(cap, so, { ...y, kieu, lan: lan - 1 }) : null; // bấm Đổi bộ khác thì phải ra bộ khác
+  let tot = boSan(cap, so), diem = Infinity;
+  for (let i = 0; i < 80; i++) {
+    const c = thu(cap, so, kieu, gap, lat, o), k = xepBo(c, lat);
+    if (!k.bo || (truoc && giong(c, truoc))) continue;
+    const lech = Math.max(0, Math.abs(sucBo(k.bo)) - LECH_VUA), dai = Math.max(0, uocDem(k.bo).sau - demVua);
+    const d = lech * 6 + dai + Math.max(0, k.dan - (BO_GOI_Y[cap][so].dan ?? 1)) * 8 + k.nhac.filter((x) => !x.startsWith('Có Kẻ trộm')).length * 9
+      - (kieu === 'la_moi' ? c.la.filter((v) => !gap.includes(v)).length * 9 : 0);
+    if (d < diem) { tot = c; diem = d; }
+  }
+  if (daXep.size > 400) daXep.clear();
+  daXep.set(khoa, tot);
+  return { ...tot, la: tot.la.slice() };
 }
                                            
                                                  
@@ -2235,6 +2374,7 @@ function xepBo(c        , lat = false)            {
     if ((c.soi + theoSoi(c)) * 4 < c.so - 1) nhac.push('Hơi ít Sói so với số người, làng dễ thở.');
     if (c.soi * 5 > c.so * 2) nhac.push('Nhiều Sói, ván ngắn và căng.');
     if (c.la.includes('soi_chua') && c.so < 12) nhac.push('Sói chúa cắn thêm mỗi đêm, bàn dưới 12 người hết rất nhanh.');
+    if (sucBo([...Array(thuong).fill('soi'), ...c.la.flatMap((v) => Array(choCua(v)).fill(v)), ...Array(dan).fill('dan')]         ) < -LECH_VUA * 2 && c.soi * 5 <= c.so * 2) nhac.push('Phe Sói đang có nhiều lá mạnh, làng sẽ vất vả.');
     if (c.la.includes('thay_dong') && lat) nhac.push('Đang lật vai người chết nên Thầy đồng không còn gì để hỏi.');
     if (c.la.includes('ke_trom')) nhac.push('Có Kẻ trộm nên máy thêm hai lá Dân làng rồi rút ra hai lá dư.');
   }
@@ -2256,7 +2396,7 @@ function uocDem(bo       , nhip = 1)                               {
   return { dau: tong(co.filter((ma) => ma !== 'soi_trang' && ma !== 'thay_dong')), sau: tong(co.filter((ma) => !CHI_DEM_DAU.includes(ma))) };
 }
 
-return {VAI_DE, laChonDuoc, choCua, soiToiDa, soiDacBiet, goiYBo, xepBo, doiLa, doiSoi, uocDem};
+return {VAI_DE, laChonDuoc, choCua, soiToiDa, soiDacBiet, KIEU, kieuCua, sucBo, LA_QUEN, LA_MOI_MOT_VAN, LAN_NHIEU_NHAT, goiYBo, xepBo, doiLa, doiSoi, uocDem};
 })();
 const M_kho = (() => {
 const KHO                         = {
@@ -2543,7 +2683,7 @@ const maNhac = (m       ) => `nhac_${m}`;
 return {KHO, BIEN_THE, maGioiThieu, maNghe, maThang, maRu, maNhac};
 })();
 const M_dan = (() => {
-const { GIAY_NHAC } = M_cau_hinh;
+const { GIAY_NHAC, GIOI_THIEU_TIEP } = M_cau_hinh;
 const { BIEN_THE, KHO, maGioiThieu, maNghe, maNhac, maRu, maThang } = M_kho;
 const NGUNG_GIUA_CAU = 350;
 const uocDai = (ma        ) => Math.round((KHO[ma].length / 15) * 1000);
@@ -2566,11 +2706,11 @@ function loiDan(v              )            {
     n === 0 ? [] : nguoiChetTruoc(n) === 0 ? ['im_lang'] : songCon >= 2 ? [`con_${songCon}`] : [];
   switch (v.pha) {
     case 'gioi_thieu': {
-      const vai = [...new Set(v.boVai)];
-      const dau = 9000;
+      const vai = v.gioiThieu;
+      const dau = v.daQuen ? GIOI_THIEU_TIEP * 1000 : 9000;
       const moi = (het - t0 - dau) / vai.length;
       return [
-        { luc: t0, den: t0 + dau, cau: ['chao'] },
+        ...(v.daQuen ? [] : [{ luc: t0, den: t0 + dau, cau: ['chao'] }]),
         ...vai.map((x, i) => ({ luc: t0 + dau + i * moi, den: t0 + dau + (i + 1) * moi, cau: [maGioiThieu(x)] })),
       ];
     }
@@ -2764,7 +2904,7 @@ const TEN_PHA                                               = {
 };
 const LAM_GOI                        = {
   ke_trom: 'Kẻ trộm xem hai lá dư trên máy, lấy một lá hoặc thôi.',
-  tinh_yeu: 'Thần tình yêu kéo hai lá Duyên lên hai người.',
+  tinh_yeu: 'Thần tình yêu chạm vào hai người trên máy.',
   tin_doi: 'Cả làng mở mắt, giữ lá của mình để đọc rồi nhắm mắt lại.',
   chi_em: 'Hai chị em nhìn nhau vài giây, không phải chọn gì.',
   anh_em: 'Ba anh em nhìn nhau vài giây, không phải chọn gì.',
@@ -2781,7 +2921,7 @@ const LAM_GOI                        = {
   tien_tri: 'Thả lá Soi là máy trả lời ngay, bạn không cần gật hay lắc.',
   cao: 'Cáo chọn một người. Máy xét người đó và hai nhà sát bên theo thứ tự trên màn của bạn.',
   bao_ve: 'Bảo vệ đoán Sói tìm ai rồi che. Che mình cũng được.',
-  soi: 'Cả bầy phải chọn cùng một người.',
+  soi: 'Nhiều Sói chọn ai thì cắn người đó. Ngang nhau thì đêm nay nhịn.',
   soi_trang: 'Sói trắng dậy một mình, cắn một con Sói hoặc thôi.',
   soi_nguyen: 'Nguyền thì người vừa bị cắn vẫn sống và hoá Sói. Cả ván chỉ một lần.',
   phu_thuy: 'Phù thuỷ cứu, đầu độc, dùng cả hai hoặc để dành. Xong thì bấm Xong trên máy.',
@@ -2831,8 +2971,8 @@ function soTay(v            , gio        )           {
   const nguoiChet = v.ghe.some((g) => !g.song);
   switch (c.pha) {
     case 'gioi_thieu':
-      doc = luot.map((l, i) => ({ chu: thanhLoi(l.cau, c), khi: i ? 'lan_luot' : 'ngay', luc: null, vai: i ? (l.cau[0].slice(3)       ) : null }));
-      lam = ['Đọc từng lá có trong bộ. Bàn chơi quen rồi thì chia bài luôn.'];
+      doc = luot.map((l, i) => ({ chu: thanhLoi(l.cau, c), khi: i ? 'lan_luot' : 'ngay', luc: null, vai: l.cau[0].startsWith('gt_') ? (l.cau[0].slice(3)       ) : null }));
+      lam = [c.daQuen ? 'Chỉ đọc những lá bàn này chưa chơi ván trước.' : 'Đọc từng lá có trong bộ. Bàn chơi quen rồi thì chia bài luôn.'];
       nho('Ngồi hoặc đứng chỗ nhìn được cả bàn, màn hình quay vào phía mình.');
       nho('Lúc cả làng mở mắt, phần kín trên màn này tự che. Giữ nút con mắt để xem.');
       break;
@@ -2870,7 +3010,7 @@ function soTay(v            , gio        )           {
       break;
     }
     case 'bau_truong':
-      lam = ['Mọi người kéo lá Bầu lên người mình chọn.'];
+      lam = ['Mọi người chạm vào người mình muốn bầu.'];
       san = v.xong || hetGio;
       if (v.thieu.length) nho(chua());
       break;
@@ -2879,7 +3019,7 @@ function soTay(v            , gio        )           {
     case 'truyen_chuc':
     case 'chon_phieu': {
       const ai = T(v.viec[0].ai);
-      lam = [c.pha === 'chon_phieu' ? `${ai} chọn trên máy những người được bỏ phiếu ngày mai.` : `${ai} kéo lá trên máy. Chỉ tay cũng được, bạn chọn thay ở dưới.`];
+      lam = [c.pha === 'chon_phieu' ? `${ai} chọn trên máy những người được bỏ phiếu ngày mai.` : `${ai} chọn trên máy. Chỉ tay cũng được, bạn chọn thay ở dưới.`];
       san = hetGio;
       hang = hangCua(v, [v.viec[0].ai]);
       nho(c.pha === 'tho_san' ? 'Bấm nút dưới khi Thợ săn không muốn bắn ai.' : c.pha === 'truyen_chuc' ? 'Bấm nút dưới thì máy bốc một người.' : 'Bấm nút dưới thì ngày mai ai cũng được bỏ phiếu.');
@@ -2903,7 +3043,7 @@ function soTay(v            , gio        )           {
     case 'xu_them': lam = ['Làng bỏ phiếu thêm một lần nữa ngay bây giờ, không bàn lại.']; nho('Đừng nhìn về phía Thẩm phán.'); break;
     case 'bieu_quyet':
     case 'bieu_quyet_lai':
-      lam = [c.pha === 'bieu_quyet' ? 'Mỗi người kéo phiếu lên người mình nghi, hoặc để trống.' : `Cả làng chọn treo hay tha. ${Ts(c.biCao)} không bỏ phiếu.`];
+      lam = [c.pha === 'bieu_quyet' ? 'Mỗi người chạm vào người mình nghi, hoặc để trống.' : `Cả làng chọn treo hay tha. ${Ts(c.biCao)} không bỏ phiếu.`];
       san = v.xong || hetGio;
       if (v.thieu.length) (hetGio ? gap : nho)(chua() + (hetGio ? ' Lật bây giờ thì tính là để trống.' : ''));
       else nho('Mọi người đã bỏ phiếu xong.');
@@ -3456,6 +3596,6 @@ function qrSvg(chuoi, { vien = 4 } = {}) {
 return { qrSvg };
 })();const GIONG={"ban_1":[3608,0,29509],"ban_2":[3825,29509,31180],"ban_3":[3877,60689,31598],"ban_dau":[4540,92287,36823],"ban_khong":[2303,129110,19060],"ban_nua_gio":[2194,148170,18015],"ban_trung":[2120,166185,17597],"bau_truong":[3869,183782,31598],"bien_ho":[3099,215380,25329],"bien_ho_cam":[2896,240709,23657],"bien_ho_sau":[1658,264366,13835],"bo_phieu":[1746,278201,14462],"bo_phieu_dau":[4971,292663,40376],"bo_phieu_them":[2685,333039,21985],"cam_noi":[3188,355024,26165],"chao":[7058,381189,57094],"chia_bai":[4590,438283,37241],"chia_bai_nhac":[3627,475524,29509],"con_10":[1327,505033,11118],"con_11":[1564,516151,12999],"con_12":[1513,529150,12581],"con_13":[1518,541731,12790],"con_14":[1539,554521,12790],"con_15":[1439,567311,12163],"con_16":[1506,579474,12581],"con_17":[1548,592055,12999],"con_18":[1498,605054,12581],"con_19":[1498,617635,12581],"con_2":[1667,630216,13835],"con_3":[1472,644051,12372],"con_4":[1513,656423,12581],"con_5":[1266,669004,10700],"con_6":[1451,679704,12163],"con_7":[1337,691867,11327],"con_8":[1464,703194,12372],"con_9":[1345,715566,11327],"con_mot_phut":[785,726893,6939],"con_muoi_giay":[937,733832,7984],"gau_gam":[1957,741816,16134],"goi_anh_em":[2886,757950,23657],"goi_bao_ve_1":[3257,781607,26583],"goi_bao_ve_2":[2748,808190,22612],"goi_cao":[2368,830802,19478],"goi_chi_em":[2519,850280,20732],"goi_cho_soi":[3948,871012,32225],"goi_con_hoang":[3167,903237,25956],"goi_ke_trom":[4181,929193,34106],"goi_phan_boi":[3596,963299,29300],"goi_phu_thuy_1":[3464,992599,28255],"goi_phu_thuy_2":[2956,1020854,24284],"goi_soi_1":[2473,1045138,20314],"goi_soi_2":[3355,1065452,27419],"goi_soi_3":[3690,1092871,30136],"goi_soi_chua":[3169,1123007,25956],"goi_soi_dau":[4584,1148963,37241],"goi_soi_nguyen":[3214,1186204,26374],"goi_soi_trang":[3554,1212578,29091],"goi_song_trung":[2777,1241669,22821],"goi_ta_nu":[3065,1264490,25120],"goi_tap_su":[3853,1289610,31389],"goi_tham_phan":[3351,1320999,27419],"goi_thay_bua":[3469,1348418,28255],"goi_thay_dong":[3706,1376673,30136],"goi_thoi_sao":[2869,1406809,23448],"goi_tien_tri_1":[2993,1430257,24493],"goi_tien_tri_2":[3097,1454750,25329],"goi_tin_dem":[5044,1480079,41003],"goi_tin_doi":[5679,1521082,46018],"goi_tinh_yeu":[3320,1567100,27210],"gt_anh_em":[4129,1594310,33688],"gt_bao_ve":[4923,1627998,39958],"gt_bi_nguyen":[4126,1667956,33479],"gt_cao":[3991,1701435,32434],"gt_chan_doi":[4605,1733869,37450],"gt_chi_em":[3472,1771319,28255],"gt_cho_soi":[4036,1799574,32852],"gt_co_be":[3910,1832426,31807],"gt_con_hoang":[4261,1864233,34733],"gt_dan":[4131,1898966,33688],"gt_dat_gau":[4383,1932654,35569],"gt_gia_lang":[5527,1968223,44764],"gt_hiep_si":[4647,2012987,37659],"gt_ke_trom":[3580,2050646,29300],"gt_mang_benh":[3998,2079946,32643],"gt_mau_soi":[4461,2112589,36196],"gt_phan_boi":[3262,2148785,26583],"gt_phu_thuy":[4721,2175368,38286],"gt_soi":[3758,2213654,30554],"gt_soi_chua":[4515,2244208,36614],"gt_soi_con":[3827,2280822,31180],"gt_soi_nguyen":[3929,2312002,32016],"gt_soi_trang":[3868,2344018,31598],"gt_song_trung":[4181,2375616,34106],"gt_ta_nu":[4758,2409722,38704],"gt_tap_su":[3501,2448426,28673],"gt_tham_phan":[4337,2477099,35360],"gt_thang_ngoc":[4564,2512459,37032],"gt_thay_bua":[4565,2549491,37032],"gt_thay_dong":[4153,2586523,33688],"gt_the_mang":[3620,2620211,29509],"gt_tho_san":[4168,2649720,33897],"gt_thoi_sao":[4337,2683617,35360],"gt_tien_tri":[4279,2718977,34733],"gt_tinh_yeu":[5347,2753710,43301],"im_lang":[4046,2797011,32852],"ke_bao_ve_1":[3191,2829863,26165],"ke_bao_ve_2":[2532,2856028,20732],"ke_bao_ve_minh":[2880,2876760,23657],"ke_bi_nguyen":[4060,2900417,33061],"ke_cao":[1544,2933478,12999],"ke_che_trung":[3473,2946477,28255],"ke_cho_soi_bay":[2355,2974732,19478],"ke_cho_soi_lang":[2274,2994210,18851],"ke_co_be":[1697,3013061,14044],"ke_co_be_bat":[2854,3027105,23448],"ke_co_mui":[1209,3050553,10283],"ke_con_hoang":[2628,3060836,21567],"ke_cuu":[2881,3082403,23657],"ke_dem_1":[1113,3106060,9447],"ke_dem_2":[1172,3115507,9865],"ke_dem_3":[989,3125372,8402],"ke_dem_4":[981,3133774,8402],"ke_dem_5":[909,3142176,7775],"ke_dem_6":[964,3149951,8193],"ke_dem_7":[944,3158144,8193],"ke_dem_8":[980,3166337,8402],"ke_dem_nua":[1936,3174739,16134],"ke_do_trat":[2697,3190873,22194],"ke_do_trung":[2360,3213067,19478],"ke_doc":[2426,3232545,19896],"ke_doi_la":[6055,3252441,48944],"ke_het":[2015,3301385,16761],"ke_het_dan":[4285,3318146,34942],"ke_het_soi":[3731,3353088,30345],"ke_ke_trom":[1842,3383433,15298],"ke_khong_mui":[3298,3398731,27001],"ke_kiem_gi":[2863,3425732,23448],"ke_lai":[4052,3449180,33061],"ke_ngoc":[3144,3482241,25747],"ke_nguyen":[2753,3507988,22612],"ke_nguyen_hut":[4235,3530600,34524],"ke_ra_nguoi":[1454,3565124,12163],"ke_ra_soi":[1439,3577287,12163],"ke_sang_du":[2297,3589450,18851],"ke_sang_mat_1":[1614,3608301,13417],"ke_sang_mat_2":[3433,3621718,28046],"ke_soi_1":[2204,3649764,18224],"ke_soi_2":[2520,3667988,20732],"ke_soi_3":[2925,3688720,23866],"ke_soi_chua":[2728,3712586,22403],"ke_soi_nhin":[3220,3734989,26374],"ke_soi_om":[2495,3761363,20523],"ke_soi_trang":[2718,3781886,22403],"ke_song_trung":[2931,3804289,24075],"ke_ta_nu":[2701,3828364,22194],"ke_tap_su":[2559,3850558,20940],"ke_tha":[2704,3871498,22194],"ke_tham_phan":[3567,3893692,29091],"ke_thay_bua":[1405,3922783,11745],"ke_thay_dong":[2118,3934528,17597],"ke_the_mang":[3280,3952125,26792],"ke_theo_tinh":[2157,3978917,17806],"ke_tho_san":[3567,3996723,29091],"ke_tho_san_khong":[2830,4025814,23239],"ke_thoi_sao":[3260,4049053,26583],"ke_tien_tri_1":[2672,4075636,21985],"ke_tien_tri_2":[2423,4097621,19896],"ke_tinh_yeu":[3359,4117517,27419],"ke_treo_1":[3127,4144936,25538],"ke_treo_2":[2616,4170474,21567],"ke_treo_oan":[1778,4192041,14880],"ke_treo_soi":[1554,4206921,12999],"ke_treo_xong":[3348,4219920,27419],"khong_ai_1":[1619,4247339,13417],"khong_ai_2":[2103,4260756,17388],"khong_ai_ra":[2967,4278144,24284],"lat_phieu":[740,4302428,6521],"mat_1_1":[2228,4308949,18433],"mat_1_2":[2416,4327382,19896],"mat_2":[2210,4347278,18224],"mat_nhieu":[2264,4365502,18642],"ng_ban_ca":[1005,4384144,8611],"ng_ban_nuoc":[927,4392755,7984],"ng_ban_xoi":[1060,4400739,9029],"ng_cat_toc":[764,4409768,6730],"ng_chan_trau":[1225,4416498,10283],"ng_danh_trong":[1009,4426781,8611],"ng_lai_do":[999,4435392,8611],"ng_lam_banh":[924,4444003,7984],"ng_lam_vuon":[1008,4451987,8611],"ng_nau_ruou":[902,4460598,7775],"ng_nuoi_ong":[924,4468373,7984],"ng_thay_do":[837,4476357,7357],"ng_thay_lang":[779,4483714,6730],"ng_tho_dan":[929,4490444,7984],"ng_tho_det":[885,4498428,7566],"ng_tho_gom":[953,4505994,8193],"ng_tho_moc":[811,4514187,7148],"ng_tho_ren":[1024,4521335,8820],"ng_tieu_phu":[1024,4530155,8820],"ng_xay_lua":[1010,4538975,8611],"ngoc":[4468,4547586,36405],"nhac_bao_ve":[1809,4583991,15089],"nhac_cao":[1946,4599080,16134],"nhac_cho_soi":[2266,4615214,18642],"nhac_con_hoang":[1935,4633856,16134],"nhac_ke_trom":[1954,4649990,16134],"nhac_phu_thuy":[2472,4666124,20314],"nhac_soi":[2343,4686438,19269],"nhac_soi_chua":[2202,4705707,18224],"nhac_soi_nguyen":[2073,4723931,17179],"nhac_soi_trang":[1925,4741110,15925],"nhac_song_trung":[2128,4757035,17597],"nhac_ta_nu":[2374,4774632,19478],"nhac_tap_su":[2216,4794110,18224],"nhac_tham_phan":[1759,4812334,14671],"nhac_thay_bua":[2329,4827005,19269],"nhac_thay_dong":[2295,4846274,18851],"nhac_thoi_sao":[2056,4865125,16970],"nhac_tien_tri":[1595,4882095,13417],"nhac_tinh_yeu":[2399,4895512,19687],"ra_ba":[2093,4915199,17388],"ra_hai":[2013,4932587,16761],"ra_mot":[1347,4949348,11327],"ru_anh_em":[2407,4960675,19896],"ru_bao_ve":[1636,4980571,13626],"ru_cao":[1481,4994197,12372],"ru_chi_em":[1711,5006569,14253],"ru_cho_soi":[1883,5020822,15716],"ru_con_hoang":[1846,5036538,15298],"ru_ke_trom":[1535,5051836,12790],"ru_phan_boi":[1863,5064626,15507],"ru_phu_thuy":[1633,5080133,13626],"ru_soi":[1596,5093759,13417],"ru_soi_chua":[1621,5107176,13626],"ru_soi_nguyen":[1728,5120802,14462],"ru_soi_trang":[1666,5135264,13835],"ru_song_trung":[1782,5149099,14880],"ru_ta_nu":[1577,5163979,13208],"ru_tap_su":[2033,5177187,16761],"ru_tham_phan":[1542,5193948,12999],"ru_thay_bua":[1548,5206947,12999],"ru_thay_dong":[1603,5219946,13417],"ru_thoi_sao":[1738,5233363,14462],"ru_tien_tri":[1709,5247825,14253],"ru_tin_dem":[1935,5262078,16134],"ru_tin_doi":[1777,5278212,14880],"ru_tinh_yeu":[1950,5293092,16134],"sang_1_1":[2152,5309226,17806],"sang_1_2":[3248,5327032,26583],"sang_2_1":[3807,5353615,30972],"sang_2_2":[2837,5384587,23239],"sang_3_1":[3081,5407826,25120],"sang_3_2":[3317,5432946,27001],"tha":[2150,5459947,17806],"thang_chan_doi":[5095,5477753,41420],"thang_dan":[5536,5519173,44764],"thang_hoa":[2960,5563937,24284],"thang_soi":[5197,5588221,42047],"thang_soi_trang":[5557,5630268,44973],"thang_thoi_sao":[4548,5675241,37032],"thang_tinh_nhan":[4155,5712273,33897],"the_mang":[2812,5746170,23030],"the_mang_chon":[2953,5769200,24284],"tho_san":[4353,5793484,35360],"toi_1_1":[4026,5828844,32852],"toi_1_2":[4411,5861696,35778],"toi_2_1":[4965,5897474,40376],"toi_2_2":[4734,5937850,38495],"toi_2_3":[4649,5976345,37659],"toi_3_1":[5774,6014004,46854],"toi_3_2":[4373,6060858,35569],"toi_3_3":[4068,6096427,33061],"toi_dau_1":[6422,6129488,51869],"toi_dau_2":[6291,6181357,50825],"treo":[1296,6232182,10909],"treo_hay_tha":[2813,6243091,23030],"truong_khong":[2222,6266121,18433],"truong_moi":[1647,6284554,13835],"truyen_chuc":[2884,6298389,23657],"xu_them":[5301,6322046,42883]};
 </script>
-<script src="van.js?858bfe5de0"></script>
+<script src="van.js?984c3216cc"></script>
 </body>
 </html>

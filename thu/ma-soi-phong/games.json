@@ -47,7 +47,7 @@
       "nang": "khoảng 12 MB",
       "nha": "Bloodflame",
       "cap_nhat": "26/12/2026",
-      "ban": "thử 4",
+      "ban": "thử 5",
       "the": [
         "Suy luận",
         "Ngồi cùng bàn",
@@ -69,6 +69,7 @@
     }
   ],
   "tin": [
+    {"ngay": "26/12", "game": "ma-soi", "chu": "Ma Sói: máy gợi ý bộ bài theo năm kiểu ván, bàn bạc thì mở Sổ làng xem lại bộ lá, ai đã chết, ai bỏ phiếu cho ai"},
     {"ngay": "26/12", "game": "ma-soi", "chu": "Ma Sói: soi, dò, ngửi ra gì thì hiện thành tấm to có mặt người, chạm vào người là chọn được, lượt Treo hay Tha có hai lá rõ ràng"},
     {"ngay": "24/12", "chu": "Cấp người chơi giờ là Ngọn lửa: mỗi chuyến Tiến Lên Vương Quyền đều cho điểm lửa, thua cũng có. Có sáu tước, hết mười cấp thì qua một cửa Thử Lửa. Cấp cũ của bạn đã được đổi sang, không ai tụt cấp"},
     {"ngay": "24/12", "game": "tlvq", "chu": "Tiến Lên Vương Quyền bản 79: màn kết chuyến có dải lửa, chơi chung thêm sáu ra hiệu bằng hình"},

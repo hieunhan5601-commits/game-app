@@ -4,7 +4,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.26 · 28/12/2026';
+  const BAN = 'launcher 0.27 · 28/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -596,7 +596,7 @@
     const them = (emCo ? '<button class="nut" type="button" data-l="email">' + ic('thu') + 'Giữ bằng email</button>' : '')
       + (!coCach('ma') ? '<button class="nut' + (emCo ? ' phu' : '') + '" type="button" data-l="tao-ma">Tạo mã đăng nhập</button>' : '')
       + (TK.cau.google && !coCach('google') ? '<div class="gbtn" id="gNut"></div>' : '')
-      + (!TK.cau.google || !TK.cau.email ? '<p class="mo">' + [!TK.cau.google && 'Google', !TK.cau.email && 'email'].filter(Boolean).join(' và ') + ': sắp mở.</p>' : '');
+      + (!TK.cau.google || !TK.cau.email ? '<p class="mo">' + (!TK.cau.google && !TK.cau.email ? 'Google và email' : TK.cau.google ? 'Email' : 'Google') + ': sắp mở.</p>' : '');
     const nhom = [['tong', 'Tổng quan'], ['thanh-tich', 'Thành tích'], ['trang-tri', 'Trang trí']];
     const than = TT.hsTab === 'thanh-tich' ? hsThanhTich() : TT.hsTab === 'trang-tri' ? hsTrangTri(n) : null;
     const dau = '<div class="hs-dau"><button class="av' + avCls(n) + '" type="button" data-l="chon-anh" aria-label="Đổi ảnh đại diện">' + avHtml(n) + '</button><div>'

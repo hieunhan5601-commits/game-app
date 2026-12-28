@@ -599,3 +599,5 @@ button.o-tt:hover { box-shadow: inset 0 0 0 1px var(--vien2); }
 @media (max-width: 760px) { .viec:not(.gon) { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .luoi-thuong { gap: 6px; } .thuong { padding: 8px 2px; } .thuong .k { width: 52px; height: 52px; } .thuong .k .av { width: 42px; height: 42px; } .thuong .k > img { max-width: 34px; max-height: 34px; } .thuong .k > img.nen { width: 38px; height: 38px; } .thuong b { font-size: 12px; } .thuong small { font-size: 11px; } .cua { grid-template-columns: 68px minmax(0, 1fr); padding: 10px; } .cua > img { max-width: 68px; max-height: 76px; } .cua .nut { grid-column: 1 / -1; } .lua-tab { max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .qua-moi .thuong, .le-tuoc, .le-hh, .le-tuoc h2 { animation: none; } }
+/* khung nut Google co nen sang rieng: khong ep sang mau toi, khong thi no hien vien trang */
+.gbtn, .gbtn iframe { color-scheme: light; }

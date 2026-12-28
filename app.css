@@ -601,3 +601,12 @@ button.o-tt:hover { box-shadow: inset 0 0 0 1px var(--vien2); }
 @media (prefers-reduced-motion: reduce) { .qua-moi .thuong, .le-tuoc, .le-hh, .le-tuoc h2 { animation: none; } }
 /* khung nut Google co nen sang rieng: khong ep sang mau toi, khong thi no hien vien trang */
 .gbtn, .gbtn iframe { color-scheme: light; }
+/* Dau trang Ho so: huy hieu cap nam giua o tai khoan, hang nut tach khoi khung lua, ngon lua thap khong bi don xuong day */
+.tk-lua { display: flex; align-items: center; }
+.hs-tab + .khoi-lua { margin-top: 14px; }
+.khoi-lua > .lua-tab { margin-top: 0; }
+@media (min-width: 761px) { .be-o > .be:not(:has(.hq)) { align-content: center; } }
+/* May nho: so cap khong sat mep, nut Google ve luc man hinh rong khong day trang truot ngang, chu o thanh duoi khong gay dong */
+@media (min-width: 360px) { .chip:has(.lua-huy) { padding-right: 12px; } }
+.gbtn { overflow: hidden; }
+@media (max-width: 359px) { .tab a { font-size: 11px; white-space: nowrap; } }

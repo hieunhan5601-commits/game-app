@@ -4,7 +4,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.24 · 26/12/2026';
+  const BAN = 'launcher 0.25 · 28/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -446,17 +446,18 @@
   function veChamTin() { const doc = new Set(luu.doc(DOC, [])); $('chamTin').hidden = !(XH.chua_doc > 0 || (DS.tin || []).some((t) => !doc.has(khoaTin(t)))); }
 
   // ----- Các trang -----
-  const TRANG = ['kham-pha', 'thu-vien', 'ban-be', 'ho-so', 'cai-dat', 'quan-tri'];
+  const TRANG = ['kham-pha', 'thu-vien', 'long-tieng', 'ban-be', 'ho-so', 'cai-dat', 'quan-tri'];
   function tuyen() {
     const h = decodeURIComponent(location.hash.slice(1));
     if (h.startsWith('g-') && gameTheoId(h.slice(2))) return { t: 'game', id: h.slice(2) };
     if (TRANG.includes(h)) return { t: h };
+    const lt = /^lt-([a-z0-9-]{2,24})(?:\/([a-z-]+))?$/.exec(h); if (lt) return LT && LT.co(lt[1]) ? { t: 'lt', id: lt[1], neo: lt[2] } : { t: 'long-tieng' };   // trang một bản lồng tiếng
     if (h && gameTheoId(h)) return { t: 'choi', id: h };
     return { t: 'kham-pha' };
   }
   const theGame = (g) => '<button class="the' + (g.sap ? ' sap' : '') + '" type="button" data-l="trang" data-id="' + esc(g.id) + '"><img class="bia" src="' + esc(g.bia) + '" alt="" loading="lazy">'
     + '<span class="dong-ten"><img class="icg" src="' + esc(g.icon) + '" alt=""><span><b>' + esc(g.ten) + '</b><small>' + esc(g.loai) + '</small></span><span class="gia">' + (g.sap ? 'Sắp có' : 'Miễn phí') + '</span></span></button>';
-  const dongTin = (t, moi) => { const g = gameTheoId(t.game); return '<li' + (moi ? ' class="moi"' : '') + '>' + (g ? '<img src="' + esc(g.icon) + '" alt="">' : '') + '<span><small>' + esc(g ? g.ten : 'Bloodflame') + ' · ' + esc(t.ngay) + '</small>' + esc(t.chu) + '</span></li>'; };
+  const dongTin = (t, moi) => { const g = gameTheoId(t.game) || (LT && LT.nguonTin(t.game)); return '<li' + (moi ? ' class="moi"' : '') + '>' + (g ? '<img src="' + esc(g.icon) + '" alt="">' : '') + '<span><small>' + esc(g ? g.ten : 'Bloodflame') + ' · ' + esc(t.ngay) + '</small>' + esc(t.chu) + '</span></li>'; };
   const nutChoi = (g, to) => (g.sap || (baoTri(g.id) && !(dangMo && dangMo.g.id === g.id)) ? '<button class="nut' + (to ? ' to' : '') + '" type="button" disabled>' + (g.sap ? 'Sắp có' : 'Đang bảo trì') + '</button>'
     : '<button class="nut' + (to ? ' to' : '') + '" type="button" data-l="choi" data-id="' + esc(g.id) + '">' + ic('choi') + (dangMo && dangMo.g.id === g.id ? 'Quay lại' : 'Chơi') + '</button>');
 
@@ -527,6 +528,7 @@
       + '<div class="nut-dong">' + nutChoi(nb, true) + '<a class="nut phu to" href="#g-' + esc(nb.id) + '">Xem trang game</a></div></div></div>'
       + pLua()
       + '<section class="khoi"><div class="khoi-dau"><h2>Game của Bloodflame</h2><span class="mo">' + DS.game.length + ' game · miễn phí</span></div><div class="hang">' + DS.game.map(theGame).join('') + '</div></section>'
+      + (LT ? LT.khoiNha() : '')
       + '<section class="khoi"><h2>Sắp ra mắt</h2><div class="hang">' + (DS.cho_len || []).map(theGame).join('') + (DS.sap_co || []).map((s) => '<div class="the trong"><span><b>' + esc(s.ten) + '</b><small>' + esc(s.cau) + '</small></span></div>').join('') + '</div></section>'
       + '<section class="khoi"><h2>Tin mới</h2><ul class="tin">' + (DS.tin || []).slice(0, 6).map((t) => dongTin(t)).join('') + '</ul></section>';
   }
@@ -536,7 +538,7 @@
     const mua = '<div class="o tg-mua"><b>' + (g.sap ? 'Sắp lên Bloodflame' : 'Miễn phí') + '</b>' + nutChoi(g, true) + (baoTri(id) ? '<p class="bao-tri">' + esc(CH.tat[id] || 'Game đang bảo trì, quay lại sau ít phút nhé.') + '</p>' : '')
       + (g.sap ? '<button class="nut phu" type="button" data-l="mong" data-id="' + esc(id) + '">' + (mong ? ic('dung') + 'Sẽ báo khi có' : 'Báo tôi khi lên') + '</button>'
         : (co ? '<span class="nut da">' + ic('dung') + 'Trong thư viện</span>' : '<button class="nut phu" type="button" data-l="them-tv" data-id="' + esc(id) + '">' + ic('them') + 'Thêm vào thư viện</button>')) + '</div>';
-    const bang = '<table class="bang"><tr><td>Thể loại</td><td>' + esc(g.loai) + '</td></tr><tr><td>Số người</td><td>' + esc(g.nguoi) + '</td></tr><tr><td>Nhà làm game</td><td>' + esc(g.nha || 'Bloodflame') + '</td></tr><tr><td>Cập nhật</td><td>' + esc(g.cap_nhat || '—') + (g.ban ? ' · bản ' + esc(g.ban) : '') + '</td></tr>' + (g.nang ? '<tr><td>Tải lần đầu</td><td>' + esc(g.nang) + '</td></tr>' : '') + '</table>';
+    const bang = '<table class="bang"><tr><td>Thể loại</td><td>' + esc(g.loai) + '</td></tr><tr><td>Số người</td><td>' + esc(g.nguoi) + '</td></tr><tr><td>Nhà làm game</td><td>' + esc(g.nha || 'Tý Bặm') + '</td></tr><tr><td>Cập nhật</td><td>' + esc(g.cap_nhat || '—') + (g.ban ? ' · bản ' + esc(g.ban) : '') + '</td></tr>' + (g.nang ? '<tr><td>Tải lần đầu</td><td>' + esc(g.nang) + '</td></tr>' : '') + '</table>';
     return '<a class="ve-lai" href="#kham-pha">' + ic('ve') + 'Khám phá</a><div class="tg-dau"><h1>' + esc(g.ten) + '</h1></div>'
       + '<div class="tg"><div class="tg-anh">' + (tr ? '<video class="chinh" id="phimChinh" controls playsinline preload="none" poster="' + esc(tr.bia) + '" src="' + esc(tr.tep) + '" aria-label="' + esc(tr.ten + ' ' + g.ten) + '"></video>' : '')
       + '<img class="chinh" id="anhChinh"' + (tr ? ' hidden' : '') + ' src="' + esc(anh[0]) + '" alt="Ảnh trong game ' + esc(g.ten) + '">'
@@ -689,7 +691,7 @@
     if (!n || !n.quan_tri) return '<h2>Quản trị</h2><div class="o"><p class="mo2">Trang này chỉ dành cho quản trị Bloodflame.</p></div>';
     const s = QT.so, chu = n.quan_tri === 'chu';
     const o = (t, so, phu) => '<div class="o so-o"><small>' + t + '</small><b>' + so + '</b>' + (phu ? '<small>' + phu + '</small>' : '') + '</div>';
-    const dau = '<div class="khoi-dau"><h2>Quản trị</h2><button class="nut phu nho" type="button" data-l="qt-moi">Làm mới</button></div>'
+    const dau = '<div class="khoi-dau"><h2>Quản trị</h2>' + (chu && LT && (DS.long_tieng || []).length ? '<a href="#lt-nhom" style="margin-left:auto">Sổ lỗi lồng tiếng</a>' : '') + '<button class="nut phu nho" type="button" data-l="qt-moi">Làm mới</button></div>'
       + (chu ? '' : '<p class="huy khach">Vai thử: gửi tin, bật tắt chỉ tác động lên chính bạn và game Thử Móng</p>');
     if (!s) return dau + '<p class="mo">Đang tải…</p>';
     const so = '<div class="luoi-so">' + o('Người chơi', s.tong, s.giu + ' đã giữ tài khoản') + o('Vào hôm nay', s.vao_hom_nay, s.moi_hom_nay + ' người mới') + o('Vào trong 7 ngày', s.vao_7) + o('Vào trong 30 ngày', s.vao_30) + o('Bật thông báo', s.day, 'người') + o('Lỗi 7 ngày', s.loi_7, 'lần') + '</div>';
@@ -742,17 +744,21 @@
     if (viec === 'thu') bao(r.xep ? 'Đã gửi thử tới ' + r.so_may + ' máy của bạn' : 'Bạn chưa bật thông báo trên máy nào (Cài đặt › Thông báo)');
     else bao('Đã xếp ' + r.xep + ' lời nhắc quà');
   }
+  // Mục Lồng tiếng nằm riêng ở long-tieng.js
+  const LT = window.LongTieng ? window.LongTieng({ $, esc, ic, avTag, huyNho, danhHieu, bao, hop, dongHop, chep, rpc, TK, ngay, soVn, loiChu, ds: () => DS.long_tieng }) : null;
   function veTrang() {
     const tu = tuyen();
     if (tu.t === 'choi') return;
-    const tab = tu.t === 'game' ? 'kham-pha' : tu.t === 'quan-tri' ? 'cai-dat' : tu.t;
+    const tab = tu.t === 'game' ? 'kham-pha' : tu.t === 'lt' ? 'long-tieng' : tu.t === 'quan-tri' ? 'cai-dat' : tu.t;
     document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('dang', a.dataset.tab === tab));
-    const html = tu.t === 'game' ? pGame(tu.id) : tu.t === 'thu-vien' ? pThuVien() : tu.t === 'ban-be' ? pBanBe() : tu.t === 'ho-so' ? pHoSo() : tu.t === 'cai-dat' ? pCaiDat() : tu.t === 'quan-tri' ? pQuanTri() : pKhamPha();
+    const ltDay = LT && (tu.t === 'lt' || tu.t === 'long-tieng');
+    if (ltDay) LT.ve(tu);
+    const html = ltDay ? null : tu.t === 'game' ? pGame(tu.id) : tu.t === 'thu-vien' ? pThuVien() : tu.t === 'ban-be' ? pBanBe() : tu.t === 'ho-so' ? pHoSo() : tu.t === 'cai-dat' ? pCaiDat() : tu.t === 'quan-tri' ? pQuanTri() : pKhamPha();
     const phim = $('phimChinh');   // trang vẽ lại khi có tin từ máy chủ: giữ đúng phim đang xem, không phát lại từ đầu
     if (phim && tu.t === 'game' && (document.fullscreenElement === phim || phim.webkitDisplayingFullscreen)) return phim.addEventListener('pause', veTrang, { once: true });   // đang xem toàn màn hình: để yên, dừng xem thì vẽ lại
     const dangXem = phim && (phim.currentTime > 0 || !phim.paused) && phim.getAttribute('src'), dangChay = dangXem && !phim.paused;   // vừa bấm, phim còn đang tải (giây 0) cũng tính là đang xem
     const chonAnh = document.querySelector('.tg-anh .nho button.dang[data-l="anh"]'), anhDang = chonAnh && chonAnh.dataset.src;
-    $('trang').innerHTML = html;
+    if (!ltDay) $('trang').innerHTML = html;
     const phimMoi = dangXem && $('phimChinh'), nutPhim = phimMoi && [...document.querySelectorAll('.tg-anh [data-l="phim"]')].find((x) => x.dataset.src === dangXem);
     if (nutPhim) { phimMoi.replaceWith(phim); nutPhim.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('dang', x === nutPhim)); if (dangChay) phim.play().catch(() => {}); }
     const nutAnh = anhDang && [...document.querySelectorAll('.tg-anh .nho [data-l="anh"]')].find((x) => x.dataset.src === anhDang);
@@ -804,6 +810,7 @@
     if (tu.t === 'choi') { if (!gameTheoId(tu.id)) return; if (!dangMo || dangMo.g.id !== tu.id || $('choi').hidden) moGame(tu.id); return; }
     if (!$('choi').hidden) { $('choi').hidden = true; $('app').hidden = false; dongMenu(); apXoay(); tbXa(); }
     $('timKq').hidden = true; veTrang(); window.scrollTo(0, 0);
+    if (LT && tu.t === 'lt' && tu.neo) LT.toi(tu.neo);
     if (tu.t === 'ban-be') xhBan();   // vào trang Bạn bè thì lấy trạng thái mới nhất
     if (tu.t === 'quan-tri') qtNap();
   }
@@ -1175,7 +1182,8 @@
     const q = boDau($('tim').value.trim()), kq = $('timKq');
     if (!q) { kq.hidden = true; return; }
     const ds = tatCa().filter((g) => boDau(g.ten + ' ' + g.loai + ' ' + (g.the || []).join(' ')).includes(q));
-    kq.innerHTML = ds.length ? ds.map((g) => '<a href="#g-' + esc(g.id) + '"><img src="' + esc(g.icon) + '" alt=""><span><b>' + esc(g.ten) + '</b><br><small class="mo">' + (g.sap ? 'Sắp có' : 'Miễn phí') + '</small></span></a>').join('') : '<p class="mo">Không thấy game nào.</p>';
+    const lt = LT ? LT.timKq(q, boDau) : '';
+    kq.innerHTML = ds.length || lt ? ds.map((g) => '<a href="#g-' + esc(g.id) + '"><img src="' + esc(g.icon) + '" alt=""><span><b>' + esc(g.ten) + '</b><br><small class="mo">' + (g.sap ? 'Sắp có' : 'Miễn phí') + '</small></span></a>').join('') + lt : '<p class="mo">Không thấy game nào.</p>';
     kq.hidden = false;
   });
   $('tim').addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('tim').value = ''; $('timKq').hidden = true; } });

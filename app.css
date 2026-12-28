@@ -273,7 +273,7 @@ html.game-xoay .xoay-lop { inset: auto; left: 0; top: 0; width: var(--lh, 100vh)
   .chip { padding: 0 4px; }
   .tk-chu { display: none; }
   #trang { padding-left: calc(var(--sl) + 14px); padding-right: calc(var(--sr) + 14px); }
-  .tab { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); height: calc(var(--tab-h) + var(--sb)); padding-bottom: var(--sb); background: rgba(17, 12, 13, .96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--vien); }
+  .tab { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--tab-h) + var(--sb)); padding-bottom: var(--sb); background: rgba(17, 12, 13, .96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--vien); }
   .tab a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--chu3); font-size: 12px; font-weight: 600; }
   .tab a.dang { color: var(--chu); }
   .tab a.dang .ic { color: var(--lua); }

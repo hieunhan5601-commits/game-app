@@ -17,11 +17,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="long-tieng.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-kham-pha" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></symbol>
+    <symbol id="i-long-tieng" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-thu-vien" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.2 5.2l3.8-1 3 15.4-3.8 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-ban-be" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 14.2c2.3.4 3.7 2.4 4 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-ho-so" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c.8-4.4 4-7 8-7s7.2 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -47,6 +49,7 @@
     <nav class="ray-ds">
       <a href="#kham-pha" data-tab="kham-pha"><svg class="ic"><use href="#i-kham-pha"/></svg><span>Khám phá</span></a>
       <a href="#thu-vien" data-tab="thu-vien"><svg class="ic"><use href="#i-thu-vien"/></svg><span>Thư viện</span></a>
+      <a href="#long-tieng" data-tab="long-tieng"><svg class="ic"><use href="#i-long-tieng"/></svg><span>Lồng tiếng</span></a>
       <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span><b class="so-tab" hidden></b></a>
       <a href="#ho-so" data-tab="ho-so"><svg class="ic"><use href="#i-ho-so"/></svg><span>Hồ sơ</span></a>
     </nav>
@@ -71,6 +74,7 @@
   <nav class="tab" aria-label="Điều hướng chính">
     <a href="#kham-pha" data-tab="kham-pha"><svg class="ic"><use href="#i-kham-pha"/></svg><span>Khám phá</span></a>
     <a href="#thu-vien" data-tab="thu-vien"><svg class="ic"><use href="#i-thu-vien"/></svg><span>Thư viện</span></a>
+    <a href="#long-tieng" data-tab="long-tieng"><svg class="ic"><use href="#i-long-tieng"/></svg><span>Lồng tiếng</span></a>
     <a href="#ban-be" data-tab="ban-be"><svg class="ic"><use href="#i-ban-be"/></svg><span>Bạn bè</span><b class="so-tab" hidden></b></a>
     <a href="#ho-so" data-tab="ho-so"><svg class="ic"><use href="#i-ho-so"/></svg><span>Hồ sơ</span></a>
   </nav>
@@ -101,6 +105,7 @@
 <div class="ban-moi" id="banMoi" role="status" hidden><span><b>Bloodflame có bản mới</b><small>Tải lại để dùng bản mới nhất</small></span><button class="nut nho" id="banTai" type="button">Tải lại</button><button class="nut-chu" id="banSau" type="button">Để sau</button></div>
 <div class="bao" id="bao" role="status" hidden></div>
 
+<script src="long-tieng.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

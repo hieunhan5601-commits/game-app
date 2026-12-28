@@ -13,7 +13,7 @@
       "mau": "#c8283a",
       "nang": "khoảng 23 MB",
       "noi_bat": true,
-      "nha": "Bloodflame",
+      "nha": "Tý Bặm",
       "cap_nhat": "24/12/2026",
       "ban": "79",
       "the": [
@@ -45,7 +45,7 @@
       "icon": "img/masoi_icon.png",
       "mau": "#b3261e",
       "nang": "khoảng 12 MB",
-      "nha": "Bloodflame",
+      "nha": "Tý Bặm",
       "cap_nhat": "26/12/2026",
       "ban": "thử 5",
       "the": [
@@ -69,6 +69,7 @@
     }
   ],
   "tin": [
+    {"ngay": "28/12", "game": "lt-fe3h", "chu": "Mở mục Lồng tiếng. Bản đầu tiên là Fire Emblem: Three Houses, hơn 40.000 câu tiếng Việt, tải miễn phí"},
     {"ngay": "26/12", "game": "ma-soi", "chu": "Ma Sói: máy gợi ý bộ bài theo năm kiểu ván, bàn bạc thì mở Sổ làng xem lại bộ lá, ai đã chết, ai bỏ phiếu cho ai"},
     {"ngay": "26/12", "game": "ma-soi", "chu": "Ma Sói: soi, dò, ngửi ra gì thì hiện thành tấm to có mặt người, chạm vào người là chọn được, lượt Treo hay Tha có hai lá rõ ràng"},
     {"ngay": "24/12", "chu": "Cấp người chơi giờ là Ngọn lửa: mỗi chuyến Tiến Lên Vương Quyền đều cho điểm lửa, thua cũng có. Có sáu tước, hết mười cấp thì qua một cửa Thử Lửa. Cấp cũ của bạn đã được đổi sang, không ai tụt cấp"},
@@ -128,7 +129,7 @@
       "icon": "img/bfsl_icon.png",
       "mau": "#9b4dff",
       "nang": "khoảng 140 MB, nên dùng Wi-Fi",
-      "nha": "Bloodflame",
+      "nha": "Tý Bặm",
       "cap_nhat": "sắp lên launcher",
       "the": [
         "Bóng đá",
@@ -175,7 +176,7 @@
       "url": "g/thu-mong/",
       "bia": "img/thu_mong_bia.webp",
       "icon": "img/icon-192.png",
-      "nha": "Bloodflame",
+      "nha": "Tý Bặm",
       "the": [
         "Thử nền"
       ],
@@ -188,6 +189,155 @@
           "ten": "Thử thách 10 giây"
         }
       ]
+    }
+  ],
+  "long_tieng": [
+    {
+      "id": "fe3h",
+      "ten": "Fire Emblem: Three Houses",
+      "cau": "Từ lời dẫn đầu tháng, trận đánh, phim cắt cảnh tới bữa ăn ở tu viện, mọi người đều nói tiếng Việt.",
+      "goc": "https://hieunhan5601-commits.github.io/long-tieng/fe3h/",
+      "bia": "anh/bia.webp",
+      "bia_rong": "anh/bia_trong.webp",
+      "bieu": "anh/bieu.webp",
+      "tim": "fe3h ba nhà",
+      "tin": "Mở mục Lồng tiếng. Bản đầu tiên là Fire Emblem: Three Houses, hơn 40.000 câu tiếng Việt, tải miễn phí",
+      "ban": "1.0.0",
+      "ban_game": "1.2.0",
+      "cap_nhat": "12/2026",
+      "cau_thoai": "Hơn 40.000 câu",
+      "may": "Switch, giả lập trên PC",
+      "nang": "1,18 GB",
+      "the": [
+        "Cốt truyện",
+        "Hỗ trợ",
+        "Trận đấu",
+        "Phim cắt cảnh",
+        "Đời sống tu viện"
+      ],
+      "tai": {
+        "url": "https://github.com/hieunhan5601-commits/long-tieng/releases/download/fe3h-1.0.0/CaiLongTieng.exe",
+        "sha256": "21ae16d6fa0a8f568d9d9606fabfadc0ecc9a837b0a1a96f2a3c255c1c0558f9"
+      },
+      "phim": [
+        {
+          "ten": "Trailer",
+          "loai": "Giới thiệu bản lồng tiếng",
+          "tep": "clip/trailer.mp4",
+          "bia": "anh/bia.webp",
+          "poster": "clip/trailer.webp",
+          "dai": "1:20"
+        },
+        {
+          "ten": "Claude và Lysithea",
+          "loai": "Hội thoại hỗ trợ",
+          "tep": "clip/claude-lysithea.mp4",
+          "bia": "clip/claude-lysithea.webp",
+          "dai": "0:40",
+          "quay": true
+        },
+        {
+          "ten": "Một ngày ở tu viện",
+          "loai": "Hoạt động trong ngày",
+          "tep": "clip/mot-ngay.mp4",
+          "bia": "clip/mot-ngay.webp",
+          "dai": "0:32",
+          "quay": true
+        },
+        {
+          "ten": "Đụng độ bọn cướp",
+          "loai": "Trong trận đánh",
+          "tep": "clip/danh-cuop.mp4",
+          "bia": "clip/danh-cuop.webp",
+          "dai": "0:30",
+          "quay": true
+        },
+        {
+          "ten": "Trước Lễ Tái Sinh",
+          "loai": "Cốt truyện",
+          "tep": "clip/truoc-le.mp4",
+          "bia": "clip/truoc-le.webp",
+          "dai": "0:44",
+          "quay": true
+        },
+        {
+          "ten": "Hilda và Lorenz",
+          "loai": "Hội thoại hỗ trợ",
+          "tep": "clip/hilda-lorenz.mp4",
+          "bia": "clip/hilda-lorenz.webp",
+          "dai": "0:20",
+          "quay": true
+        }
+      ],
+      "canh": [
+        {
+          "ten": "Cốt truyện",
+          "cau": "Cả ba lớp, mọi ngả rẽ",
+          "anh": "anh/cot-truyen.webp"
+        },
+        {
+          "ten": "Phim cắt cảnh",
+          "cau": "Giữ nguyên nhạc và tiếng động",
+          "anh": "anh/phim.webp"
+        },
+        {
+          "ten": "Trò chuyện hỗ trợ",
+          "cau": "Chuyện riêng của từng cặp",
+          "anh": "anh/tro-chuyen.webp"
+        },
+        {
+          "ten": "Trận đấu",
+          "cau": "Trước, trong và sau trận",
+          "anh": "anh/tran-danh-that.webp"
+        },
+        {
+          "ten": "Ở tu viện",
+          "cau": "Ăn cùng, uống trà, hát lễ",
+          "anh": "anh/nha-an.webp"
+        },
+        {
+          "ten": "Lời dẫn",
+          "cau": "Mở đầu mỗi tháng",
+          "anh": "anh/loi-dan.webp"
+        }
+      ],
+      "luu_y": "Tiếng hô ngắn khi ra đòn vẫn là tiếng gốc.",
+      "anh_cai": "anh/cai.webp",
+      "anh_choi": "anh/claude.webp",
+      "ung_ho": {
+        "qr": "anh/momo.png",
+        "anh": "anh/canh-tu-vien.webp"
+      },
+      "ghi_cong": [
+        {
+          "vai": "Việt hoá",
+          "ten": "Hoàng Trung",
+          "cau": "Lời thoại tiếng Việt của bản này",
+          "anh": "anh/hoang-trung.webp",
+          "lien": "https://www.facebook.com/thaytrungdata/"
+        },
+        {
+          "vai": "Lồng tiếng, bộ cài",
+          "ten": "Tý Bặm",
+          "cau": "Thu giọng, chỉnh tiếng, đóng gói",
+          "anh": "anh/ty-bam.webp"
+        }
+      ],
+      "dieu_kien": {
+        "nhan": "Bản đầy đủ có câu giới thiệu người lồng tiếng ngay đầu phim mở màn. Không nghe thấy thì bản bạn có đã bị cắt sửa.",
+        "duoc": [
+          "Cài và chơi trên mọi máy của bạn",
+          "Quay clip, phát trực tiếp, có ghi nguồn",
+          "Gửi link trang này cho bạn bè"
+        ],
+        "dung": [
+          "Bán, cho thuê, gộp vào máy hay thẻ có thu tiền",
+          "Đăng lại tệp ở nơi khác",
+          "Xoá tên người thực hiện hoặc nhận là của mình"
+        ]
+      },
+      "giong": "Giọng lồng được AI tạo mới hoàn toàn.",
+      "phap_ly": "Bản do người hâm mộ làm, không thuộc Nintendo, Intelligent Systems hay Koei Tecmo. Gói tải không kèm game, bạn cần có game của mình. Không bán lại."
     }
   ]
 }

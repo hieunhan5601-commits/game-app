@@ -4,7 +4,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.27 · 28/12/2026';
+  const BAN = 'launcher 0.28 · 28/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -1211,7 +1211,13 @@
     try { const r = await fetch('games.json', { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.game) && d.game.length) DS = d; } } catch (e) { /* không mạng: dùng bản dự phòng hoặc bản service worker giữ */ }
     try { const r = await fetch('ket_noi.json', { cache: 'no-cache' }); if (r.ok) { const k = await r.json(); if (k && k.url && k.key) KN = k; } } catch (e) { /* dùng bản dự phòng */ }
   }
-  $('banTai').addEventListener('click', () => location.reload());
+  // Lấy thẳng tệp mới từ mạng rồi mới tải lại: GitHub Pages cho trình duyệt giữ tệp cũ 10 phút, chỉ tải lại suông thì vẫn ra bản cũ
+  $('banTai').addEventListener('click', async () => {
+    const b = $('banTai'); if (b.disabled) return; b.disabled = true; b.textContent = 'Đang tải…';
+    const tep = [location.href.split('#')[0], 'games.json'].concat([...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((x) => x.src || x.href).filter((x) => x.startsWith(location.origin + '/')));
+    await Promise.race([Promise.allSettled(tep.map((x) => fetch(x, { cache: 'reload' }).then((r) => r.arrayBuffer()))), new Promise((x) => setTimeout(x, 8000))]);
+    location.reload();
+  });
   $('banSau').addEventListener('click', () => { banBo = true; $('banMoi').hidden = true; });
   luu.xoa('bf_khach');   // khách tạm của bản 0.1, giờ đã có tài khoản thật trên máy chủ
   veTk(); veTrang();

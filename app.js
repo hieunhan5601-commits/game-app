@@ -4,7 +4,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.25 · 28/12/2026';
+  const BAN = 'launcher 0.26 · 28/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -752,6 +752,7 @@
     const tab = tu.t === 'game' ? 'kham-pha' : tu.t === 'lt' ? 'long-tieng' : tu.t === 'quan-tri' ? 'cai-dat' : tu.t;
     document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('dang', a.dataset.tab === tab));
     const ltDay = LT && (tu.t === 'lt' || tu.t === 'long-tieng');
+    document.title = ltDay ? LT.tieuDe(tu) : 'Bloodflame';
     if (ltDay) LT.ve(tu);
     const html = ltDay ? null : tu.t === 'game' ? pGame(tu.id) : tu.t === 'thu-vien' ? pThuVien() : tu.t === 'ban-be' ? pBanBe() : tu.t === 'ho-so' ? pHoSo() : tu.t === 'cai-dat' ? pCaiDat() : tu.t === 'quan-tri' ? pQuanTri() : pKhamPha();
     const phim = $('phimChinh');   // trang vẽ lại khi có tin từ máy chủ: giữ đúng phim đang xem, không phát lại từ đầu

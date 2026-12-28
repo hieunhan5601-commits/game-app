@@ -32,6 +32,7 @@ window.LongTieng = (h) => {
   // ----- Danh sách -----
   function pDs() {
     const d = ds(), g = d[0];
+    if (!h.ds()) return '<h2>Lồng tiếng</h2><p class="mo">Đang tải…</p>';   // danh sách chưa về, đừng nói là chưa có bản nào
     if (!g) return '<h2>Lồng tiếng</h2><div class="o trong-rong"><h3>Chưa có bản nào</h3><p>Bản lồng tiếng đầu tiên sẽ nằm ở đây.</p></div>';
     return daiUngHo(g) + '<div class="bia-to lt-bia"><a href="#lt-' + esc(g.id) + '" tabindex="-1" aria-hidden="true"><img class="bia-anh" src="' + tep(g, g.bia_rong || g.bia) + '" alt=""></a><div class="nd"><div><small>Lồng tiếng Việt</small><h1>' + esc(g.ten) + '</h1><p>' + esc(g.cau) + '</p><div class="nhan">' + (g.the || []).slice(0, 5).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div></div>'
       + '<div class="nut-dong"><a class="nut to" href="#lt-' + esc(g.id) + '">' + ic('choi') + 'Xem và tải</a></div></div></div>'

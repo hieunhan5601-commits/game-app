@@ -46,8 +46,8 @@
       "mau": "#b3261e",
       "nang": "khoảng 12 MB",
       "nha": "Tý Bặm",
-      "cap_nhat": "26/12/2026",
-      "ban": "thử 5",
+      "cap_nhat": "29/12/2026",
+      "ban": "thử 6",
       "the": [
         "Suy luận",
         "Ngồi cùng bàn",
@@ -69,6 +69,7 @@
     }
   ],
   "tin": [
+    {"ngay": "29/12", "game": "ma-soi", "chu": "Ma Sói: lỡ thoát thì vào lại đúng chỗ, đúng lá; chủ phòng chọn máy đọc lời dẫn, ai cũng nghe riêng được; Người dắt gấu, Cáo, Hiệp sĩ tính theo chỗ ngồi thật"},
     {"ngay": "28/12", "game": "lt-fe3h", "chu": "Mở mục Lồng tiếng. Bản đầu tiên là Fire Emblem: Three Houses, hơn 40.000 câu tiếng Việt, tải miễn phí"},
     {"ngay": "26/12", "game": "ma-soi", "chu": "Ma Sói: máy gợi ý bộ bài theo năm kiểu ván, bàn bạc thì mở Sổ làng xem lại bộ lá, ai đã chết, ai bỏ phiếu cho ai"},
     {"ngay": "26/12", "game": "ma-soi", "chu": "Ma Sói: soi, dò, ngửi ra gì thì hiện thành tấm to có mặt người, chạm vào người là chọn được, lượt Treo hay Tha có hai lá rõ ràng"},

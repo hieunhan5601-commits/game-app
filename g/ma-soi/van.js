@@ -3,8 +3,8 @@
 //  · phòng nhiều điện thoại (phong.js): luật chạy ở máy chủ, trang này chỉ nhận góc nhìn của đúng ghế mình.
 // Phần vẽ chỉ đọc V (góc nhìn ghế mình), D (góc nhìn người dẫn), X (phần cả làng biết), nên hai kiểu dùng chung một màn.
 {
-const { taoVan, apDung, apDungDan, toiHan, bienNien, mocKe } = M_van, { gocNhin, gocNhinChung, gocNhinDan } = M_goc_nhin, { VAI_DE, laChonDuoc, choCua, soiToiDa, soiDacBiet, goiYBo, xepBo, doiLa, doiSoi, uocDem, KIEU, kieuCua, LA_QUEN, LAN_NHIEU_NHAT } = M_bo_bai, { loiDan } = M_dan, { KHO } = M_kho, { soTay, soGhi, tinhHinh, tenGoi } = M_so_tay;
-const { VAI, THANG_KHI, MOI_VAI } = M_vai, { NHIP_DEM, banBacGoiY, GOI_THEO_VAI, GIOI_THIEU_TIEP } = M_cau_hinh;
+const { taoVan, apDung, apDungDan, toiHan, bienNien, mocKe, haiNha, doiVong } = M_van, { gocNhin, gocNhinChung, gocNhinDan } = M_goc_nhin, { VAI_DE, laChonDuoc, choCua, soiToiDa, soiDacBiet, goiYBo, xepBo, doiLa, doiSoi, uocDem, KIEU, kieuCua, LA_QUEN, LAN_NHIEU_NHAT } = M_bo_bai, { loiDan } = M_dan, { KHO } = M_kho, { soTay, soGhi, tinhHinh, tenGoi } = M_so_tay;
+const { VAI, THANG_KHI, MOI_VAI } = M_vai, { NGHE, LA_CANH, HINH_NU, NHIP_DEM, banBacGoiY, GOI_THEO_VAI, GIOI_THIEU_TIEP } = M_cau_hinh;
 const $ = (q, g = document) => g.querySelector(q), moi = (a) => a[Math.floor(Math.random() * a.length)];
 const TEN_CHOI = ['Bạn', 'An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khoa', 'Lan', 'Minh', 'Nga', 'Oanh', 'Phúc', 'Quân', 'Sơn', 'Thảo', 'Tú', 'Uyên', 'Vinh', 'Yến', 'Đạt'];
 let TEN = TEN_CHOI; // người dẫn không ngồi ghế nào, nên lúc đó ghế 0 cũng là máy
@@ -19,7 +19,8 @@ const tenHinh = (v) => (v === 'dan' ? 'dan_lang' : v), anh = (v) => `img/be_${te
 /** Một lá vai cỡ lớn, tên khắc trên tấm gỗ. */
 const laLon = (v) => { const t = VAI[v].ten; return `<span class="lato" style="background-image:url(img/la_${tenHinh(v)}.webp)"><b class="${t.length > 13 ? 'hai_dong' : t.length > 11 ? 'hoi_dai' : ''}">${t}</b></span>`; };
 /** Nhân vật của ghế này: phòng thật thì mỗi người tự chọn, chơi một mình thì theo thứ tự. */
-const hinhGhe = (g) => (phong ? phong.hinh(g) : ((g + 8) % 20) + 1), matHinh = (n) => `background-image:url(img/mat${n}.webp)`, matGhe = (g) => `<span class="mat" style="${matHinh(hinhGhe(g))}"></span>`;
+const HINH_CHOI = [17, 8, 11, 6, 5, 2, 7, 14, 13, 12, 16, 19, 20, 3, 10, 9, 18, 15, 4, 1]; // chơi với máy: mặt hợp với tên trong TEN_CHOI
+const hinhGhe = (g) => (phong ? phong.hinh(g) : HINH_CHOI[g % 20]), matHinh = (n) => `background-image:url(img/mat${n}.webp)`, matGhe = (g) => `<span class="mat" style="${matHinh(hinhGhe(g))}"></span>`;
 
 /* ---------- hình ký hiệu ---------- */
 const NET = {
@@ -226,7 +227,7 @@ function batDau() {
   const k = xepBo(chonCua(cai), cai.lo); if (!k.bo) return;
   const n = k.bo.length, [hat, hatChia] = crypto.getRandomValues(new Int32Array(2)); // máy trộn bài bằng nguồn ngẫu nhiên của điện thoại
   luc = 1e6; const dan = cai.vaiTro === 'dan', ten = dan ? ['Giang', ...TEN_CHOI.slice(1)] : TEN_CHOI;
-  s = taoVan({ nguoi: ten.slice(0, n).map((x) => ({ ten: x })), chuPhong: 0, nguoiDan: dan ? 'Bạn' : undefined, boVai: k.bo, luatNha: { nguoiChetLoVai: cai.lo },
+  s = taoVan({ nguoi: ten.slice(0, n).map((x, i) => ({ ten: x, nghe: NGHE[HINH_CHOI[i] - 1].ma })), chuPhong: 0, nguoiDan: dan ? 'Bạn' : undefined, boVai: k.bo, luatNha: { nguoiChetLoVai: cai.lo },
     thoiGian: { banBacDau: phutCua({ ...cai, so: n }), nhipDem: NHIP_DEM[cai.nhip] } }, hat, luc, hatChia);
   nhinLai(); tam = X.ban.map(() => Array(n).fill(0)); moAm(); vaoVan();
 }
@@ -441,16 +442,21 @@ function tenGon(ban, cho, W, co = 13) {
 }
 let cho = [];
 /* Chỗ ngồi theo mắt mình: mỗi người tự kéo mặt người khác tới đúng chỗ họ đang ngồi thật, lúc nào trong ván cũng được. Chỉ đổi trên máy này.
-   Nhà trên màn lớn và "nhà sát bên" của Cáo, Người dắt gấu vẫn theo thứ tự chung của làng, nên chỗ nào cần thì máy tô sáng sẵn. */
+   Ván có lá tính theo người ngồi sát bên (Cáo, Người dắt gấu, Hiệp sĩ) thì khác: cả bàn dùng chung một vòng, chủ phòng sửa là máy nào cũng đổi và luật xét theo đúng vòng đó. */
 let xepNha = null, keoGhe = null, keoGheXong = -1e9; const khoaGhe = (g) => (phong ? phong.khoaGhe(g) : String(g)), docXep = () => (phong ? phong.xep() : xepNha);
+const coCanh = () => X.boVai.some((v) => LA_CANH.includes(v)), keBen = (so) => haiNha(X.vong, (x) => X.ban[x].song, so);
+/** Xếp `goc` theo danh sách đã nhớ; ai chưa có trong danh sách thì đứng ngay sau người đứng trước mình ở vòng chung. */
+function gopVong(goc, nho1) { const ds = nho1.filter((k) => goc.includes(k)); goc.forEach((g, i) => { if (!ds.includes(g)) ds.splice(i ? ds.indexOf(goc[i - 1]) + 1 : 0, 0, g); }); return ds; }
 function vongRieng() { // các ghế theo chiều kim đồng hồ, ghế mình đứng đầu
-  const n = X.ban.length, t = Math.max(0, toi()), goc = Array.from({ length: n }, (_, k) => (t + k) % n), nho1 = docXep(); if (!nho1?.length) return goc;
-  const theo = new Map(goc.map((g) => [khoaGhe(g), g])), ds = nho1.filter((k) => theo.has(k)).map((k) => theo.get(k)); goc.forEach((g, i) => { if (!ds.includes(g)) ds.splice(i ? ds.indexOf(goc[i - 1]) + 1 : 0, 0, g); });
-  const d = ds.indexOf(t); return [...ds.slice(d), ...ds.slice(0, d)];
+  const t = Math.max(0, toi()), xoay = (ds) => { const d = ds.indexOf(t); return [...ds.slice(d), ...ds.slice(0, d)]; }, goc = xoay(X.vong), nho1 = coCanh() ? null : docXep(); if (!nho1?.length) return goc;
+  const ma = new Map(goc.map((g) => [khoaGhe(g), g])); return xoay(gopVong([...ma.keys()], nho1).map((k) => ma.get(k)));
 }
-function giuXep(ds) { const k = ds.map(khoaGhe); if (phong) phong.giuXep(k); else xepNha = k; }
-/** Hai nhà còn sống sát bên theo thứ tự chung, đúng như luật xét. */
-function haiNha(ban, so) { const n = ban.length, ra = []; for (const b of [1, n - 1]) for (let i = 1; i < n; i++) { const x = (so + b * i) % n; if (x === so) break; if (ban[x].song) { if (!ra.includes(x)) ra.push(x); break; } } return ra; }
+function giuXep(ds) { if (coCanh()) { if (phong) phong.xepChung(ds.map(khoaGhe)); else { s = doiVong(s, ds) ?? s; nhinLai(); } return; } const k = ds.map(khoaGhe); if (phong) phong.giuXep(k); else xepNha = k; }
+/** Ván dùng chung một vòng ngồi thì ai được kéo, lúc nào kéo được. */
+function choKeo() {
+  if (!coCanh()) return true; const nhac = (t) => { if (typeof baoNho === 'function') baoNho(t); return false; };
+  if (phong && !phong.duocXep()) return nhac('Ván này cả bàn dùng chung một vòng ngồi. Sai chỗ thì nhờ chủ phòng kéo lại.'); if (['nham_mat', 'goi', 'mo_mat'].includes(X.pha)) return nhac('Chờ trời sáng rồi sửa chỗ ngồi.'); return true;
+}
 const nutNguoi = (g, gon, lop, trong) => `<button type="button" class="ng ${lop}" data-so="${g.so}" style="left:${cho[g.so][0]}px;top:${cho[g.so][1]}px" aria-label="${g.ten}${g.song ? '' : ', đã chết'}"><i style="${matHinh(hinhGhe(g.so))}"></i>${trong}<span style="width:${gon[g.so][1]}px;margin-left:calc((var(--d) - ${gon[g.so][1]}px)/2)">${gon[g.so][0]}</span>`;
 function ve() {
   if (!X || keo || keoGhe) return; if (laDan()) { veDan(); return; }
@@ -469,7 +475,7 @@ function ve() {
   for (const t of v.tay) if (typeof t.muc === 'number' && !LA_GIUA.includes(t.la)) (day[t.muc] ??= []).push(t.la);
   if (nham) { const x = v.nghi.find((e) => e.dem === X.dem); if (x) (day[x.muc] ??= []).push('nghi'); }
   if (v.bay) for (const ds of Object.values(v.bay.la)) for (const x of ds) if (typeof x === 'number') u[x] = (u[x] ?? 0) + 1;
-  const ngui = v.tay.find((x) => x.la === 'ngui'), ke2 = new Set(ngui && typeof ngui.muc === 'number' ? haiNha(v.ban, ngui.muc) : []);
+  const ngui = v.tay.find((x) => x.la === 'ngui'), ke2 = new Set(ngui && typeof ngui.muc === 'number' ? keBen(ngui.muc) : []);
   const lat = X.pha.startsWith('lat_phieu') ? v.nhatKy.filter((e) => e.loai === 'lat_phieu').pop() : null;
   if (lat) Object.assign(u, lat.dem);
   const cungBiet = new Set(); // những người mình được thấy lúc này
@@ -708,7 +714,7 @@ function soCuaToi(v) {
   const bay = v.nhatKy.filter((e) => e.loai === 'bay').pop(), khac = bay?.ghe.filter((x) => x !== toi()) ?? []; if (khac.length) them(khac, 'Bầy Sói', 'do');
   for (const x of v.soTay?.nho ?? []) them(x.muc, { than_tuong: 'Thần tượng của bạn', muon: 'Bạn mượn lá người này', che: 'Bạn che đêm trước', bit: 'Bạn bịt miệng' }[x.loai], 'vang');
   if (v.soTay?.daMe.length) them(v.soTay.daMe, 'Đã mê tiếng sáo', 'vang');
-  if (t.vai === 'dat_gau' && t.song) them(haiNha(v.ban, toi()), 'Hai nhà sát bên bạn', 'vang');
+  if (t.vai === 'dat_gau' && t.song) them(keBen(toi()), 'Ngồi sát bên bạn', 'vang');
   if (t.cungDoi) them(t.cungDoi.nguoi, 'Thành đôi với bạn', 'do');
   const n = v.nghi.at(-1); if (n) them(n.muc, 'Bạn nghi', 'vang', `Đêm ${n.dem}`);
   return ra.slice(-8);
@@ -790,7 +796,7 @@ addEventListener('pointermove', (e) => {
   keo.xa = Math.max(keo.xa, Math.hypot(e.clientX - keo.x, e.clientY - keo.y)); if (keo.xa < 8) return;
   may.classList.add('dangkeo'); keo.bong.style.opacity = ''; keo.bong.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
   const g = tamGan(e.clientX, e.clientY - 40), dich = duocDat(keo.t, g) ? g : null;
-  if (dich !== keo.dich) { keo.dich?.classList.remove('nham'); dich?.classList.add('nham'); keo.dich = dich; vong.querySelectorAll('.kem').forEach((q) => q.classList.remove('kem')); if (dich && keo.t.la === 'ngui') haiNha(V.ban, +dich.dataset.so).forEach((x) => vong.querySelector(`.ng[data-so="${x}"]`)?.classList.add('kem')); }
+  if (dich !== keo.dich) { keo.dich?.classList.remove('nham'); dich?.classList.add('nham'); keo.dich = dich; vong.querySelectorAll('.kem').forEach((q) => q.classList.remove('kem')); if (dich && keo.t.la === 'ngui') keBen(+dich.dataset.so).forEach((x) => vong.querySelector(`.ng[data-so="${x}"]`)?.classList.add('kem')); }
 });
 /* Kéo mặt một người: thả lên ai thì đổi chỗ với người đó, thả vào khe giữa hai người thì chen vào khe. Mặt mình đứng yên ở cạnh dưới. */
 function batKeoGhe(o, sua) {
@@ -802,7 +808,7 @@ function batKeoGhe(o, sua) {
 addEventListener('pointermove', (e) => {
   const k = keoGhe; if (!k || e.pointerId !== k.id) return; const { o } = k, r = o.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (!k.bong) {
-    if (Math.hypot(e.clientX - k.x, e.clientY - k.y) < 10) return; if (chonLa !== null || !k.g.isConnected) { keoGhe = null; return; }
+    if (Math.hypot(e.clientX - k.x, e.clientY - k.y) < 10) return; if (chonLa !== null || !k.g.isConnected || !choKeo()) { keoGhe = null; return; }
     k.d = k.g.querySelector('i').getBoundingClientRect().width || 60; k.vr = vongRieng(); k.bong = k.g.cloneNode(true); k.bong.classList.add('baytheo'); k.bong.classList.remove('nham'); o.append(k.bong); k.g.classList.add('dangdoi');
     k.khe = Object.assign(document.createElement('img'), { className: 's-khe', src: 'img/dt_muiten.webp', alt: '', hidden: true }); o.append(k.khe);
   }
@@ -865,7 +871,7 @@ function dungLai(bat) {
   o.hidden = !bat; doiNen(laDem(), ronGiu); $('#dung').innerHTML = net(bat ? 'chay' : 'dung');
 }
 $('#tieng').innerHTML = net('tieng'); $('#dung').innerHTML = net('dung'); $('#qua').innerHTML = net('qua');
-$('#tieng').onclick = () => { tatTieng = !tatTieng; loa.muted = tatTieng; $('#tieng').innerHTML = net(tatTieng ? 'tat' : 'tieng'); $('#tieng').setAttribute('aria-label', tatTieng ? 'Bật tiếng' : 'Tắt tiếng'); doiNen(X && laDem(), ronGiu); };
+$('#tieng').onclick = () => { if (phong) { if (!laLoa()) { tatTieng = false; loa.muted = false; phong.datNghe(true); return; } if (!tatTieng && phong.tuNghe()) { phong.datNghe(false); return; } } tatTieng = !tatTieng; loa.muted = tatTieng; $('#tieng').innerHTML = net(tatTieng ? 'tat' : 'tieng'); $('#tieng').setAttribute('aria-label', tatTieng ? 'Bật tiếng' : 'Tắt tiếng'); doiNen(X && laDem(), ronGiu); };
 $('#dung').onclick = () => { if (!X || X.pha === 'ket_thuc') return; if (phong) phong.menu(); else dungLai(!tamDung); };
 $('#qua').onclick = nhay; $('#so').innerHTML = net('so'); $('#so').onclick = () => { moSo = !moSo; veSoLang(); };
 new ResizeObserver(() => { if (X && !laDan()) ve(); }).observe(vong);
@@ -1014,7 +1020,7 @@ batKeoGhe(dBan, () => { dBan.__h = null; veDan(); });
 manLon = (() => {
   const khung = $('#chung .hinh'), cv = $('canvas', khung), oNap = $('.sk-nap', khung), oPhim = $('.sk-phim', khung), oTen = $('.sk-ten', khung), oChu = $('.sk-chu', khung);
   let T = 0, truoc = 0, dangTai = null, coHinh = false, tiLe = 0, canh = null, khoa = '', daKeu = new Set(), nhacGiu = '', ys = [], imLang = false, vaoLang = new Map(), daNap = new Set(), gM = 0;
-  const hien = () => cv.offsetParent !== null && !document.hidden, nghe = () => laLoa() && !!amThanh && !laDan() && (!!X || !!phong);
+  const hien = () => cv.offsetParent !== null && !document.hidden, nghe = () => laLoa() && (!phong || phong.laChinh()) && !!amThanh && !laDan() && (!!X || !!phong);
   const taiMa = () => (dangTai ??= new Promise((ok) => { const e = document.createElement('script'); e.src = 'lang.js?a748b46edc'; e.onload = ok; e.onerror = () => { dangTai = null; e.remove(); }; document.head.append(e); }));
   let dangHinh = false; const choLen = []; // hình đã tải, chờ đưa lên card đồ hoạ mỗi khung một hình, để lúc diễn không bị khựng
   function taiHinh() { // hình của làng tải một lần, chỉ ở máy có màn lớn
@@ -1109,10 +1115,10 @@ manLon = (() => {
   }
 
   /* --- ghế nào nhà nào: đi một vòng làng theo chiều kim đồng hồ đúng như đi một vòng bàn --- */
-  let N = 6, trai = 3; const nc = (g) => (g < trai ? trai - 1 - g : g);
-  const gonTen = (ds) => { const vua = ds.length > 12 ? 10 : 13, moi1 = ds.map((t) => { const a = rutTen(t), b = a.filter((x) => x.length <= vua); return b.length ? b : [a.at(-1).slice(0, vua)]; }); return moi1.map((a, i) => a.find((x) => !moi1.some((b, j) => j !== i && b.includes(x))) ?? a[0]); }; // bảng tên trên mái nhà chỉ chứa được chừng đó chữ
-  function datNguoi(ds) { // [{ten, hinh}] theo ghế
-    N = Math.max(6, ds.length); trai = Math.ceil(N / 2); const ten = gonTen(ds.map((x) => x.ten)); SK.TENGHE = Array(N).fill(''); ds.forEach((x, i) => { SK.TENGHE[nc(i)] = ten[i]; SK.GHE[nc(i)] = x.hinh || i + 1; });
+  let N = 6, trai = 3, viTri = null; const nc = (g0) => { const g = viTri ? viTri[g0] : g0; return g < trai ? trai - 1 - g : g; }; // viTri: ghế này đứng thứ mấy quanh bàn
+  let vongCu = ''; const gonTen = (ds) => { const vua = ds.length > 12 ? 10 : 13, moi1 = ds.map((t) => { const a = rutTen(t), b = a.filter((x) => x.length <= vua); return b.length ? b : [a.at(-1).slice(0, vua)]; }); return moi1.map((a, i) => a.find((x) => !moi1.some((b, j) => j !== i && b.includes(x))) ?? a[0]); }; // bảng tên trên mái nhà chỉ chứa được chừng đó chữ
+  function datNguoi(ds, vong = null) { // [{ten, hinh}] theo ghế
+    viTri = vong?.length ? ds.map((_, g) => vong.indexOf(g)) : null; vongCu = vong?.join() ?? ''; N = Math.max(6, ds.length); trai = Math.ceil(N / 2); const ten = gonTen(ds.map((x) => x.ten)); SK.TENGHE = Array(N).fill(''); ds.forEach((x, i) => { SK.TENGHE[nc(i)] = ten[i]; SK.GHE[nc(i)] = x.hinh || i + 1; });
   }
 
   /* --- phần chung của mọi cảnh --- */
@@ -1242,8 +1248,8 @@ manLon = (() => {
     if (xem ? !toiLuot(now) : now - truoc < 95) return; const d = Math.min(.12, (now - truoc) / 1000); truoc = now;
     if (!window.SK) { taiMa(); if (xem) oNap.textContent = 'Đang dựng làng'; return; }
     if (tai) TIENG.mo(amThanh.c); if (xem) taiHinh(); if (dang || !X) T += d; if (X) gioKhung(now, d); if (xem && coHinh && choLen.length) SK.but().nap(choLen.shift());
-    const k = X ? [X.maVan, khoaPha()].join() : 'cho'; if (k !== khoa || !canh) { const van = khoa.split(',')[0] !== String(X?.maVan); khoa = k; daKeu = new Set(); if (X) { datNguoi(X.ban.map((g) => ({ ten: g.ten, hinh: hinhGhe(g.so) }))); if (van) vaoLang.clear(); if (xem) napBo(); } canh = dung(); window.TIENG?.quen(); }
-    if (!X) datNguoi(phong.nguoiCho());
+    const k = X ? [X.maVan, khoaPha()].join() : 'cho'; if (k !== khoa || !canh) { const van = khoa.split(',')[0] !== String(X?.maVan); khoa = k; daKeu = new Set(); if (X) { datNguoi(X.ban.map((g) => ({ ten: g.ten, hinh: hinhGhe(g.so) })), X.vong); if (van) vaoLang.clear(); if (xem) napBo(); } canh = dung(); window.TIENG?.quen(); }
+    if (!X) datNguoi(phong.nguoiCho()); else if (X.vong.join() !== vongCu && ['chia_bai', 'gioi_thieu', 'ban_bac', 'bieu_quyet'].includes(X.pha)) datNguoi(X.ban.map((g) => ({ ten: g.ten, hinh: hinhGhe(g.so) })), X.vong); // chủ phòng vừa sửa vòng ngồi
     const C = canh, t = X ? Math.max(0, (gM - X.batDau) / 1000) : T, chay1 = (t1, S) => { S.tuyet ??= 0; C.chay(t1, S); if (X) phuChu2(S); if (xem && coHinh) { const mo1 = PHIM.theo(S, now); S.phimKin = mo1 >= 1; chuNgoai(S); } };
     if (!coHinh && !tai) return; const S = xem && coHinh ? SK.veS(chay1, t, N, T) : (() => { const nha = SK.xepNha(N), S1 = SK.moiS(N, nha); chay1(t, S1); return S1; })();
     if (!tai || !TIENG.c() || (X && !dang)) return; TIENG.theo(S, { id: k, dong: C.dong }, t);
@@ -1272,13 +1278,24 @@ const nha = $('#nha'), sanh = $('#sanh'), menuP = $('#menup');
 const nho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* máy không cho nhớ */ } return null; };
 const thamSo = new URLSearchParams(location.search), trangMan = thamSo.has('man'), DUOI = trangMan ? '_man' : ''; // máy chiếu có khoá riêng, nên một máy tính vừa chơi vừa chiếu ở hai cửa sổ được
 const LA_TV = /tizen|web0s|webos|smart-?tv|googletv|google tv|android tv|bravia|crkey|hbbtv|netcast|vidaa|\baft[a-z]/i.test(navigator.userAgent) && !/mobile/i.test(navigator.userAgent); // TV thì chỉ để chiếu, không ai cầm lá trên TV
-const khoaMay = () => { let k = nho('msoi_khoa' + DUOI); if (!/^[0-9a-f]{32}$/.test(k ?? '')) { k = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join(''); nho('msoi_khoa' + DUOI, k); } return k; };
-const KHOA = khoaMay(), GOC = KN.link ?? location.origin + location.pathname, LINK = (ma) => GOC + '?phong=' + ma, LINK_MAN = (ma) => GOC + '?man=' + ma;
+const PB = 2; // bản giao ước với máy chủ (may_chu/phong.ts). Máy chủ mới hơn thì trang tự tải lại một lần
+const laKhoa = (x) => /^[0-9a-f]{32}$/.test(x ?? ''), khoaMoi = () => [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const khoaMay = () => { let k = nho('msoi_khoa' + DUOI); if (!laKhoa(k)) { k = khoaMoi(); nho('msoi_khoa' + DUOI, k); } return k; };
+let KHOA = khoaMay();
+/** Vào từ launcher bằng tài khoản thì khoá ghế đi theo tài khoản: mở ở máy nào, trình duyệt nào cũng là một người, một chỗ. */
+async function khoaTheoTaiKhoan() {
+  const ng = P.bf?.trong_launcher && P.bf.nguoi; if (!ng || ng.khach || trangMan) return;
+  const r = await Promise.race([BF.luu.doc('khoa').catch(() => null), new Promise((x) => setTimeout(() => x('cham'), 2500))]), chuCu = nho('msoi_khoa_ai'), cuaMinh = !chuCu || chuCu === ng.id;
+  let k = r === 'cham' ? null : r?.du_lieu; if (!laKhoa(k)) { k = cuaMinh ? KHOA : khoaMoi(); if (r !== 'cham') BF.luu.ghi(k, { khe: 'khoa' }).catch(() => {}); }
+  if (!cuaMinh) { nho('msoi_phong', null); nho('msoi_ten', ng.ten ? String(ng.ten).slice(0, 24) : null); } // máy này vừa đổi sang người khác: đừng vào phòng bằng tên người trước
+  if (k !== KHOA) { KHOA = k; nho('msoi_khoa', k); } nho('msoi_khoa_ai', ng.id); BF.khi?.('nguoi', () => location.reload()); // đổi tài khoản giữa chừng: đọc lại khoá của người mới
+}
+const GOC = KN.link ?? location.origin + location.pathname, LINK = (ma) => GOC + '?phong=' + ma, LINK_MAN = (ma) => GOC + '?man=' + ma;
 const LOI = {
   khong_co_phong: 'Không có phòng này. Xem lại mã bốn chữ.', phong_day: 'Phòng đã đủ người.', thieu_ten: 'Bạn gõ tên trước đã.', mo_nhieu: 'Mạng này vừa mở nhiều phòng quá, chờ một lát rồi thử lại.',
-  khong_trong_phong: 'Bạn không còn trong phòng này.', thieu_nguoi: 'Cần ít nhất 6 người cầm lá.', du_nguoi: 'Tối đa 20 người cầm lá.', dang_choi: 'Ván đang chơi, chờ hết ván.', mang: 'Mất mạng, đang nối lại…', may_chu: 'Máy chủ trục trặc, thử lại nhé.', dong_qua: 'Nhiều người bấm cùng lúc quá, bấm lại nhé.', chi_chu_phong: 'Việc này của chủ phòng.', hinh_co_nguoi: 'Nhân vật này có người chọn rồi.', co_nguoi_that: 'Bàn có người khác đang chơi, không tua được.', cham_thoi: '', da_chet: '', sai_pha: '',
+  khong_trong_phong: 'Bạn không còn trong phòng này.', bi_moi_ra: 'Chủ phòng vừa mời bạn ra khỏi phòng.', may_khac: 'Bạn vừa mở phòng này ở máy khác, nên máy này thôi giữ chỗ.', khong_con_cho: 'Chỗ này không còn nữa, bạn vào lại từ đầu nhé.', cho_sang: 'Chờ trời sáng rồi sửa chỗ ngồi.', xep_sai: 'Có người vừa vào hoặc vừa ra, xếp lại giúp nhé.', con_mo: '', thieu_nguoi: 'Cần ít nhất 6 người cầm lá.', du_nguoi: 'Tối đa 20 người cầm lá.', dang_choi: 'Ván đang chơi, chờ hết ván.', mang: 'Mất mạng, đang nối lại…', may_chu: 'Máy chủ trục trặc, thử lại nhé.', dong_qua: 'Nhiều người bấm cùng lúc quá, bấm lại nhé.', chi_chu_phong: 'Việc này của chủ phòng.', hinh_co_nguoi: 'Nhân vật này có người chọn rồi.', co_nguoi_that: 'Bàn có người khác đang chơi, không tua được.', cham_thoi: '', da_chet: '', sai_pha: '',
 };
-const P = { ma: null, kenh: null, ban: 0, man: null, mau: [], ws: null, song: 0, hang: Promise.resolve(), cho: 0, giu: null, xemSanh: 0, chon: null, hoiLuc: 0, dangHoi: false, giuMan: null, bf: null, daMo: false, soY: null, yCho: 0, xepNho: null };
+const P = { ma: null, kenh: null, ban: 0, man: null, mau: [], ws: null, song: 0, hang: Promise.resolve(), cho: 0, giu: null, xemSanh: 0, chon: null, hoiLuc: 0, dangHoi: null, giuMan: null, nghe: nho('msoi_nghe') === '1', bao: null, vuaLoa: 0, thuLai: 0, bf: null, daMo: false, soY: null, yCho: 0, xepNho: null };
 let baoHen = 0;
 function baoNho(chu) { const o = $('#baonho'); o.textContent = chu; o.hidden = !chu; clearTimeout(baoHen); if (chu) baoHen = setTimeout(() => { o.hidden = true; }, 3600); }
 
@@ -1286,12 +1303,13 @@ function baoNho(chu) { const o = $('#baonho'); o.textContent = chu; o.hidden = !
 /** Rớt mạng thì nói ngay trên máy đó, kẻo tưởng cả bàn đang đứng. Có mạng lại thì tự nối và tự tắt. */
 function coMang(co) { $('#mang').hidden = co || !P.ma; }
 addEventListener('offline', () => coMang(false)); addEventListener('online', () => { if (!P.ma) return; if (P.ws && P.ws.readyState > 1) P.ws = null; noiKenh(); hoi(); });
-async function goi(d, lan = 3) {
+async function goi(d, lan = 3, ngat = null) {
   for (let i = 0; ; i++) {
+    const c = ngat ?? new AbortController(), het = setTimeout(() => c.abort('het_gio'), 9000);
     try {
-      const r = await fetch(KN.ham, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ khoa: KHOA, ma: P.ma, ...d }), signal: AbortSignal.timeout(9000) });
+      const r = await fetch(KN.ham, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ khoa: KHOA, ma: P.ma, pb: PB, ...d }), signal: c.signal });
       const j = await r.json(); if (r.status >= 500 && i < lan) throw new Error('5xx'); coMang(true); return j;
-    } catch { if (i >= lan) { coMang(false); return { loi: 'mang' }; } await new Promise((x) => setTimeout(x, 400 * 2 ** i)); }
+    } catch { if (c.signal.aborted && c.signal.reason === 'hoi_lai') return { loi: 'huy' }; if (i >= lan || (ngat && c.signal.aborted)) { coMang(false); return { loi: 'mang' }; } await new Promise((x) => setTimeout(x, 400 * 2 ** i)); } finally { clearTimeout(het); }
   }
 }
 function noiKenh() {
@@ -1306,7 +1324,17 @@ function noiKenh() {
   };
   w.onclose = () => { clearInterval(nhip); if (P.ws !== w) return; P.ws = null; P.song = 0; if (P.kenh === kenh) setTimeout(noiKenh, 1500 + Math.random() * 2500); };
 }
-async function hoi() { if (!P.ma || P.dangHoi) return; P.dangHoi = true; P.hoiLuc = performance.now(); const r = await goi({ op: 'xem' }, 1); P.dangHoi = false; nhan(r, false); }
+async function hoi() { if (!P.ma || P.dangHoi) return; const c = P.dangHoi = new AbortController(); P.hoiLuc = performance.now(); const r = await goi({ op: 'xem' }, 1, c); if (P.dangHoi !== c) return; P.dangHoi = null; nhan(r, false); }
+/** Vừa mở lại trang: lần hỏi cũ có khi treo từ lúc trang bị giấu, bỏ đi mà hỏi ngay. */
+const hoiNgay = () => { P.dangHoi?.abort('hoi_lai'); P.dangHoi = null; return hoi(); };
+/** Trang sắp bị giấu hay đóng lại: báo một tiếng để cả phòng biết là đang vắng, và để mình vào lại được bằng máy khác. */
+const baoVang = () => { if (P.ma && P.man) try { navigator.sendBeacon(KN.ham, JSON.stringify({ khoa: KHOA, ma: P.ma, pb: PB, op: 'vang' })); } catch { /* máy chủ tự thấy sau một phút rưỡi */ } };
+/** Vắng lâu quá bị dọn khỏi phòng, giờ mở lại trang: tự vào lại, khỏi gõ mã. */
+async function vaoLai() {
+  const ma = P.ma, ten = trangMan ? 'Màn hình lớn' : nho('msoi_ten'); if (!ma || P.dangVaoLai) return; if (!ten || P.thuLai >= 3) { roiPhong(LOI.khong_trong_phong); return; }
+  P.dangVaoLai = true; P.thuLai++; const d = { op: 'vao', ma, ten, man: trangMan || undefined }, r = await goi(d, 1); P.dangVaoLai = false;
+  if (!r.loi) { vaoRoi(r); return; } if (r.loi === 'mang') return; roiPhong(r.loi === 'co_cho' ? '' : r.loi === 'khong_co_phong' ? 'Phòng đã đóng.' : LOI[r.loi] || LOI.khong_trong_phong); if (r.loi === 'co_cho') hoiChoCu(d, r);
+}
 /** Lệnh gửi lần lượt để bấm nhanh hai lần không tới ngược thứ tự. Trong lúc chờ, tin của người khác để đó, kẻo màn nháy về lựa chọn cũ. */
 function guiLenh(l) {
   P.cho++;
@@ -1323,12 +1351,23 @@ function nhan(m, tuKenh) {
   if (m.y1) { // có người vừa tỏ ý: chỉ nhận đúng cái đó, khỏi tải lại cả màn
     if (m.ma !== P.ma || m.ban <= P.ban) return; if (m.ban === P.ban + 1 && !P.cho && P.man) { P.ban = m.ban; P.man.y = [...(P.man.y ?? []), m.y1].slice(-4); nhanY(P.man); } else hoi(); return;
   }
-  if (m.loi) { if (m.loi === 'khong_trong_phong' || m.loi === 'khong_co_phong') roiPhong(m.loi === 'khong_co_phong' ? 'Phòng đã đóng.' : LOI[m.loi]); return; }
+  if (m.loi) {
+    if (m.loi === 'khong_co_phong') roiPhong('Phòng đã đóng.'); else if (m.loi === 'bi_moi_ra' || m.loi === 'may_khac' || (m.loi === 'khong_trong_phong' && tuKenh)) roiPhong(LOI[m.loi === 'may_khac' ? 'may_khac' : 'bi_moi_ra']);
+    else if (m.loi === 'khong_trong_phong' || m.loi === 'da_don') vaoLai(); return;
+  }
+  if (m.hoi) { if (m.ma === P.ma && !document.hidden) hoiNgay(); return; } // có người xin vào chỗ này: mình còn đây
+  if (m.pb > PB) { try { if (sessionStorage.getItem('msoi_tai') !== String(m.pb)) { sessionStorage.setItem('msoi_tai', m.pb); location.reload(); return; } } catch { /* không nhớ được thì thôi, kẻo tải mãi */ } }
   if (m.ma !== P.ma || m.ban < P.ban) return;
   P.mau.push(m.dung ? -Infinity : m.gio + m.lech - performance.now()); if (P.mau.length > 12) P.mau.shift();
   if (P.cho) { if (!P.giu || m.ban > P.giu.ban) P.giu = m; return; }
   if (m.ban === P.ban && tuKenh) return;
-  P.ban = m.ban; const cu = P.man; P.man = m; veMan(cu, m); nhanY(m);
+  P.ban = m.ban; P.thuLai = 0; const cu = P.man; P.man = m; veMan(cu, m); nhanY(m); baoViec(cu, m);
+}
+/** Chuyện của cả phòng thì nói một dòng ngắn: ai vừa vào lại, ai sửa chỗ ngồi, lời dẫn vừa chuyển sang máy mình. */
+function baoViec(cu, m) {
+  const so = m.bao?.so ?? 0, moi1 = P.bao !== null && so > P.bao; P.bao = so; if (m.tv.find((x) => x.id === m.toi)?.man) return; // màn lớn đang diễn, không che chữ lên trời
+  if (moi1 && m.bao.loai === 'vao_lai') baoNho(`${m.bao.ten} vào lại bằng máy khác.`); if (moi1 && m.bao.loai === 'doi_cho' && m.toi !== m.chu && m.toi !== m.dan) baoNho('Chủ phòng vừa sửa vòng ngồi.');
+  if (cu && cu.ma === m.ma && cu.loa !== m.loa && m.loa === m.toi && !m.dan && performance.now() - P.vuaLoa > 6000) baoNho('Từ giờ máy này đọc lời dẫn.');
 }
 function nhanY(m) { // cái nào mới thì diễn, cái mình vừa bấm thì đã diễn rồi
   const ds = m.y ?? [], cuoi1 = ds.length ? ds[ds.length - 1].so : 0; if (P.soY === null || !X || !m.soVan) { P.soY = cuoi1; return; }
@@ -1339,22 +1378,24 @@ const gioThat = (n) => n + Math.max(...P.mau);
 setInterval(async () => {
   const m = P.man; if (!P.ma || !m || document.hidden) return; const n = performance.now(), chay = m.v || m.d || m.x, dangVan = chay && !m.dung && X && X.pha !== 'ket_thuc';
   if (dangVan && ((X.nguoiDan === null && m.loa === m.toi) || (D && m.tv.some((x) => x.may)))) { // máy đọc lời dẫn cũng là máy canh giờ: hỏi máy chủ mỗi giây "tới lúc đi tiếp chưa"
-    if (P.dangHoi) return;
+    if (P.dangHoi) return; if (n - P.hoiLuc > 40000) { hoi(); return; } // lâu lâu vẫn phải tự hỏi một lần, để phòng biết máy này còn mở
     try { const r = await (await fetch(KN.url + '/rest/v1/rpc/ms_nhip', { method: 'POST', headers: { apikey: KN.key, 'content-type': 'application/json' }, body: JSON.stringify({ p_ma: P.ma }), signal: AbortSignal.timeout(4000) })).json(); if (r && (r.toi || r.ban > P.ban)) hoi(); } catch { /* nhịp sau hỏi lại */ }
     return;
   }
   const tre = dangVan && X.nguoiDan === null && luc > X.hetGio + 1500, nghi = tre ? 2500 : P.song ? 15000 : 4000;
   if (n - P.hoiLuc > nghi * (.85 + Math.random() * .3)) hoi();
 }, 900);
-document.addEventListener('visibilitychange', () => { if (document.hidden || !P.ma) return; P.mau = P.mau.slice(-1); if (P.ws && P.ws.readyState > 1) P.ws = null; noiKenh(); hoi().then(() => { if (P.mau.length > 1) P.mau.shift(); }); giuSang(); });
+addEventListener('pagehide', baoVang);
+document.addEventListener('visibilitychange', () => { if (!P.ma) return; if (document.hidden) { baoVang(); return; } P.mau = P.mau.slice(-1); if (P.ws && P.ws.readyState > 1) P.ws = null; noiKenh(); hoiNgay().then(() => { if (P.mau.length > 1) P.mau.shift(); }); giuSang(); });
+addEventListener('pageshow', (e) => { if (e.persisted && P.ma) hoiNgay(); });
 async function giuSang() { try { if (P.ma && !document.hidden && (!P.giuMan || P.giuMan.released)) P.giuMan = await navigator.wakeLock?.request('screen'); } catch { /* máy không cho thì thôi */ } }
 
 /* --- từ màn máy chủ trả về sang màn chơi --- */
 const xemV = (x) => ({ ...x, ghe: -1, toi: { vai: null, song: true, daXemVai: true, matChieu: false, cungDoi: null }, mat: 'xem', tay: [], laDu: null, bay: null, nanNhan: null, tin: null, nghi: [], xinBoPhieuToi: false });
 document.body.classList.add('copho');
-const nguoiCua = (m) => m.tv.filter((x) => !x.man && x.id !== m.dan), chiCoMay = (m) => m.chu === m.toi && !!m.v && !m.dan && m.ghe.every((id) => id === m.toi || m.tv.find((x) => x.id === id)?.may !== false);
+const nguoiCua = (m) => m.tv.filter((x) => !x.man && x.id !== m.dan && !x.thay), dieuPhong = (m) => m.chu === m.toi || m.dan === m.toi, ghiRo = (m) => (m.v || m.d || m.x) && X && X.pha !== 'ket_thuc', chiCoMay = (m) => m.chu === m.toi && !!m.v && !m.dan && m.ghe.every((id) => id === m.toi || m.tv.find((x) => x.id === id)?.may !== false);
 const CUA = { // những gì màn chơi (van.js, dan.js, man_lon.js) hỏi tới phòng
-  gio: (n) => (P.man.dung ? P.man.gio : gioThat(n) - P.man.lech), laLoa: () => !!P.man && P.man.loa === P.man.toi && !D && (X ? X.nguoiDan === null : true),
+  gio: (n) => (P.man.dung ? P.man.gio : gioThat(n) - P.man.lech), laLoa: () => !!P.man && !D && (X ? X.nguoiDan === null : !P.man.dan) && (P.man.loa === P.man.toi || P.man.moiMay || P.nghe), laChinh: () => P.man?.loa === P.man?.toi, tuNghe: () => P.nghe && P.man?.loa !== P.man?.toi && !P.man?.moiMay, datNghe: (v) => datNghe(v),
   canCham: () => { $('#chamtieng').hidden = false; }, gui: (l) => guiLenh({ op: 'choi', lenh: l }), guiDan: (l) => guiLenh({ op: 'dan_lenh', lenh: l }),
   hinh: (g) => P.man.tv.find((x) => x.id === P.man.ghe[g])?.hinh || (g % 20) + 1, y: (l, d) => { P.yCho++; guiLenh({ op: 'y', l, d }).then((r) => { if (r.loi) P.yCho = Math.max(0, P.yCho - 1); }); },
   nguoiCho: () => (P.man ? nguoiCua(P.man) : []), roiMan: () => goi({ op: 'ra' }).then(() => { if (document.fullscreenElement) document.exitFullscreen(); roiPhong(''); }),
@@ -1362,19 +1403,20 @@ const CUA = { // những gì màn chơi (van.js, dan.js, man_lon.js) hỏi tới
   daNghe: () => P.man?.gt ?? [],
   loiXem: () => 'Bạn vào giữa ván nên ván này chỉ xem. Ván sau bạn có lá.',
   khoaGhe: (g) => P.man.ghe[g], xep: () => P.xepNho, giuXep: (k) => { P.xepNho = k; nho('msoi_xep_' + P.ma, JSON.stringify(k)); }, // chỗ ngồi theo mắt mình, nhớ riêng cho phòng này
+  sao: (g) => P.man?.tv.find((x) => x.id === P.man.ghe[g]), xepChung: (ds) => guiLenh({ op: 'xep', ds }).then((r) => { if (!r.loi) { nhoVong(ds); baoNho('Đã sửa vòng ngồi cho cả bàn.'); } }), duocXep: () => dieuPhong(P.man),
   toiKhucSau: () => { imNoi(); chiCoMay(P.man) ? guiLenh({ op: 'nhay' }) : guiLenh({ op: 'choi', lenh: { loai: 'bo_qua_gioi_thieu' } }); },
 };
 function veSanh1() { P.xemSanh = P.man.soVan; if (X) dongVan(); hienSanh(); }
 function veMan(cu, m) {
   phong = CUA; const van = m.v || m.d || m.x, laMan = !!m.tv.find((x) => x.id === m.toi)?.man;
-  document.body.classList.toggle('manchung', laMan); if (m.loa === m.toi && !m.dan) taiTieng();
+  document.body.classList.toggle('manchung', laMan); if (!m.dan && (m.loa === m.toi || m.moiMay || P.nghe)) taiTieng();
   if (van) P.boTruoc = van.boVai ?? van.chung?.boVai ?? null;
   if (!van || (!laMan && P.xemSanh === m.soVan && m.soVan > 0 && (m.v ?? m.x ?? m.d?.chung).pha === 'ket_thuc')) { if (X) dongVan(); laMan ? hienManCho() : hienSanh(); return; }
   const moi = !X || !cu || cu.soVan !== m.soVan || !!cu.d !== !!m.d || !!cu.v !== !!m.v, khoaCu = X?.khoa;
   D = m.d; V = D ? null : m.v ?? xemV(m.x); X = D ? D.chung : V; BN = m.bn; luc = CUA.gio(performance.now());
   document.body.classList.remove('lang'); sanh.hidden = true; nha.hidden = true; $('.sk-moi').hidden = true;
   if (moi) { document.body.classList.add('phong'); menuP.hidden = true; vaoVan(); } else sauDoi(khoaCu);
-  $('#qua').hidden = !(X.pha !== 'ket_thuc' && (chiCoMay(m) || (X.pha === 'gioi_thieu' && m.chu === m.toi && m.v && !m.dan))); $('#tieng').hidden = !CUA.laLoa(); $('#boqua').hidden = X.pha !== 'gioi_thieu' || $('#qua').hidden;
+  $('#qua').hidden = !(X.pha !== 'ket_thuc' && (chiCoMay(m) || (X.pha === 'gioi_thieu' && m.chu === m.toi && m.v && !m.dan))); $('#tieng').hidden = X.nguoiDan !== null; veNutTieng(); $('#dung').classList.toggle('co', dieuPhong(m) && vangGiua(m).some((x) => !x.may)); $('#boqua').hidden = X.pha !== 'gioi_thieu' || $('#qua').hidden;
   if (m.dung) { dang = false; loa.pause(); doiNen(false, 1); if (!laMan) moMenu(); }
   else if (!dang) { dang = true; moc = performance.now(); if (dangNoi && laLoa()) loa.play().catch(() => {}); doiNen(laDem(), ronGiu); menuP.hidden = true; }
 }
@@ -1414,10 +1456,24 @@ nha.addEventListener('click', (e) => {
 let dangVao = false;
 async function xin(d) {
   if (dangVao) return; dangVao = true; nha.classList.add('cho'); moTieng(); const r = await goi(d, 1); dangVao = false; nha.classList.remove('cho');
+  if (r.loi === 'co_cho') { hoiChoCu(d, r); return null; } if (r.loi === 'con_mo') { choMayCu(d, r.chu); return null; } P.lanXin = 0;
   if (r.loi) { const chu = LOI[r.loi] || 'Chưa vào được, thử lại nhé.'; const o = $('.n-loi', nha) ?? Object.assign(document.createElement('p'), { className: 'n-loi' }); o.setAttribute('role', 'alert'); o.textContent = r.loi === 'mang' ? 'Không nối được mạng, thử lại nhé.' : chu; if (!o.isConnected) $('header', nha).after(o); return null; }
   vaoRoi(r); return r;
 }
-function vaoRoi(r) { Object.assign(P, { ma: r.ma, kenh: r.kenh, ban: 0, man: null, mau: [], xemSanh: 0, chon: null, cho: 0, giu: null, hang: Promise.resolve(), daRoi: false, guiGap: -1, boTruoc: null, soY: null, yCho: 0, xepNho: null }); nho('msoi_phong' + DUOI, r.ma); docXepNho(r.ma); P.hoiLuc = performance.now(); noiKenh(); giuSang(); nhan(r, false); scrollTo(0, 0); }
+/* Cùng tên với một người trong phòng, hay vào giữa ván mà có chỗ đang vắng: hỏi có phải chính người đó không, để về đúng chỗ, đúng lá. */
+function hoiChoCu(d, r) {
+  const { nhan: _, khac: __, ...goc } = d; P.xinCu = goc; const trung = r.ds.some((x) => x.trung);
+  bang(`<h3>Có phải bạn không?</h3><p>${trung ? 'Phòng này đang có người tên giống bạn.' : 'Ván đang chơi, có chỗ đang vắng người.'} Nếu là bạn thì chạm vào mặt mình để về lại chỗ cũ${r.dangChoi ? ', lá vẫn giữ nguyên' : ''}.</p>
+   <div class="p-cho">${r.ds.map((x) => `<button type="button" data-nhan="${x.id}"><span class="mat" style="${matHinh(x.hinh || 1)}"></span><b>${x.ten}</b><small>${x.vang ? 'đang vắng' : 'đang mở ở máy khác'}</small></button>`).join('')}</div>
+   <button type="button" class="nutto phu" data-p="khac">${r.dangChoi ? 'Tôi là người khác, vào xem' : 'Tôi là người khác'}</button>${nutDong('Thôi')}`);
+}
+/* Chỗ đó còn đang mở ở máy kia: máy chủ hỏi máy kia, năm giây không trả lời thì mới giao chỗ, kẻo ai cũng gõ tên người khác để xem lá. */
+function choMayCu(d, ten) {
+  P.xinCu = d; P.lanXin = (P.lanXin ?? 0) + 1; clearTimeout(P.henXin); const con = P.lanXin < 3;
+  bang(`<h3>${con ? 'Đang tìm máy cũ' : 'Máy cũ vẫn đang mở'}</h3><p>${con ? `Chờ vài giây để hỏi máy đang giữ chỗ của ${ten}.` : `${ten} đang mở phòng này ở một máy khác. Đóng trang ở máy đó rồi thử lại.`}</p>${con ? '' : '<button type="button" class="nutto" data-p="thulai">Thử lại</button><button type="button" class="nutto phu" data-p="khac">Tôi là người khác</button>'}${nutDong('Thôi')}`);
+  if (con) P.henXin = setTimeout(() => { if (!menuP.hidden && !P.ma) xin(P.xinCu); }, 5600);
+}
+function vaoRoi(r) { if (P.ws) { const w = P.ws; P.ws = null; w.close(); } clearTimeout(P.henXin); menuP.hidden = true; const giuBao = P.ma === r.ma ? P.bao : null; Object.assign(P, { bao: giuBao }); Object.assign(P, { ma: r.ma, kenh: r.kenh, ban: 0, man: null, mau: [], xemSanh: 0, chon: null, cho: 0, giu: null, hang: Promise.resolve(), daRoi: false, guiGap: -1, boTruoc: null, soY: null, yCho: 0, xepNho: null }); nho('msoi_phong' + DUOI, r.ma); docXepNho(r.ma); P.hoiLuc = performance.now(); noiKenh(); giuSang(); nhan(r, false); scrollTo(0, 0); }
 function docXepNho(ma) { // chỗ mình tự xếp ở phòng này; phòng cũ thì bỏ
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('msoi_xep_') && k !== 'msoi_xep_' + ma) localStorage.removeItem(k); const ds = JSON.parse(nho('msoi_xep_' + ma) ?? 'null'); if (Array.isArray(ds)) P.xepNho = ds.filter((x) => typeof x === 'string'); } catch { /* không đọc được thì theo thứ tự chung */ }
 }
@@ -1425,7 +1481,7 @@ function docXepNho(ma) { // chỗ mình tự xếp ở phòng này; phòng cũ t
 const goiGhe = (ma, d) => goi({ ma, khoa: nho('msoi_khoa'), ...d }, 1);
 async function traGhe(ma) { const r = await goiGhe(ma, { op: 'lenh', l: { op: 'nhuong_ghe' } }); if (!r.loi || r.loi === 'khong_trong_phong') { if (nho('msoi_phong') === ma) nho('msoi_phong', null); return true; } return false; }
 async function hoiGhe(ma) {
-  if (!nho('msoi_khoa')) return; const r = await goiGhe(ma, { op: 'xem' }), toi1 = r.tv?.find((x) => x.id === r.toi); if (r.loi || !toi1 || toi1.man) return;
+  if (!nho('msoi_khoa') || nho('msoi_phong') !== ma) return; const r = await goiGhe(ma, { op: 'xem' }), toi1 = r.tv?.find((x) => x.id === r.toi); if (r.loi || !toi1 || toi1.man) return;
   if (LA_TV) { await traGhe(ma); return; }
   await new Promise((xong) => { P.traLoiGhe = xong; bang(`<h3>Máy này đang giữ ghế của ${toi1.ten}</h3><p>Màn hình lớn không tính là người chơi.${r.v && r.v.pha !== 'ket_thuc' ? ' Trả ghế giữa ván thì người máy cầm tiếp lá đó.' : ''}</p><button type="button" class="nutto" data-p="chichieu">Chỉ chiếu, trả ghế</button><button type="button" class="nutto phu" data-p="cahai">Vừa chơi vừa chiếu</button>`); });
 }
@@ -1436,8 +1492,8 @@ async function moPhong(may) {
 async function vao(man) {
   const ma = $('#n-ma').value.trim().toUpperCase(), ten = man ? 'Màn hình lớn' : tenMinh(); if (!ten) { $('#n-ten').focus(); baoNho(LOI.thieu_ten); return; }
   if (ma.length !== 4) { $('#n-ma').focus(); baoNho('Gõ mã phòng bốn chữ.'); return; }
-  if (man) { manLon.toanMan(true); await hoiGhe(ma); P.ma = ma; const cu = await goi({ op: 'xem' }, 1); if (!cu.loi) vaoRoi(cu); else { P.ma = null; if (!(await xin({ op: 'vao', ma, ten, man }))) return; } if (P.man && P.man.loa !== P.man.toi && !P.man.dan) guiLenh({ op: 'loa' }); return; } // màn lớn nhận luôn việc đọc lời dẫn
-  xin({ op: 'vao', ma, ten, man });
+  if (man) { manLon.toanMan(true); await hoiGhe(ma); P.ma = ma; const cu = await goi({ op: 'xem' }, 1); if (!cu.loi) vaoRoi(cu); else { P.ma = null; await xin({ op: 'vao', ma, ten, man }); } return; } // máy chủ tự giao việc đọc lời dẫn cho màn lớn, chủ phòng đổi được trên điện thoại
+  P.lanXin = 0; xin({ op: 'vao', ma, ten, man });
 }
 $('#boqua').onclick = () => $('#qua').click();
 function roiPhong(chu) { $('#mang').hidden = true; const w = P.ws; Object.assign(P, { ma: null, kenh: null, ws: null, man: null, song: 0, daRoi: true }); w?.close(); nho('msoi_phong' + DUOI, null); P.giuMan?.release?.().catch(() => {}); P.giuMan = null; if (X) dongVan(); hienNha(chu); }
@@ -1451,23 +1507,24 @@ function hienSanh() {
   if (sanh.hidden || !sanh.firstChild) {
     sanh.innerHTML = `<header><div><small>Mã phòng</small><strong class="s-ma"></strong></div><button type="button" class="s-qr" data-s="qr" aria-label="Phóng to mã QR"></button></header><p class="s-link"></p>
      <div class="s-nut">${nutS('chia', 'moi', 'Mời vào phòng')}${nutS('ban', 'nguoi', 'Mời bạn bè')}${nutS('chieu', 'tivi', 'Chiếu lên màn hình lớn')}</div>
-     <h2 class="s-dem"></h2><div class="s-ban"><div class="s-ghe"></div></div><p class="s-goi"></p><div class="s-ngoai"></div><div class="s-hang s-may"></div><div class="s-hang s-loa"></div>
+     <h2 class="s-dem"></h2><div class="s-ban"><div class="s-ghe"></div></div><p class="s-goi"></p><div class="s-ngoai"></div><div class="s-hang s-may"></div><div class="s-hang s-loa cot"></div><button type="button" class="s-hang s-vong" data-s="vong"></button>
      <h2>Bộ bài của ván</h2><p class="s-ai"></p><div class="bb" id="bbphong"></div><div class="s-day"><button type="button" class="nutto" data-s="bat"></button></div><button type="button" class="s-roi" data-s="roi">Rời phòng</button>`;
     sanh.hidden = false; menuP.hidden = true; bvCu = dsCu = ''; scrollTo(0, 0); const ban = !!P.bf?.trong_launcher; $('[data-s=ban]', sanh).hidden = !ban; $('[data-s=chieu]', sanh).classList.toggle('ca', ban);
     $('.s-ma', sanh).textContent = m.ma; $('.s-qr', sanh).innerHTML = M_qr.qrSvg(LINK(m.ma)); $('.s-link', sanh).textContent = GOC.replace(/^https?:\/\//, '').replace(/\/$/, '');
   }
-  const chu = m.chu === m.toi, n = soCam(m), ten = (id) => m.tv.find((x) => x.id === id)?.ten ?? '', coLoa = m.loa === m.toi, tenChu = ten(m.chu) || 'Chủ phòng', may = m.tv.filter((x) => x.may).length;
-  const ds = JSON.stringify([m.tv, m.chu, m.dan, m.loa, chu, sanh.clientWidth]);
+  const chu = m.chu === m.toi, n = soCam(m), ten = (id) => m.tv.find((x) => x.id === id)?.ten ?? '', tenChu = ten(m.chu) || 'Chủ phòng', may = m.tv.filter((x) => x.may).length;
+  const ds = JSON.stringify([m.tv, m.chu, m.dan, m.loa, m.moiMay, P.nghe, chu, sanh.clientWidth]), vg = nguoiCua(m).filter((x) => x.vang).length;
   if (ds !== dsCu) {
-    dsCu = ds; $('.s-dem', sanh).innerHTML = `Người trong làng <b>${n}</b>`; $('.s-goi', sanh).textContent = 'Chạm vào mặt bạn để đổi nhân vật.';
+    dsCu = ds; $('.s-dem', sanh).innerHTML = `Người trong làng <b>${n}</b>`; $('.s-goi', sanh).textContent = vg ? `${vg} người đang vắng vì đã đóng trang.` : 'Chạm vào mặt bạn để đổi nhân vật.';
     veBanCho(m);
     $('.s-ngoai', sanh).innerHTML = m.tv.filter((x) => x.man || x.id === m.dan).map((x) => `<button type="button" data-ai="${x.id}" ${chu ? '' : 'disabled'}>${net(x.man ? 'tivi' : 'doc2')}${x.man ? 'Màn hình lớn' : `${x.ten} dẫn chuyện`}</button>`).join('');
     $('.s-may', sanh).innerHTML = `<p><b>Người máy</b>${may ? 'Ngồi thay cho đủ bàn, để chơi thử.' : 'Thêm vào để chơi thử khi chưa đủ người.'}</p>${chu ? `<div class="tg"><button type="button" data-may="${may - 1}" ${may ? '' : 'disabled'} aria-label="Bớt người máy">−</button><b>${may}</b><button type="button" data-may="${may + 1}" ${n >= 20 ? 'disabled' : ''} aria-label="Thêm người máy">+</button></div>` : `<b class="tg">${may}</b>`}`; $('.s-may', sanh).hidden = !chu && !may;
-    $('.s-loa', sanh).innerHTML = m.dan ? `<p><b>${ten(m.dan)} dẫn chuyện</b>Các máy đều im.</p>` : `<p><b>${coLoa ? 'Máy này đọc lời dẫn' : `Lời dẫn đọc ở ${m.tv.find((x) => x.id === m.loa)?.man ? 'màn hình lớn' : 'máy của ' + ten(m.loa)}`}</b>${coLoa ? 'Đặt giữa bàn, vặn to loa.' : 'Các máy khác im.'}</p>${coLoa ? '' : '<button type="button" class="nutto phu" data-s="loa">Đọc ở máy này</button>'}`;
+    $('.s-loa', sanh).innerHTML = htmlLoa(m);
   }
   if (chu && m.cai.la === null && m.cai.kieu === 'la_moi' && P.guiGap !== m.soVan) { P.guiGap = m.soVan; const g = daGap(); if (g.join() !== m.cai.gap.join()) { m.cai = { ...m.cai, gap: g, lan: 0 }; guiLenh({ op: 'cai', cai: m.cai }); } } // vừa chơi xong một ván thì những lá đó hết lạ
   const cai1 = { kieu: 'can_bang', lan: 0, gap: [], ...m.cai, vaiTro: m.dan ? 'dan' : 'choi', so: Math.min(20, Math.max(6, n)) }, bv = JSON.stringify([cai1, chu]);
-  if (bv !== bvCu) { bvCu = bv; const k = veBoBai($('#bbphong'), cai1, (c) => { const { cap, soi, la, phut, nhip, lo, kieu, lan, gap } = c; P.man.cai = { cap, soi, la, phut, nhip, lo, kieu, lan, gap }; hienSanh(); guiLenh({ op: 'cai', cai: P.man.cai }); }, { khoa: !chu, cung: true, truoc: P.boTruoc }); boLoi = k.loi; }
+  if (bv !== bvCu) { bvCu = bv; const k = veBoBai($('#bbphong'), cai1, (c) => { const { cap, soi, la, phut, nhip, lo, kieu, lan, gap } = c; P.man.cai = { cap, soi, la, phut, nhip, lo, kieu, lan, gap }; hienSanh(); guiLenh({ op: 'cai', cai: P.man.cai }); }, { khoa: !chu, cung: true, truoc: P.boTruoc }); boLoi = k.loi; P.boNay = k.bo ?? null; }
+  { const o = $('.s-vong', sanh), can = canhTrongBo(); o.hidden = !can.length || !dieuPhong(m) || n < 3; if (!o.hidden) o.innerHTML = `<p><b>Chỗ ngồi quanh bàn</b>${daXep(m) ? 'Đã xếp theo bàn thật.' : `Bộ bài có ${can.join(', ')}, tính theo người ngồi sát bên.`}</p><span class="nutto phu">${daXep(m) ? 'Xem lại' : 'Xếp chỗ'}</span>`; }
   $('.s-ai', sanh).textContent = n < 6 ? `Tính cho 6 người, phòng mới có ${n}.` : chu ? `Cho ${n} người.` : `${tenChu} đang chọn cho ${n} người.`;
   const b = $('[data-s=bat]', sanh); b.disabled = !chu || n < 6 || n > 20 || !!boLoi; b.textContent = n < 6 ? `Chờ thêm ${6 - n} người` : n > 20 ? `Thừa ${n - 20} người` : boLoi && chu ? 'Bộ bài chưa hợp' : chu ? `Chia bài cho ${n} người` : `Chờ ${tenChu} chia bài`;
 }
@@ -1481,7 +1538,7 @@ function veBanCho(m) {
   o.style.setProperty('--cao', H + 'px'); o.style.setProperty('--d', d + 'px'); o.style.setProperty('--co', (d >= 66 ? 13.5 : 12.5) + 'px');
   const gon = tenGon(ds.map((x, i) => ({ so: i, ten: x.ten })), choSanh, W, d >= 66 ? 13.5 : 12.5);
   $('.s-ghe', o).innerHTML = Array.from({ length: n }, (_, i) => { const x = ds[i], vt = `left:${choSanh[i][0]}px;top:${choSanh[i][1]}px`; if (!x) return `<button type="button" class="ng trong" data-s="chia" style="${vt}" aria-label="Mời thêm người"><i>+</i></button>`;
-    return `<button type="button" class="ng ${x.id === m.toi ? 'toi' : ''}" data-ai="${x.id}" style="${vt}"><i style="${matHinh(x.hinh || 1)}"></i>${x.id === m.chu ? `<b class="dau" title="Chủ phòng">${net('bau')}</b>` : x.may ? `<b class="dau" title="Người máy">${net('nguoi_may')}</b>` : ''}<span style="width:${gon[i][1]}px;margin-left:calc((var(--d) - ${gon[i][1]}px)/2)">${gon[i][0]}</span></button>`; }).join('');
+    return `<button type="button" class="ng ${x.id === m.toi ? 'toi' : ''} ${x.vang ? 'vang' : ''}" data-ai="${x.id}" style="${vt}"><i style="${matHinh(x.hinh || 1)}"></i>${x.vang ? '<em class="vg">vắng</em>' : ''}${x.id === m.chu ? `<b class="dau" title="Chủ phòng">${net('bau')}</b>` : x.may ? `<b class="dau" title="Người máy">${net('nguoi_may')}</b>` : ''}<span style="width:${gon[i][1]}px;margin-left:calc((var(--d) - ${gon[i][1]}px)/2)">${gon[i][0]}</span></button>`; }).join('');
 }
 new ResizeObserver(() => { if (!sanh.hidden && P.man) hienSanh(); }).observe(sanh);
 const bang = (html) => { menuP.innerHTML = `<div>${html}</div>`; menuP.hidden = false; }, nutDong = (t = 'Đóng') => `<button type="button" class="nutto phu" data-p="dong">${t}</button>`;
@@ -1491,7 +1548,7 @@ function chonHinh() {
 }
 function bangNguoi(id) {
   const m = P.man, x = m.tv.find((q) => q.id === id); if (!x) return;
-  bang(`${x.man ? '' : `<span class="mat p-lon" style="${matHinh(x.hinh || 1)}"></span>`}<h3>${x.ten}</h3>${x.man || x.may ? '' : `<button type="button" class="nutto phu" data-dan="${x.id}">${m.dan === x.id ? 'Cho cầm lá lại' : 'Cho làm người dẫn'}</button>`}${x.id === m.toi ? '<button type="button" class="nutto phu" data-p="hinh">Đổi nhân vật</button>' : `<button type="button" class="nutto phu" data-duoi="${x.id}">${x.may ? 'Bớt người máy này' : x.man ? 'Thôi chiếu' : 'Mời ra khỏi phòng'}</button>`}${nutDong()}`);
+  bang(`${x.vang ? '<p>Máy này đang đóng trang.</p>' : ''}${x.man ? '' : `<span class="mat p-lon" style="${matHinh(x.hinh || 1)}"></span>`}<h3>${x.ten}</h3>${x.man || x.may ? '' : `<button type="button" class="nutto phu" data-dan="${x.id}">${m.dan === x.id ? 'Cho cầm lá lại' : 'Cho làm người dẫn'}</button>`}${x.may || m.loa === x.id || m.dan ? '' : `<button type="button" class="nutto phu" data-loa="${x.id}">Đọc lời dẫn ở máy này</button>`}${x.id === m.toi ? '<button type="button" class="nutto phu" data-p="hinh">Đổi nhân vật</button>' : `<button type="button" class="nutto phu" data-duoi="${x.id}">${x.may ? 'Bớt người máy này' : x.man ? 'Thôi chiếu' : 'Mời ra khỏi phòng'}</button>`}${nutDong()}`);
 }
 function bangChieu() {
   const m = P.man, dc = (KN.link ? 'game.bloodflame.app/man' : GOC.replace(/^https?:\/\//, '') + '?man'), co = m.tv.some((x) => x.man);
@@ -1507,30 +1564,91 @@ sanh.addEventListener('click', (e) => {
   if (l === 'qr') bang(`<div class="to"><strong>${m.ma}</strong>${M_qr.qrSvg(LINK(m.ma))}</div>${nutDong()}`);
   if (l === 'chia') guiLink(LINK(m.ma), `Vào phòng Ma Sói ${m.ma}`); if (l === 'chieu') bangChieu();
   if (l === 'ban') BF.moi_ban({ phong: m.ma }).then((r) => { if (r?.da_moi) baoNho('Đã gửi lời mời.'); }).catch(() => {});
-  if (l === 'loa') guiLenh({ op: 'loa' });
-  if (l === 'bat') { e.target.disabled = true; guiLenh({ op: 'bat_dau' }).then(() => { bvCu = ''; if (!X) hienSanh(); }); }
+  if (bamLoa(e)) return; if (l === 'vong') { moVong(); return; }
+  if (l === 'bat') chiaBai();
   if (l === 'roi') bang('<h3>Rời phòng?</h3><button type="button" class="nutto" data-p="roi">Rời phòng</button>' + nutDong('Ở lại'));
 });
 
-/* --- bảng giữa ván: tạm dừng, đổi loa, đổi chủ phòng --- */
+/* --- lời dẫn đọc ở máy nào --- */
+function veNutTieng() { const on = CUA.laLoa() && !tatTieng; $('#tieng').innerHTML = net(on ? 'tieng' : 'tat'); $('#tieng').setAttribute('aria-label', on ? 'Tắt tiếng máy này' : 'Nghe lời dẫn trên máy này'); }
+function datNghe(v) {
+  P.nghe = v; nho('msoi_nghe', v ? '1' : null); if (v) { moTieng(); taiTieng(); } else if (!CUA.laLoa()) loa.pause();
+  doiNen(!!X && laDem(), ronGiu); veNutTieng(); if (!sanh.hidden) { dsCu = ''; hienSanh(); } baoNho(v ? 'Máy này cũng đọc lời dẫn. Ngồi gần nhau thì đeo tai nghe cho khỏi vang.' : 'Máy này thôi đọc lời dẫn.');
+}
+/** Chủ phòng chọn máy đọc ngay trên điện thoại; ai cũng bật nghe riêng trên máy mình được. */
+function htmlLoa(m) {
+  if (m.dan) return `<p><b>${m.tv.find((x) => x.id === m.dan)?.ten ?? ''} dẫn chuyện</b>Các máy đều im.</p>`;
+  const man = m.tv.find((x) => x.man && !x.vang), cu = m.tv.find((x) => x.id === m.loa), minh = m.loa === m.toi, chon = m.moiMay ? 'moi' : cu?.man ? 'man' : minh ? 'toi' : 'khac', ten = cu?.man ? 'màn hình lớn' : `máy của ${cu?.ten ?? 'chủ phòng'}`;
+  const nut = (v, t, on, tat) => `<button type="button" data-loa="${v}" aria-pressed="${on}" ${tat ? 'disabled' : ''}>${t}</button>`;
+  const loiNhan = { man: 'Vặn to loa của màn hình lớn, các điện thoại im.', toi: 'Đặt máy này giữa bàn, vặn to loa.', moi: 'Dành cho bàn không có loa chung. Ngồi gần nhau thì nên đeo tai nghe.', khac: `Đang đọc ở ${ten}.` }[chon];
+  return `<p><b>${dieuPhong(m) ? 'Lời dẫn đọc ở đâu' : m.moiMay ? 'Máy nào cũng đọc lời dẫn' : minh ? 'Máy này đọc lời dẫn' : `Lời dẫn đọc ở ${ten}`}</b>${dieuPhong(m) || minh || m.moiMay ? loiNhan : 'Máy bạn đang im, muốn nghe riêng thì bật ở dưới.'}</p>
+   ${dieuPhong(m) ? `<div class="chon p-tg" role="group">${nut('man', 'Màn hình lớn', chon === 'man', !man)}${nut('toi', 'Máy này', chon === 'toi')}${nut('moi', 'Mọi máy', chon === 'moi')}</div>` : ''}${minh || m.moiMay ? '' : `<button type="button" class="p-nghe" data-nghe="${P.nghe ? 0 : 1}" aria-pressed="${P.nghe}"><span>Nghe trên máy này</span><i></i></button>`}`;
+}
+function bamLoa(e) {
+  const b = e.target.closest('[data-loa]')?.dataset.loa, ng = e.target.closest('[data-nghe]')?.dataset.nghe, m = P.man; if (ng !== undefined) { datNghe(ng === '1'); if (!menuP.hidden && X) moMenu(); return true; } if (b === undefined || !m) return false;
+  P.vuaLoa = performance.now(); const id = b === 'man' ? m.tv.find((x) => x.man && !x.vang)?.id : b === 'toi' ? m.toi : b; const xong = (r) => { if (r.loi) return; if (!menuP.hidden && X) moMenu(); };
+  guiLenh(b === 'moi' ? { op: 'loa', moi: true } : { op: 'loa', id, moi: false }).then(xong); if (sanh.hidden === false && !menuP.hidden) menuP.hidden = true; return true;
+}
+
+/* --- chỗ ngồi quanh bàn: ba lá tính theo người ngồi sát bên, nên cả bàn phải dùng chung một vòng đúng như ngoài đời --- */
+const boDangCo = () => (X ? X.boVai : P.boNay) ?? [], canhTrongBo = () => LA_CANH.filter((v) => boDangCo().includes(v)).map((v) => VAI[v].ten);
+const thuTu = (m) => (ghiRo(m) ? X.vong.map((g) => m.ghe[g]) : nguoiCua(m).map((x) => x.id)), xoayVe = (ds, id) => { const i = Math.max(0, ds.indexOf(id)); return [...ds.slice(i), ...ds.slice(0, i)]; };
+const nhoVong = (ds) => nho('msoi_vong', P.ma + ':' + xoayVe(ds, [...ds].sort()[0]).join()), daXep = (m) => { const ds = thuTu(m); return nho('msoi_vong') === P.ma + ':' + xoayVe(ds, [...ds].sort()[0]).join(); };
+let xepV = null; // { ds: ai đã chạm, theo thứ tự; het: cả vòng; chia: xong thì chia bài luôn }
+function moVong(chia = false) {
+  const m = P.man, het = xoayVe(thuTu(m), m.toi); let ds = het; // chủ phòng đã tự kéo mặt người ta ở ván trước thì lấy đúng vòng đó mà hỏi
+  if (!daXep(m) && !ghiRo(m) && P.xepNho?.length) ds = xoayVe(gopVong(het, P.xepNho), m.toi);
+  xepV = { ds, het, chia, xong: true }; veVong();
+}
+function veVong() {
+  const m = P.man, v = xepV, ai = (id) => m.tv.find((x) => x.id === id), n = v.het.length, coMinh = v.het[0] === m.toi, mat = (id) => `<span class="mat" style="${matHinh(ai(id)?.hinh || 1)}"></span>`;
+  if (v.xong) {
+    const W = Math.min(370, innerWidth - 28), H = n <= 8 ? 290 : n <= 14 ? 340 : 390, { d, cho: c } = choNgoi(n, W, H, { toiDa: 66, chan: 26 }), gon = tenGon(v.ds.map((id, k) => ({ so: k, ten: id === m.toi ? 'Bạn' : ai(id)?.ten ?? '' })), c, W, 12.5); // cùng một kiểu xếp với màn chơi, để nhìn là nhận ra
+    const o = v.ds.map((id, k) => `<div class="ng ${id === m.toi ? 'toi' : ''}" style="left:${c[k][0]}px;top:${c[k][1]}px"><i style="${matHinh(ai(id)?.hinh || 1)}"></i><span style="width:${gon[k][1]}px;margin-left:calc((var(--d) - ${gon[k][1]}px)/2)">${gon[k][0]}</span></div>`).join('');
+    bang(`<h3>Bàn thật ngồi như vầy?</h3><p>${canhTrongBo().join(', ')} tính theo người ngồi sát bên, nên vòng này phải đúng như ngoài đời.</p><div class="s-ban p-vong" style="--cao:${H}px;--d:${d}px;--co:12.5px;width:${W}px">${o}</div>
+     <button type="button" class="nutto" data-p="vongdung">${v.chia ? 'Đúng rồi, chia bài' : 'Đúng rồi'}</button><button type="button" class="nutto phu" data-p="vonglai">Xếp lại</button>${nutDong()}`); return;
+  }
+  bang(`<h3>Chạm theo vòng bàn</h3><p>${coMinh ? 'Bắt đầu từ người ngồi bên trái bạn, rồi người kế tiếp, đi hết một vòng.' : 'Bắt đầu từ một người bất kỳ, rồi người ngồi bên trái họ, đi hết một vòng.'}</p>
+   <div class="p-cho nho">${v.het.filter((id) => id !== m.toi).map((id) => { const k = v.ds.indexOf(id); return `<button type="button" data-cham="${id}" class="${k >= 0 ? 'dang' : ''}">${mat(id)}${k >= 0 ? `<em>${k + (coMinh ? 0 : 1)}</em>` : ''}<b>${ai(id)?.ten ?? ''}</b></button>`; }).join('')}</div>${v.ds.length > (coMinh ? 1 : 0) ? '<button type="button" class="nutto phu" data-p="vonglai">Chạm lại từ đầu</button>' : ''}${nutDong('Thôi')}`);
+}
+function chamVong(id) { const v = xepV, k = v.ds.indexOf(id); if (k >= 0) v.ds = v.ds.slice(0, k); else v.ds.push(id); if (v.ds.length === v.het.length - 1) v.ds.push(v.het.find((x) => !v.ds.includes(x))); if (v.ds.length === v.het.length) v.xong = true; veVong(); }
+function xongVong() {
+  const v = xepV, chia = v.chia, m = P.man; menuP.hidden = true; const xong = (r) => { if (r?.loi) return; nhoVong(v.ds); bvCu = ''; if (chia) chiaBai(); else { if (!X) hienSanh(); baoNho('Đã nhớ vòng ngồi của bàn.'); } };
+  if (thuTu(m).join() === v.ds.join()) xong(); else guiLenh({ op: 'xep', ds: v.ds }).then(xong);
+}
+/** Trước khi chia: ai vắng thì hỏi, bộ bài có lá tính chỗ ngồi thì xác nhận vòng ngồi, rồi mới chia. */
+function chiaBai(boQuaVang = false) {
+  const m = P.man, ds = nguoiCua(m), vg = ds.filter((x) => x.vang); if (!m || m.chu !== m.toi || $('[data-s=bat]', sanh)?.disabled) return;
+  if (vg.length && !boQuaVang) { const con = ds.length - vg.length; bang(`<h3>${vg.length} người đang vắng</h3><p>${vg.map((x) => x.ten).join(', ')} đã đóng trang hoặc đang ở ứng dụng khác.</p>${con >= 6 ? `<button type="button" class="nutto" data-p="bovang">Bỏ ra, chơi ${con} người</button>` : ''}<button type="button" class="nutto phu" data-p="vanchia">Vẫn chia cho họ</button>${nutDong('Chờ họ quay lại')}`); return; }
+  if (canhTrongBo().length && !daXep(m) && ds.filter((x) => !x.may).length > 1) { moVong(true); return; }
+  $('[data-s=bat]', sanh).disabled = true; guiLenh({ op: 'bat_dau' }).then(() => { bvCu = ''; if (!X) hienSanh(); });
+}
+
+/* --- bảng giữa ván: tạm dừng, đổi loa, đổi chủ phòng, ai đang vắng --- */
+const vangGiua = (m) => (ghiRo(m) ? m.tv.filter((x) => (x.vang || x.thay) && m.ghe.includes(x.id) && X.ban[m.ghe.indexOf(x.id)].song) : []);
 function moMenu() {
   const m = P.man, chu = m.chu === m.toi, ten = (id) => m.tv.find((x) => x.id === id)?.ten ?? '', dieu = chu || !!m.d;
   menuP.innerHTML = `<div><h3>${m.dung ? 'Cả bàn đang tạm dừng' : `Phòng ${m.ma}`}</h3>${m.dung ? (dieu ? '<button type="button" class="nutto" data-p="chay">Chơi tiếp</button>' : `<p>Chờ ${ten(m.chu) || 'chủ phòng'} cho chơi tiếp.</p>`) : '<button type="button" class="nutto" data-p="dong">Quay lại ván</button>'}
-   ${!m.dung && chu && !m.dan ? '<button type="button" class="nutto phu" data-p="dung">Tạm dừng cả bàn</button>' : ''}${m.dan ? '' : m.loa === m.toi ? '<p>Lời dẫn đang phát ở máy này.</p>' : `<p>Lời dẫn đang phát ở ${m.tv.find((x) => x.id === m.loa)?.man ? 'màn hình lớn' : 'máy của ' + (ten(m.loa) || 'chủ phòng')}.</p><button type="button" class="nutto phu" data-p="loa">Phát ở máy này</button>`}
-   ${!chu && m.v ? `<button type="button" class="nutto phu" data-p="chu">Nhận làm chủ phòng${ten(m.chu) ? ' thay ' + ten(m.chu) : ''}</button>` : ''}<button type="button" class="nutto phu" data-p="chieu">Chiếu lên màn hình lớn</button>${(m.v || m.x) && !chiCoMay(m) ? '<button type="button" class="nutto phu" data-p="roivan">Rời ván</button>' : ''}${dieu ? '<button type="button" class="nutto phu" data-p="bo">Bỏ ván này</button>' : ''}</div>`;
+   ${!m.dung && chu && !m.dan ? '<button type="button" class="nutto phu" data-p="dung">Tạm dừng cả bàn</button>' : ''}${vangGiua(m).map((x) => `<div class="s-hang"><span class="mat" style="${matHinh(x.hinh || 1)}"></span><p><b>${x.ten}</b>${x.may ? 'Đang vắng, người máy cầm tạm.' : 'Đang vắng.'}</p>${!x.may && dieuPhong(m) ? `<button type="button" class="nutto phu" data-thay="${x.id}">Người máy cầm tạm</button>` : ''}</div>`).join('')}<div class="s-hang cot">${htmlLoa(m)}</div>
+   <div class="p-hai">${[!chu && m.v ? ['chu', 'Nhận làm chủ phòng'] : 0, canhTrongBo().length && dieuPhong(m) && ghiRo(m) ? ['vong', 'Sửa chỗ ngồi'] : 0, ['qr', 'Mã phòng'], ['chieu', 'Chiếu lên màn hình lớn'], (m.v || m.x) && !chiCoMay(m) ? ['roivan', 'Rời ván'] : 0, dieu ? ['bo', 'Bỏ ván này'] : 0].filter(Boolean).map(([l, t]) => `<button type="button" class="nutto phu" data-p="${l}">${t}</button>`).join('')}</div></div>`;
   menuP.hidden = false;
 }
 menuP.addEventListener('click', (e) => {
-  moTieng(); const l = e.target.closest('[data-p]')?.dataset.p, h = e.target.closest('[data-hinh]')?.dataset.hinh, dn = e.target.closest('[data-dan]')?.dataset.dan, dd = e.target.closest('[data-duoi]')?.dataset.duoi;
+  moTieng(); if (bamLoa(e)) return; { const nh = e.target.closest('[data-nhan]')?.dataset.nhan, ch = e.target.closest('[data-cham]')?.dataset.cham, th = e.target.closest('[data-thay]')?.dataset.thay; if (nh) { menuP.hidden = true; P.lanXin = 0; xin({ ...P.xinCu, nhan: nh }); return; } if (ch) { chamVong(ch); return; } if (th) { guiLenh({ op: 'thay_may', id: th }).then((r) => { if (r.loi === 'con_mo') baoNho(`${r.chu} vừa mở lại máy rồi.`); if (!menuP.hidden) moMenu(); }); return; } }
+  const l = e.target.closest('[data-p]')?.dataset.p, h = e.target.closest('[data-hinh]')?.dataset.hinh, dn = e.target.closest('[data-dan]')?.dataset.dan, dd = e.target.closest('[data-duoi]')?.dataset.duoi;
   if (h) { menuP.hidden = true; const x = P.man.tv.find((q) => q.id === P.man.toi), cu = P.man.tv.find((q) => q.hinh === +h && q.id !== x.id); if (cu?.may) cu.hinh = x.hinh; x.hinh = +h; hienSanh(); guiLenh({ op: 'hinh', n: +h }); return; }
   if (dn) { menuP.hidden = true; guiLenh({ op: 'dan', id: P.man.dan === dn ? null : dn }); return; } if (dd) { menuP.hidden = true; guiLenh({ op: 'duoi', id: dd }); return; } if (!l) return;
+  if (l === 'khac') { menuP.hidden = true; const { nhan: _, ...d } = P.xinCu; xin({ ...d, khac: true }); return; } if (l === 'thulai') { P.lanXin = 0; xin(P.xinCu); return; }
+  if (l === 'vong') { moVong(); return; } if (l === 'vonglai') { xepV.xong = false; xepV.ds = xepV.het[0] === P.man.toi ? [P.man.toi] : []; veVong(); return; } if (l === 'vongdung') { xongVong(); return; }
+  if (l === 'vanchia') { menuP.hidden = true; chiaBai(true); return; } if (l === 'bovang') { menuP.hidden = true; guiLenh({ op: 'don' }).then((r) => { if (r.loi) return; hienSanh(); if (P.man.cai.la === null) chiaBai(); else baoNho('Đã bỏ người vắng ra. Xem lại bộ bài rồi chia.'); }); return; }
+  if (l === 'qr') { bang(`<div class="to"><strong>${P.ma}</strong>${M_qr.qrSvg(LINK(P.ma))}</div><p>Ai lỡ thoát thì quét mã này, chọn đúng mặt mình là về lại chỗ cũ.</p>${nutDong()}`); return; }
   if (l === 'chichieu' || l === 'cahai') { const xong = P.traLoiGhe; P.traLoiGhe = null; menuP.hidden = true; (l === 'chichieu' ? traGhe($('#n-ma')?.value.trim().toUpperCase() || thamPhong) : Promise.resolve()).then(() => xong?.()); return; }
   if (l === 'thanhman') { const giua = X && X.pha !== 'ket_thuc' && P.man?.v; bang(`<h3>Dùng máy này để chiếu?</h3><p>${giua ? 'Người máy sẽ cầm tiếp lá của bạn tới hết ván.' : 'Bạn sẽ thôi giữ ghế trong phòng này.'}</p><button type="button" class="nutto" data-p="thanhmanthat">Chỉ để chiếu</button>${nutDong('Chơi tiếp')}`); return; }
   if (l === 'thanhmanthat') { const ma = P.ma; menuP.hidden = true; guiLenh({ op: 'nhuong_ghe' }).then((r) => { if (r.loi && r.loi !== 'khong_trong_phong') return; nho('msoi_phong', null); location.href = '?man=' + ma; }); return; }
-  if (l === 'roivan') { bang(`<h3>Rời ván này?</h3><p>${P.man.v ? 'Người máy sẽ cầm tiếp lá của bạn, cả bàn không phải chờ.' : 'Bạn đang xem ván này.'} Quét lại mã để vào ván sau.</p><button type="button" class="nutto" data-p="roivanthat">Rời ván</button>${nutDong('Chơi tiếp')}`); return; }
+  if (l === 'roivan') { bang(`<h3>Rời ván này?</h3><p>${P.man.v ? 'Người máy sẽ cầm tạm lá của bạn, cả bàn không phải chờ.' : 'Bạn đang xem ván này.'} ${P.man.v ? 'Đổi ý thì mở lại trang này là cầm tiếp.' : 'Quét lại mã để vào ván sau.'}</p><button type="button" class="nutto" data-p="roivanthat">Rời ván</button>${nutDong('Chơi tiếp')}`); return; }
   if (l === 'roivanthat') { goi({ op: 'lenh', l: { op: 'nhuong_ghe' } }).then((r) => { if (!r.loi || r.loi === 'khong_trong_phong') { menuP.hidden = true; roiPhong(''); } else baoNho(LOI[r.loi] ?? 'Chưa rời được, thử lại nhé.'); }); return; }
   if (l === 'hinh') { chonHinh(); return; } if (l === 'chieu') { bangChieu(); return; } if (l === 'guiman') { guiLink(LINK_MAN(P.ma), 'Mở trên TV, laptop hoặc iPad'); return; } if (l === 'manday') { window.open(LINK_MAN(P.ma), '_blank'); menuP.hidden = !P.man?.dung; return; }
-  if (l === 'dong') menuP.hidden = true; if (l === 'dung' || l === 'chay') guiLenh({ op: 'dung', bat: l === 'dung' }); if (l === 'loa') { menuP.hidden = true; guiLenh({ op: 'loa' }); } if (l === 'chu') { menuP.hidden = true; guiLenh({ op: 'chu' }); }
+  if (l === 'dong') { menuP.hidden = true; clearTimeout(P.henXin); } if (l === 'dung' || l === 'chay') guiLenh({ op: 'dung', bat: l === 'dung' }); if (l === 'chu') { menuP.hidden = true; guiLenh({ op: 'chu' }); }
   if (l === 'bo') { menuP.innerHTML = '<div><h3>Bỏ ván đang chơi?</h3><p>Cả phòng về phòng chờ, ván này không tính.</p><button type="button" class="nutto" data-p="bothat">Bỏ ván</button><button type="button" class="nutto phu" data-p="dong">Chơi tiếp</button></div>'; }
   if (l === 'bothat') { menuP.hidden = true; guiLenh({ op: 'bo_van' }); } if (l === 'roi') { menuP.hidden = true; if (P.man?.v && X && X.pha !== 'ket_thuc') return; guiLenh({ op: 'ra' }).then(() => roiPhong('')); }
 });
@@ -1550,9 +1668,10 @@ $('#vesanh').onclick = () => hienNha();
 (async () => {
   if (LA_TV && !trangMan) { location.replace('?man=' + (thamPhong || nho('msoi_phong') || '')); return; } // TV mở nhầm trang người chơi thì sang trang chiếu
   P.bf = window.BF ? await BF.san().catch(() => null) : null; if (!nho('msoi_ten') && P.bf?.nguoi && !P.bf.nguoi.khach && P.bf.nguoi.ten) nho('msoi_ten', String(P.bf.nguoi.ten).slice(0, 24));
+  await khoaTheoTaiKhoan();
   if (trangMan) { hienNha(); return; } // màn lớn luôn chờ một cú chạm, để được mở tiếng và phóng to
   const cu = nho('msoi_phong' + DUOI), ma = thamPhong.length === 4 ? thamPhong : cu;
-  if (ma) { P.ma = ma; const r = await goi({ op: 'xem' }, 1); if (!r.loi) { vaoRoi(r); return; } P.ma = null; if (r.loi !== 'mang' && ma === cu) nho('msoi_phong' + DUOI, null); }
+  if (ma) { P.ma = ma; const r = await goi({ op: 'xem' }, 1); if (!r.loi) { vaoRoi(r); return; } if (r.loi === 'khong_trong_phong' && ma === cu && nho('msoi_ten')) { await vaoLai(); return; } P.ma = null; if (r.loi !== 'mang' && ma === cu) nho('msoi_phong' + DUOI, null); if (r.loi === 'bi_moi_ra' && ma === cu) { hienNha(LOI.bi_moi_ra); return; } }
   hienNha();
 })();
 

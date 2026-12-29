@@ -4,7 +4,7 @@
 // Game chạy trong khung (iframe) từ địa chỉ của chính nó. Tài khoản ở ngăn bf của dự án tbm-lop-hoc (sổ L-06): gọi public.bf_* bằng khoá công khai,
 // Google và mã email đi qua hàm máy chủ bf-dang-nhap. Máy chỉ giữ khoá phiên của mình; máy chủ chỉ giữ dấu băm.
 {
-  const BAN = 'launcher 0.29 · 28/12/2026';
+  const BAN = 'launcher 0.30 · 29/12/2026';
   const $ = (id) => document.getElementById(id);
   const luu = {
     doc(k, md) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : md; } catch (e) { return md; } },
@@ -745,7 +745,7 @@
     else bao('Đã xếp ' + r.xep + ' lời nhắc quà');
   }
   // Mục Lồng tiếng nằm riêng ở long-tieng.js
-  const LT = window.LongTieng ? window.LongTieng({ $, esc, ic, avTag, huyNho, danhHieu, bao, hop, dongHop, chep, rpc, TK, ngay, soVn, loiChu, ds: () => DS.long_tieng }) : null;
+  const LT = window.LongTieng ? window.LongTieng({ $, esc, ic, avTag, huyNho, danhHieu, bao, hop, dongHop, chep, rpc, TK, ngay, soVn, loiChu, nutGoogle, coCach: (l) => coCach(l), ds: () => DS.long_tieng }) : null;
   function veTrang() {
     const tu = tuyen();
     if (tu.t === 'choi') return;
@@ -982,7 +982,9 @@
   async function googleXong(the) {
     const moi = khoaMoi(); const r = await dn('google', { the, phien: TK.phien, phien_moi: moi });
     if (!r.nguoi) return bao(loiChu(r.loi));
+    const tai = $('ltGNut');   // đang đứng ở hộp đăng nhập của mục Lồng tiếng
     await doiPhien(moi, r.nguoi); dongHop(); bao(r.dang_nhap ? 'Đã vào tài khoản ' + r.nguoi.ten : 'Đã giữ tài khoản bằng Google');
+    if (tai && LT) LT.sauGoogle();
   }
   function hopAnh() {
     const ds = DS.anh_dai_dien || [], cu = TK.nguoi && TK.nguoi.anh;

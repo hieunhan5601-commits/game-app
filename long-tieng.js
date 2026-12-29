@@ -85,7 +85,7 @@ window.LongTieng = (h) => {
   }
 
   // ----- Trang một bản -----
-  const chuPhim = (f) => '<b>' + esc(f.ten) + '</b><span>' + esc(f.loai) + '</span>' + (f.quay ? '<small>Quay thẳng trên máy Switch đang chơi bản này.</small>' : f.dung ? '<small>Dựng từ hình trong game, tiếng lấy đúng từ bản cài.</small>' : '');
+  const chuPhim = (f) => '<b>' + esc(f.ten) + '</b><span>' + esc(f.loai) + '</span>' + (f.quay ? '<small>Quay thẳng trên máy Switch' + (f.cu ? '. ' + esc(f.cu) : ' đang chơi bản này.') + '</small>' : f.dung ? '<small>Dựng từ hình trong game, tiếng lấy đúng từ bản cài.</small>' : '');
   /* máy tính đã có ảnh bìa ở cột phải nên khung clip dùng một cảnh khác; điện thoại không có cột đó thì để ảnh bìa */
   const poster = (f) => (f.poster && window.matchMedia('(min-width: 1024px)').matches ? f.poster : f.bia);
   /* Ô tải: tải cần tài khoản đã gắn Google. Máy chủ (bf_lt_tai) kiểm lại rồi mới đưa địa chỉ, ở đây chỉ là chữ và nút. */
@@ -177,7 +177,7 @@ window.LongTieng = (h) => {
         ['Muốn giữ tiếng thở, tiếng kêu gốc', 'Đánh dấu ô Giữ cả tiếng thở, tiếng kêu gốc rồi chỉ tới thư mục RomFS trích từ game của bạn. Không làm bước này thì những chỗ đó im lặng.']].map(([a, b]) => '<details class="o"><summary>' + a + '</summary><p>' + b + '</p></details>').join('') + '</div>';
   }
   const cot = (l, t, i, d) => '<div class="' + l + '"><b>' + t + '</b><ul>' + d.map((x) => '<li>' + ic(i) + '<span>' + esc(x) + '</span></li>').join('') + '</ul></div>';
-  const pMoTa = (g) => '<div class="o lt-dk"><p class="lt-mo-ta">' + esc(g.mo_ta) + '</p><div class="lt-dk-hai">' + cot('duoc', 'Đã lồng tiếng', 'dung', g.da_long || []) + cot('dung', 'Chưa lồng tiếng', 'cam', g.chua_long || []) + '</div></div>';
+  const pMoTa = (g) => '<div class="o lt-dk"><p class="lt-mo-ta">' + esc(g.mo_ta) + '</p>' + (g.moi ? '<p class="lt-dk-nhan">' + ic('loa') + '<span>' + esc(g.moi) + '</span></p>' : '') + '<div class="lt-dk-hai">' + cot('duoc', 'Đã lồng tiếng', 'dung', g.da_long || []) + cot('dung', 'Chưa lồng tiếng', 'cam', g.chua_long || []) + '</div></div>';
   const pLuuY = (g) => '<div class="lt-luu">' + [
     ['so', 'Game bản ' + g.ban_game, 'Ngoài màn hình chính của Switch, chọn game rồi bấm nút + để xem số bản. Bản lồng tiếng làm cho đúng bản này.'],
     ['may', 'Máy chạy được mod', 'Switch có thư mục atmosphere trên thẻ nhớ, hoặc trình giả lập. Máy Switch nguyên gốc không cài được.'],

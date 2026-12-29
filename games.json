@@ -203,7 +203,7 @@
       "bieu": "anh/bieu.webp",
       "tim": "fe3h ba nhà",
       "tin": "Mở mục Lồng tiếng. Bản đầu tiên là Fire Emblem: Three Houses, hơn 40.000 câu tiếng Việt, tải miễn phí",
-      "ban": "1.0.0",
+      "ban": "1.0.1",
       "ban_game": "1.2.0",
       "cap_nhat": "12/2026",
       "cau_thoai": "Hơn 40.000 câu",
@@ -235,7 +235,8 @@
           "tep": "clip/claude-lysithea.mp4",
           "bia": "clip/claude-lysithea.webp",
           "dai": "0:40",
-          "quay": true
+          "quay": true,
+          "cu": "Claude trong clip còn giọng của bản 1.0.0."
         },
         {
           "ten": "Một ngày ở tu viện",
@@ -243,7 +244,8 @@
           "tep": "clip/mot-ngay.mp4",
           "bia": "clip/mot-ngay.webp",
           "dai": "0:32",
-          "quay": true
+          "quay": true,
+          "cu": "Claude trong clip còn giọng của bản 1.0.0."
         },
         {
           "ten": "Đụng độ bọn cướp",
@@ -259,7 +261,8 @@
           "tep": "clip/truoc-le.mp4",
           "bia": "clip/truoc-le.webp",
           "dai": "0:44",
-          "quay": true
+          "quay": true,
+          "cu": "Claude trong clip còn giọng của bản 1.0.0."
         },
         {
           "ten": "Hilda và Lorenz",
@@ -303,6 +306,7 @@
         }
       ],
       "ma_game": "010055D009F78000",
+      "moi": "Bản 1.0.1: Claude có giọng mới. Bạn đang dùng bản 1.0.0 thì mở lại bộ cài, bấm Cập nhật.",
       "mo_ta": "Bản này thay giọng nói tiếng Anh trong game bằng giọng tiếng Việt, hơn 40.000 câu. Bạn cứ nằm nghe mọi người nói chuyện mà theo truyện, khỏi phải căng mắt đọc từng dòng.",
       "da_long": [
         "Cốt truyện mọi ngả rẽ, từ đầu tới kết, và các màn phụ",

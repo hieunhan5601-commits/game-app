@@ -301,7 +301,20 @@
           "anh": "anh/loi-dan.webp"
         }
       ],
-      "luu_y": "Tiếng hô ngắn khi ra đòn vẫn là tiếng gốc.",
+      "ma_game": "010055D009F78000",
+      "mo_ta": "Bản này thay giọng nói tiếng Anh trong game bằng giọng tiếng Việt, hơn 40.000 câu. Bạn cứ nằm nghe mọi người nói chuyện mà theo truyện, khỏi phải căng mắt đọc từng dòng.",
+      "da_long": [
+        "Cốt truyện mọi ngả rẽ, từ đầu tới kết, và các màn phụ",
+        "Trò chuyện hỗ trợ giữa các nhân vật, lớp nào cũng có",
+        "Thoại trước, trong và sau trận",
+        "Đời sống tu viện: ăn cùng, uống trà, hát lễ, hỏi chuyện",
+        "Phim cắt cảnh, lời dẫn mỗi tháng, phần hướng dẫn"
+      ],
+      "chua_long": [
+        "Gói mở rộng (DLC)",
+        "Tiếng hô ngắn khi ra đòn, vẫn là tiếng gốc",
+        "Tiếng thở, tiếng kêu và một bài hát của bản cập nhật, đang để im"
+      ],
       "anh_cai": "anh/cai.webp",
       "anh_choi": "anh/claude.webp",
       "ung_ho": {

@@ -1,5 +1,5 @@
 'use strict';
-/* Launcher · mục Lồng tiếng: danh sách (#long-tieng), trang từng bản (#lt-<mã>, #lt-<mã>/cach-cai|danh-gia|ung-ho), sổ lỗi của nhóm (#lt-nhom, chỉ tài khoản chủ), bảng vote game muốn lồng tiếng (#lt-vote, nằm trong trang danh sách).
+/* Launcher · mục Lồng tiếng: danh sách (#long-tieng), trang từng bản (#lt-<mã>, #lt-<mã>/mo-ta|luu-y|cach-cai|danh-gia|ung-ho, từng cách cài: #lt-<mã>/cai-mtp...), sổ lỗi của nhóm (#lt-nhom, chỉ tài khoản chủ), bảng vote game muốn lồng tiếng (#lt-vote, nằm trong trang danh sách).
    Nạp trước app.js. app.js gọi window.LongTieng({...}) một lần để đưa đồ dùng chung vào, rồi gọi ve() mỗi lần vẽ trang.
    Nội dung từng bản nằm ở games.json khoá long_tieng; ảnh, clip, gói tải nằm ở địa chỉ riêng (khoá goc, thường là long-tieng/<mã>/ ngay trong launcher).
    Đánh giá đi qua các hàm public.bf_dg_*, sổ lỗi qua bf_lt_* (may_chu/danh_gia.sql), vote qua bf_lt_vote* (may_chu/vote_game.sql). */
@@ -19,7 +19,7 @@ window.LongTieng = (h) => {
   const MAY = { switch: 'Switch', pc: 'PC' };
   const loiChu = (k) => ({ dg_sai: 'Viết ít nhất 5 chữ rồi gửi lại nhé.', dg_ban: 'Lỗi này báo ở chính bản đó. Ghi số bản mới hơn nhé.', chua_mo: 'Bản này chưa mở tải, quay lại sau nhé.', vote_ten: 'Ghi tên game từ 2 tới 60 chữ, không kèm link nhé.', vote_an: 'Game này hiện không nhận vote.', vote_sai: 'Game này không còn trong bảng nữa.', het_phieu: 'Bạn đã dùng hết 3 phiếu. Bỏ bớt một phiếu rồi vote lại nhé.', may_chu: 'Chưa kết nối được phần đánh giá, thử lại sau.' }[k] || h.loiChu(k));
   const laWin = /Windows/.test(navigator.userAgent);
-  let S = null, cachMay = 'switch';
+  let S = null, cachMay = 'switch', cachKieu = '';   // cachKieu: cách nối máy đang xem, rỗng là cách đầu tiên
 
   const tep = (g, p) => esc(!p || /^https?:/.test(p) ? p || '' : g.goc + p);
   const muc = (id, tieu, than, phu) => '<section class="khoi lt-muc" id="lt-' + id + '"><div class="khoi-dau"><h2>' + tieu + '</h2>' + (phu ? '<span class="mo">' + phu + '</span>' : '') + '</div>' + than + '</section>';
@@ -105,7 +105,9 @@ window.LongTieng = (h) => {
       + '<div class="tg-ben"><img class="bia-nho" src="' + tep(g, g.bia) + '" alt=""><p class="mo2">' + esc(g.cau) + '</p><div id="ltTomTat"></div>' + mua
       + '<table class="bang"><tr><td>Lời thoại</td><td>' + esc(g.cau_thoai) + '</td></tr><tr><td>Chơi trên</td><td>' + esc(g.may) + '</td></tr><tr><td>Bản game cần có</td><td>' + esc(g.ban_game) + '</td></tr><tr><td>Bản lồng tiếng</td><td>' + esc(g.ban) + ' · ' + esc(g.cap_nhat) + '</td></tr></table>'
       + '<div class="nhan">' + (g.the || []).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div></div></div>'
-      + muc('co-gi', 'Tiếng Việt ở khắp game', '<div class="lt-canh">' + (g.canh || []).map((c) => '<figure><img src="' + tep(g, c.anh) + '" alt="" loading="lazy"><figcaption><b>' + esc(c.ten) + '</b><span>' + esc(c.cau) + '</span></figcaption></figure>').join('') + '</div>' + (g.luu_y ? '<p class="mo">' + esc(g.luu_y) + '</p>' : ''))
+      + (g.mo_ta ? muc('mo-ta', 'Mô tả', pMoTa(g)) : '')
+      + muc('co-gi', 'Tiếng Việt ở khắp game', '<div class="lt-canh">' + (g.canh || []).map((c) => '<figure><img src="' + tep(g, c.anh) + '" alt="" loading="lazy"><figcaption><b>' + esc(c.ten) + '</b><span>' + esc(c.cau) + '</span></figcaption></figure>').join('') + '</div>')
+      + muc('luu-y', 'Lưu ý trước khi cài', pLuuY(g))
       + muc('cach-cai', 'Cách cài', '<div id="ltCach">' + pCach(g) + '</div>')
       + muc('danh-gia', 'Đánh giá', '<div class="lt-dg"><div><div id="ltViet"></div><div id="ltLoc"></div><div id="ltDs"></div></div><aside class="o" id="ltTong"></aside></div>')
       + (g.dieu_kien ? muc('mien-phi', 'Miễn phí, không bán lại', pDieuKien(g)) : '') + muc('ung-ho', 'Ủng hộ Tý Bặm', pUngHo(g)) + muc('ghi-cong', 'Người thực hiện', pGhiCong(g)) + '<a class="o lt-moi-vote" href="#lt-vote"><span><b>Muốn game nào được lồng tiếng tiếp?</b><small>Vote hoặc đề xuất game của bạn</small></span><span class="nut phu">Vote game</span></a><p class="mo lt-nho">' + esc(g.phap_ly) + '</p></div>';
@@ -114,30 +116,78 @@ window.LongTieng = (h) => {
   // Hình minh hoạ các bước cài: vẽ bằng code, chỗ nào có ảnh thật thì dùng ảnh thật
   const nenHinh = (nd) => '<svg viewBox="0 0 320 190" role="img" aria-hidden="true"><rect width="320" height="190" fill="#1d1417"/>' + nd + '</svg>';
   const song = (x, y, k) => [.35, .75, 1, .6, .3].map((c, i) => '<rect x="' + (x + i * 9 * k) + '" y="' + (y - 17 * c * k) + '" width="' + 4.5 * k + '" height="' + 34 * c * k + '" rx="' + 2.2 * k + '" fill="#e3141f"/>').join('');
+  const mayS = (x, y, k) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><rect width="268" height="122" rx="22" fill="#30252a"/><path d="M22 0h16v122H22a22 22 0 0 1-22-22V22a22 22 0 0 1 22-22z" fill="#46363c"/><path d="M246 0h-16v122h16a22 22 0 0 0 22-22V22a22 22 0 0 0-22-22z" fill="#e3141f"/><circle cx="19" cy="32" r="8" fill="#0a0709"/><circle cx="249" cy="78" r="8" fill="#0a0709"/><rect x="42" y="8" width="184" height="106" rx="4" fill="#0a0709"/></g>';
+  const thuMuc = (x, y, ten, mau) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 8a6 6 0 0 1 6-6h16l6 7h22a6 6 0 0 1 6 6v27a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z" fill="' + mau + '"/><path d="M0 18h56" stroke="#0a0709" stroke-opacity=".25" stroke-width="2"/><text x="' + (x < 20 ? 0 : 68) + '" y="' + (x < 20 ? 66 : 32) + '" font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="15" font-weight="600" fill="#f3ece4">' + ten + '</text></g>';
+  const muiTen = (x) => '<path d="M' + x + ' 92h26m-10-10l11 10-11 10" fill="none" stroke="#f2c14e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
   const manHinh = (g, anh) => '<rect x="62" y="22" width="196" height="118" rx="9" fill="#0a0709" stroke="#46363c" stroke-width="3"/><path d="M146 141h28l5 22h-38z" fill="#30252a"/><rect x="118" y="162" width="84" height="7" rx="3.5" fill="#46363c"/>' + (anh ? '<image href="' + anh + '" x="69" y="29" width="182" height="104" preserveAspectRatio="xMidYMid slice"/>' : '');
   const nhanGiong = (x) => '<g transform="translate(' + x + ' 104)"><rect width="126" height="24" rx="12" fill="#f3ece4"/>' + song(12, 12, .42) + '<text x="38" y="16.5" font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="11" font-weight="600" fill="#0a0709">Voice: English</text></g>';
   const HINH = {
     the: () => nenHinh('<rect x="52" y="24" width="168" height="108" rx="9" fill="#0a0709" stroke="#46363c" stroke-width="3"/>' + song(114, 78, 1.2) + '<path d="M36 138h200l11 17a6 6 0 0 1-5 9H30a6 6 0 0 1-5-9z" fill="#30252a" stroke="#46363c" stroke-width="2"/><path d="M256 146h-13m5-6l-6 6 6 6" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 128l9-9h27a4 4 0 0 1 4 4v46a4 4 0 0 1-4 4h-32a4 4 0 0 1-4-4z" fill="#e3141f"/><path d="M274 126v9M281 126v9M288 126v9M295 126v9" stroke="#f2c14e" stroke-width="3"/><text x="282" y="160" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="16" font-weight="800" fill="#fff">SD</text>'),
     tat: () => nenHinh(manHinh() + '<rect x="86" y="46" width="148" height="72" rx="6" fill="#201719" stroke="#46363c" stroke-width="2"/><path d="M86 62h148" stroke="#46363c" stroke-width="2"/><rect x="212" y="46" width="22" height="16" rx="3" fill="#e3141f"/><path d="M219.5 50.500l7 7m0-7l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M236 70l0 24 6-6 5 10 5-2.5-5-10h9z" fill="#f3ece4" stroke="#0a0709" stroke-width="1.5"/><text x="98" y="58" font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="9" fill="#b8aca2">Trình giả lập</text>'),
+    // Các hình cho cách cài khác: Hekate, cáp USB, thư mục tạm, nút Chọn thư mục khác, chép sang máy chơi, thư mục mod
+    hekate: () => nenHinh(mayS(26, 34, 1) + ['Tools', 'USB Tools', 'SD Card'].map((t, i) => '<rect x="100" y="' + (48 + i * 33) + '" width="120" height="26" rx="7" fill="' + (i === 2 ? '#e3141f' : '#30252a') + '"/><text x="160" y="' + (66 + i * 33) + '" text-anchor="middle" font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="13" font-weight="600" fill="#fff">' + t + '</text>').join('')),
+    cap: () => nenHinh(mayS(14, 62, .42) + '<path d="M126 88c24 0 10 44 34 44" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><rect x="172" y="42" width="122" height="80" rx="7" fill="#0a0709" stroke="#46363c" stroke-width="3"/><path d="M164 126h138l7 13a4 4 0 0 1-4 6H161a4 4 0 0 1-4-6z" fill="#30252a" stroke="#46363c" stroke-width="2"/><rect x="184" y="62" width="98" height="38" rx="7" fill="#e3141f"/><text x="233" y="86" text-anchor="middle" font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="13" font-weight="700" fill="#fff">Ổ thẻ nhớ</text>'),
+    tam: () => nenHinh(thuMuc(44, 34, 'Thư mục tạm', '#f2c14e') + '<path d="M66 92v34a6 6 0 0 0 6 6h30" fill="none" stroke="#6d5a60" stroke-width="3" stroke-linecap="round"/>' + thuMuc(114, 104, 'atmosphere', '#e3141f')),
+    trong: () => nenHinh(thuMuc(78, 66, 'Thư mục trống', '#f2c14e')),
+    khac: (g) => '<svg viewBox="452 76 388 230" role="img" aria-label="Nút Chọn thư mục khác trong bộ cài"><image href="' + tep(g, g.anh_cai) + '" width="1130" height="588"/><rect x="606" y="117" width="213" height="55" rx="15" fill="none" stroke="#f2c14e" stroke-width="5"/><path d="M700 236l0-46m-15 15l15-16 15 16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    chep: () => nenHinh(thuMuc(16, 66, 'atmosphere', '#e3141f') + muiTen(150) + mayS(188, 64, .42)),
+    mang: () => nenHinh(thuMuc(16, 66, 'LongTiengViet', '#e3141f') + muiTen(150) + mayS(188, 40, .42) + '<rect x="200" y="112" width="88" height="46" rx="8" fill="#0a0709" stroke="#6d5a60" stroke-width="4"/>' + song(228, 135, .7)),
+    mod: () => nenHinh(manHinh() + '<rect x="76" y="38" width="52" height="74" rx="5" fill="#30252a"/>' + song(86, 75, .75) + '<rect x="122" y="58" width="124" height="66" rx="6" fill="#30252a" stroke="#6d5a60" stroke-width="1.5"/><rect x="127" y="83" width="114" height="18" rx="4" fill="#e3141f"/><g font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="10.500" fill="#fff"><text x="134" y="75" fill="#b8aca2">Mở game</text><text x="134" y="96" font-weight="600">Mở thư mục mod</text><text x="134" y="116" fill="#b8aca2">Thông tin</text></g>'),
     cai: (g) => '<img src="' + tep(g, g.anh_cai) + '" alt="Cửa sổ bộ cài với nút Cài lồng tiếng" loading="lazy">',
     sw: (g) => nenHinh('<rect x="26" y="34" width="268" height="122" rx="22" fill="#30252a"/><path d="M48 34h16v122H48a22 22 0 0 1-22-22V56a22 22 0 0 1 22-22z" fill="#46363c"/><path d="M272 34h-16v122h16a22 22 0 0 0 22-22V56a22 22 0 0 0-22-22z" fill="#e3141f"/><circle cx="45" cy="66" r="8" fill="#0a0709"/><circle cx="275" cy="112" r="8" fill="#0a0709"/><circle cx="275" cy="60" r="3.2" fill="#0a0709"/><circle cx="275" cy="76" r="3.2" fill="#0a0709"/><circle cx="267" cy="68" r="3.2" fill="#0a0709"/><circle cx="283" cy="68" r="3.2" fill="#0a0709"/><path d="M45 100v18M36 109h18" stroke="#0a0709" stroke-width="5"/><rect x="68" y="42" width="184" height="106" rx="4" fill="#0a0709"/><image href="' + tep(g, g.anh_choi) + '" x="72" y="46" width="176" height="98" preserveAspectRatio="xMidYMid slice"/>' + nhanGiong(97)),
     pc: (g) => nenHinh(manHinh(g, tep(g, g.anh_choi)) + nhanGiong(97)),
   };
-  const BUOC = {
-    switch: [['the', 'Gắn thẻ nhớ vào máy tính', 'Tắt máy Switch, rút thẻ nhớ ra. Máy cần chạy được mod.'], ['cai', 'Bấm Cài lồng tiếng', 'Bộ cài tự tìm thẻ, tự tải, kiểm tra từng tệp rồi mới chép.'], ['sw', 'Gắn thẻ lại và chơi', 'Vào phần cài đặt của game, chọn giọng nói English.']],
-    pc: [['tat', 'Tắt trình giả lập', 'Để bộ cài chép tệp không bị vướng.'], ['cai', 'Bấm Cài lồng tiếng', 'Bộ cài tự tìm trình giả lập. Không thấy thì bấm Chọn thư mục khác.'], ['pc', 'Mở game và chơi', 'Vào phần cài đặt của game, chọn giọng nói English.']],
+  /* Các cách cài. Mỗi cách một link riêng để gửi cho người hỏi: #lt-<mã>/cai-<id>, ví dụ #lt-fe3h/cai-mtp */
+  const CHUA_THU = 'Tý Bặm chưa thử cách này trên máy thật. Bạn làm được hay vướng chỗ nào thì ghi ở mục Đánh giá nhé.';
+  const CACH = {
+    switch: [
+      { id: 'rut-the', ten: 'Rút thẻ nhớ', buoc: [['the', 'Gắn thẻ nhớ vào máy tính', 'Tắt máy Switch, rút thẻ nhớ ra rồi gắn vào máy tính.'], ['cai', 'Bấm Cài lồng tiếng', 'Bộ cài tự tìm thẻ, tự tải, kiểm tra từng tệp rồi mới chép.'], ['sw', 'Gắn thẻ lại và chơi', 'Vào phần cài đặt của game, chọn giọng nói English.']] },
+      { id: 'hekate', ten: 'Cắm cáp, qua Hekate', buoc: [['hekate', 'Mở thẻ nhớ bằng Hekate', 'Khởi động vào Hekate, bấm Tools, USB Tools, rồi SD Card.'], ['cap', 'Cắm cáp, bấm Cài lồng tiếng', 'Nối Switch với máy tính. Thẻ hiện thành một ổ đĩa và bộ cài tự tìm thấy.'], ['sw', 'Ngắt thẻ rồi chơi', 'Trên Windows, bấm chuột phải vào ổ thẻ, chọn Eject rồi mới rút cáp. Mở game, chọn giọng nói English.']],
+        y: () => 'Không phải rút thẻ, hợp với máy đã có Hekate.' },
+      { id: 'mtp', ten: 'Cắm cáp, qua MTP', buoc: [['tam', 'Tạo thư mục tạm', 'Trên máy tính, tạo một thư mục. Bên trong tạo thêm một thư mục trống, đặt tên là atmosphere.'], ['khac', 'Cài vào thư mục tạm', 'Mở bộ cài, bấm Chọn thư mục khác, chọn thư mục tạm rồi bấm Cài lồng tiếng.'], ['chep', 'Chép sang Switch', 'Mở MTP trên Switch, chép cả thư mục atmosphere vào thẻ SD. Máy hỏi thì chọn gộp. Xong mở game, chọn giọng nói English.']],
+        y: () => 'Đừng xoá thư mục atmosphere đang có trên thẻ, chỉ chép gộp vào. ' + CHUA_THU },
+    ],
+    pc: [
+      { id: 'tu-tim', ten: 'Bộ cài tự tìm', buoc: [['tat', 'Tắt trình giả lập', 'Để bộ cài chép tệp không bị vướng.'], ['cai', 'Bấm Cài lồng tiếng', 'Bộ cài tự tìm trình giả lập, tự tải, kiểm tra từng tệp rồi mới chép.'], ['pc', 'Mở game và chơi', 'Vào phần cài đặt của game, chọn giọng nói English.']] },
+      { id: 'cho-khac', ten: 'Giả lập để chỗ khác', buoc: [['mod', 'Mở thư mục mod của game', 'Trong trình giả lập, bấm chuột phải vào game rồi chọn mục mở thư mục mod. Nhớ đường dẫn, xong tắt giả lập.'], ['khac', 'Bấm Chọn thư mục khác', 'Trong bộ cài, chọn đúng thư mục mod đó rồi bấm Cài lồng tiếng.'], ['pc', 'Mở game và chơi', 'Vào phần cài đặt của game, chọn giọng nói English.']],
+        y: () => 'Dành cho bản giả lập chạy không cần cài, hoặc khi bộ cài không tự tìm thấy.' },
+      { id: 'dien-thoai', ten: 'Điện thoại, Steam Deck', buoc: [['trong', 'Tạo thư mục trống', 'Làm trên một máy tính Windows, để ở đâu cũng được.'], ['khac', 'Cài vào thư mục đó', 'Mở bộ cài, bấm Chọn thư mục khác, chọn thư mục trống rồi bấm Cài lồng tiếng.'], ['mang', 'Chép sang máy chơi', 'Chép thư mục LongTiengViet vào thư mục mod của game trong trình giả lập. Mở game, chọn giọng nói English.']],
+        y: (g) => (g.ma_game ? 'Thư mục mod của game thường mang tên ' + g.ma_game + '. ' : '') + CHUA_THU },
+    ],
   };
+  const cachDang = () => CACH[cachMay].find((c) => c.id === cachKieu) || CACH[cachMay][0];
+  function chonCach(id) { const m = Object.keys(CACH).find((k) => CACH[k].some((c) => c.id === id)); if (!m) return false; if (id !== cachDang().id) { cachMay = m; cachKieu = id; if ($('ltCach')) veCach(); } return true; }
+  function veCach(l) { const o = $('ltCach'); o.innerHTML = pCach(theoId(S.id)); const n = l && o.querySelector('[data-l="' + l + '"].dang'); if (n) n.focus({ preventScroll: true }); }   // bấm bằng bàn phím thì không bị mất chỗ đứng
   function pCach(g) {
-    return '<div class="chon-hai lt-may" role="tablist">' + [['switch', 'may', 'Máy Switch'], ['pc', 'pc', 'Giả lập trên PC']].map(([k, i, t]) => '<button type="button" role="tab" data-l="lt-may" data-id="' + k + '" aria-selected="' + (k === cachMay) + '"' + (k === cachMay ? ' class="dang"' : '') + '>' + ic(i) + t + '</button>').join('') + '</div>'
-      + '<ol class="lt-buoc">' + BUOC[cachMay].map(([k, t, c], i) => '<li class="o"><div class="lt-hinh">' + HINH[k](g) + '</div><div class="lt-buoc-chu"><i>' + (i + 1) + '</i><div><b>' + t + '</b><p>' + c + '</p></div></div></li>').join('') + '</ol>'
-      + '<div class="lt-hoi">' + [['Windows không cho mở bộ cài', 'Bộ cài chưa có chữ ký số nên Windows hỏi lại. Bấm More info rồi Run anyway.' + (g.tai && g.tai.sha256 ? ' Muốn chắc là đúng tệp gốc, so mã SHA-256: <code>' + esc(g.tai.sha256) + '</code>' : '')],
-        ['Game vẫn nói tiếng Anh', 'Xem lại game đã lên bản ' + esc(g.ban_game) + ' và đang chọn giọng English, không phải Japanese. Tắt hẳn game rồi mở lại.'],
-        ['Muốn gỡ ra', 'Mở lại bộ cài, bấm Gỡ ra. Tệp cũ về đúng chỗ, phần lưu game không bị đụng tới.'],
+    const c = cachDang(), nang = esc(g.nang), noi = '<code>atmosphere/contents/' + esc(g.ma_game || '') + '/romfs</code>';
+    return '<div class="chon-hai lt-may" role="tablist">' + [['switch', 'may', 'Máy Switch'], ['pc', 'pc', 'Giả lập']].map(([k, i, t]) => '<button type="button" role="tab" data-l="lt-may" data-id="' + k + '" aria-selected="' + (k === cachMay) + '"' + (k === cachMay ? ' class="dang"' : '') + '>' + ic(i) + t + '</button>').join('') + '</div>'
+      + '<div class="lt-hang lt-cach" role="group" aria-label="Chọn cách cài">' + CACH[cachMay].map((x) => '<button type="button" class="lt-chip' + (x === c ? ' dang' : '') + '" data-l="lt-cach" data-id="' + x.id + '" aria-pressed="' + (x === c) + '">' + x.ten + '</button>').join('') + '</div>'
+      + '<ol class="lt-buoc">' + c.buoc.map(([k, t, n], i) => '<li class="o"><div class="lt-hinh">' + HINH[k](g) + '</div><div class="lt-buoc-chu"><i>' + (i + 1) + '</i><div><b>' + t + '</b><p>' + n + '</p></div></div></li>').join('') + '</ol>'
+      + (c.y ? '<p class="lt-dk-nhan lt-cach-y">' + ic('co') + '<span>' + esc(c.y(g)) + '</span></p>' : '')
+      + '<h3 class="lt-hoi-dau">Gặp trục trặc?</h3><div class="lt-hoi">' + [
+        ['Bộ cài không thấy thẻ nhớ', 'Ngoài cùng của thẻ phải có thư mục atmosphere. Gắn lại thẻ rồi bấm Tìm lại. Nếu bạn cắm qua MTP thì Windows không coi thẻ là ổ đĩa, hãy chọn cách qua MTP ở trên.'],
+        ['Windows không cho mở bộ cài', 'Bộ cài chưa có chữ ký số nên Windows hỏi lại. Bấm More info rồi Run anyway.' + (g.tai && g.tai.sha256 ? ' Muốn chắc là đúng tệp gốc, so mã SHA-256: <code>' + esc(g.tai.sha256) + '</code>' : '')],
+        ['Đang tải thì bị ngắt', 'Phần đã tải vẫn còn. Bấm Cài lồng tiếng lần nữa là tải tiếp.'],
+        ['Báo không đủ chỗ', 'Cần trống khoảng ' + nang + ' ở nơi cài và ' + nang + ' ở ổ chứa bộ cài. Dời bộ cài sang ổ rộng hơn rồi mở lại.'],
+        ['Game vẫn nói tiếng Anh', 'Xem lại game đã lên bản ' + esc(g.ban_game) + ' và đang chọn giọng English, không phải Japanese. Tắt hẳn game rồi mở lại. Nếu tự chép tay, xem lại đã chép đúng chỗ chưa.'],
+        ['Có bản lồng tiếng mới', 'Mở lại bộ cài, bấm Cập nhật. Không cần gỡ bản cũ, không cần tải lại bộ cài.'],
+        ['Muốn gỡ ra', 'Mở lại bộ cài, bấm Gỡ ra. Tệp cũ về đúng chỗ, phần lưu game không bị đụng tới. Cài qua MTP thì vào ' + noi + ' trên thẻ, xoá thư mục Resource_EN ở ba chỗ: <code>nx/sound</code>, <code>patch2/nx/sound</code>, <code>patch4/nx/sound</code>.'],
+        ['Không có máy tính Windows', 'Bộ cài chỉ chạy trên Windows. Bạn mượn máy một lần là đủ, cài xong không cần máy tính nữa.'],
+        ['Cài xong có xoá được tệp tải về không', 'Được. Thư mục tai_ve nằm cạnh bộ cài chỉ để lần sau cài lại khỏi tải. Xoá đi thì game vẫn có tiếng Việt.'],
         ['Muốn giữ tiếng thở, tiếng kêu gốc', 'Đánh dấu ô Giữ cả tiếng thở, tiếng kêu gốc rồi chỉ tới thư mục RomFS trích từ game của bạn. Không làm bước này thì những chỗ đó im lặng.']].map(([a, b]) => '<details class="o"><summary>' + a + '</summary><p>' + b + '</p></details>').join('') + '</div>';
   }
+  const cot = (l, t, i, d) => '<div class="' + l + '"><b>' + t + '</b><ul>' + d.map((x) => '<li>' + ic(i) + '<span>' + esc(x) + '</span></li>').join('') + '</ul></div>';
+  const pMoTa = (g) => '<div class="o lt-dk"><p class="lt-mo-ta">' + esc(g.mo_ta) + '</p><div class="lt-dk-hai">' + cot('duoc', 'Đã lồng tiếng', 'dung', g.da_long || []) + cot('dung', 'Chưa lồng tiếng', 'cam', g.chua_long || []) + '</div></div>';
+  const pLuuY = (g) => '<div class="lt-luu">' + [
+    ['so', 'Game bản ' + g.ban_game, 'Ngoài màn hình chính của Switch, chọn game rồi bấm nút + để xem số bản. Bản lồng tiếng làm cho đúng bản này.'],
+    ['may', 'Máy chạy được mod', 'Switch có thư mục atmosphere trên thẻ nhớ, hoặc trình giả lập. Máy Switch nguyên gốc không cài được.'],
+    ['tai', 'Trống khoảng ' + g.nang, 'Cần chừng đó ở nơi cài, và chừng đó nữa ở ổ chứa bộ cài.'],
+    ['cam', 'Tắt hẳn game', 'Tắt game hoặc trình giả lập trước khi cài, để tệp không chép dở.'],
+    ['loa', 'Chỉ thay tiếng nói', 'Chữ tiếng Việt nằm ở bản Việt hoá riêng. Hai bản dùng chung được, cài cái nào trước cũng được.'],
+    ['khien', 'Phần lưu game còn nguyên', 'Bộ cài không đụng tới phần lưu. Tệp cũ được cất lại để trả về khi bạn gỡ.'],
+  ].map(([i, t, c]) => '<div class="o">' + ic(i) + '<div><b>' + esc(t) + '</b><p>' + esc(c) + '</p></div></div>').join('') + '</div>';
   /* Điều kiện dùng: hai cột được / đừng, kèm nút báo nơi bán lại (bf_lt_bao_ban) */
   function pDieuKien(g) {
-    const cot = (l, t, i, d) => '<div class="' + l + '"><b>' + t + '</b><ul>' + d.map((x) => '<li>' + ic(i) + '<span>' + esc(x) + '</span></li>').join('') + '</ul></div>';
     return '<div class="o lt-dk"><div class="lt-dk-dau">' + ic('khien') + '<div><h3>Bạn không phải trả tiền cho bản này</h3><p class="mo2">Ai thu tiền của bạn thì người đó không phải Tý Bặm. Bạn đòi lại tiền rồi báo giúp ở đây nhé.</p></div><button class="nut phu" type="button" data-l="lt-ban">' + ic('co') + 'Báo nơi bán lại</button></div>'
       + (g.dieu_kien.nhan ? '<p class="lt-dk-nhan">' + ic('loa') + '<span>' + esc(g.dieu_kien.nhan) + '</span></p>' : '')
       + '<div class="lt-dk-hai">' + cot('duoc', 'Cứ thoải mái', 'dung', g.dieu_kien.duoc) + cot('dung', 'Xin đừng', 'cam', g.dieu_kien.dung) + '</div></div>';
@@ -227,7 +277,7 @@ window.LongTieng = (h) => {
     if (xong) xong(r);
   }
   const tim = (id) => (S.ds || []).find((x) => String(x.id) === String(id));
-  const toi = (neo, lai) => { const o = $('lt-' + neo); if (!o) return; if (S && !S.ds && !lai) S.neo = neo; o.scrollIntoView({ block: 'start', behavior: lai || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const toi = (neo, lai) => { const o = $('lt-' + (neo.startsWith('cai-') && (lai || chonCach(neo.slice(4))) ? 'cach-cai' : neo)); if (!o) return; if (S && !S.ds && !lai) S.neo = neo; o.scrollIntoView({ block: 'start', behavior: lai || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   ['wheel', 'touchmove', 'keydown'].forEach((k) => addEventListener(k, () => { V.cuon = false; if (S) S.neo = null; }, { passive: true }));   // người xem tự cuộn thì thôi kéo
   function xemPhim(so, chay) {
     const g = theoId(S.id), f = g.phim[so], v = $('phimChinh'); if (!f || !v) return;
@@ -348,7 +398,8 @@ window.LongTieng = (h) => {
     else if (l === 'lt-tai') taiBo();
     else if (l === 'lt-chia') chiaSe(theoId(S.id));
     else if (l === 'lt-ban') hopBan();
-    else if (l === 'lt-may') { cachMay = id; $('ltCach').innerHTML = pCach(theoId(S.id)); }
+    else if (l === 'lt-may') { cachMay = id; cachKieu = ''; veCach(l); }
+    else if (l === 'lt-cach') { cachKieu = id; veCach(l); }
     else if (l === 'lt-nen') { const moi = v.nen === null; v.nen = id === '1'; S.dangViet = true; veViet(); if (moi) $('ltChu').focus(); }
     else if (l === 'lt-tren') { v.may = id; veViet(); }
     else if (l === 'lt-loi') { v.loai = v.loai === id ? '' : id; veViet(); }

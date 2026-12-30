@@ -203,7 +203,7 @@
       "bieu": "anh/bieu.webp",
       "tim": "fe3h ba nhà",
       "tin": "Mở mục Lồng tiếng. Bản đầu tiên là Fire Emblem: Three Houses, hơn 40.000 câu tiếng Việt, tải miễn phí",
-      "ban": "1.0.1",
+      "ban": "1.0.2",
       "ban_game": "1.2.0",
       "cap_nhat": "12/2026",
       "cau_thoai": "Hơn 40.000 câu",
@@ -306,7 +306,7 @@
         }
       ],
       "ma_game": "010055D009F78000",
-      "moi": "Bản 1.0.1: Claude có giọng mới. Bạn đang dùng bản 1.0.0 thì mở lại bộ cài, bấm Cập nhật.",
+      "moi": "Bản 1.0.2: 72 câu trong phim cắt cảnh được thu lại cho hào hùng, có cảm xúc hơn. Bạn đang dùng bản cũ thì mở lại bộ cài, bấm Cập nhật. Từ bản 1.0.1 lên chỉ tải thêm khoảng 250 MB.",
       "mo_ta": "Bản này thay giọng nói tiếng Anh trong game bằng giọng tiếng Việt, hơn 40.000 câu. Bạn cứ nằm nghe mọi người nói chuyện mà theo truyện, khỏi phải căng mắt đọc từng dòng.",
       "da_long": [
         "Cốt truyện mọi ngả rẽ, từ đầu tới kết, và các màn phụ",

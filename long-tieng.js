@@ -1,5 +1,5 @@
 'use strict';
-/* Launcher · mục Lồng tiếng: danh sách (#long-tieng), trang từng bản (#lt-<mã>, #lt-<mã>/mo-ta|luu-y|cach-cai|danh-gia|ung-ho, từng cách cài: #lt-<mã>/cai-mtp...), sổ lỗi của nhóm (#lt-nhom, chỉ tài khoản chủ), bảng vote game muốn lồng tiếng (#lt-vote, nằm trong trang danh sách).
+/* Launcher · mục Lồng tiếng: danh sách (#long-tieng), trang từng bản (#lt-<mã>, #lt-<mã>/mo-ta|luu-y|cach-cai|danh-gia, từng cách cài: #lt-<mã>/cai-mtp...), sổ lỗi của nhóm (#lt-nhom, chỉ tài khoản chủ), bảng vote game muốn lồng tiếng (#lt-vote, nằm trong trang danh sách).
    Nạp trước app.js. app.js gọi window.LongTieng({...}) một lần để đưa đồ dùng chung vào, rồi gọi ve() mỗi lần vẽ trang.
    Nội dung từng bản nằm ở games.json khoá long_tieng; ảnh, clip, gói tải nằm ở địa chỉ riêng (khoá goc, thường là long-tieng/<mã>/ ngay trong launcher).
    Đánh giá đi qua các hàm public.bf_dg_*, sổ lỗi qua bf_lt_* (may_chu/danh_gia.sql), vote qua bf_lt_vote* (may_chu/vote_game.sql). */
@@ -10,7 +10,7 @@ window.LongTieng = (h) => {
   const net = (d) => '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
   const TAY = 'M7.5 10.5V20H4v-9.5zM7.5 10.5l4-7c1.7 0 2.6 1.1 2.3 2.700l-.7 3.300h5.700a1.9 1.9 0 0 1 1.9 2.300l-1.5 6.700A1.9 1.9 0 0 1 17.3 20H7.5';
   document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
-    + [['tai', net('M12 4v11M7 10.500l5 5 5-5M4 20h16')], ['ung-ho', net('M12 20C6 16 3.500 12.700 3.500 9.300A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 8.500 1.700C20.500 12.700 18 16 12 20z')], ['thich', net(TAY)], ['che', '<g transform="rotate(180 12 12)">' + net(TAY) + '</g>'], ['tra', net('M9 6L4 11l5 5M4 11h10a6 6 0 0 1 6 6v2')],
+    + [['tai', net('M12 4v11M7 10.500l5 5 5-5M4 20h16')], ['thich', net(TAY)], ['che', '<g transform="rotate(180 12 12)">' + net(TAY) + '</g>'], ['tra', net('M9 6L4 11l5 5M4 11h10a6 6 0 0 1 6 6v2')],
       ['loi', net('M8 9a4 4 0 0 1 8 0M7 10h10v5a5 5 0 0 1-10 0zM12 10v10M3 13h4M17 13h4M4.5 7.500L7 10M19.5 7.500L17 10M5 19l2.5-2M19 19l-2.5-2')], ['co', net('M5 21V4h13l-3 4.5 3 4.500H5')], ['may', net('M7 5h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM8 5v14M16 5v14')], ['pc', net('M3 4h18v12H3zM9 20h6M12 16v4')],
       ['khien', net('M12 3l8 3v6c0 4.500-3.300 7.700-8 9-4.700-1.300-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-5')], ['cam', net('M6 6l12 12M18 6L6 18')], ['chia', net('M12 15V4M8 7.500L12 3.500l4 4M5 12v7a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7')], ['so', net('M6 3h12v18H6zM9.500 8h5M9.500 12h5M9.500 16h3')], ['loa', net('M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4.200 4.200 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11')]]
       .map(([k, v]) => '<symbol id="i-' + k + '" viewBox="0 0 24 24">' + v + '</symbol>').join('') + '</defs></svg>');
@@ -41,7 +41,7 @@ window.LongTieng = (h) => {
     const d = ds(), g = d[0];
     if (!h.ds()) return '<h2>Lồng tiếng game</h2><p class="mo">Đang tải…</p>';   // danh sách chưa về, đừng nói là chưa có bản nào
     if (!g) return '<h2>Lồng tiếng game</h2><div class="o trong-rong"><h3>Chưa có bản nào</h3><p>Bản lồng tiếng đầu tiên sẽ nằm ở đây.</p></div>';
-    return '<h2>Lồng tiếng game</h2>' + daiUngHo(g) + '<div class="bia-to lt-bia"><a href="#lt-' + esc(g.id) + '" tabindex="-1" aria-hidden="true"><img class="bia-anh" src="' + tep(g, g.bia_rong || g.bia) + '" alt=""></a><div class="nd"><div><small>Lồng tiếng Việt</small><h1>' + esc(g.ten) + '</h1><p>' + esc(g.cau) + '</p><div class="nhan">' + (g.the || []).slice(0, 5).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div></div>'
+    return '<h2>Lồng tiếng game</h2><div class="bia-to lt-bia"><a href="#lt-' + esc(g.id) + '" tabindex="-1" aria-hidden="true"><img class="bia-anh" src="' + tep(g, g.bia_rong || g.bia) + '" alt=""></a><div class="nd"><div><small>Lồng tiếng Việt</small><h1>' + esc(g.ten) + '</h1><p>' + esc(g.cau) + '</p><div class="nhan">' + (g.the || []).slice(0, 5).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div></div>'
       + '<div class="nut-dong"><a class="nut to" href="#lt-' + esc(g.id) + '">' + ic('choi') + 'Xem và tải</a></div></div></div>'
       + '<section class="khoi"><div class="khoi-dau"><h2>Xem thử</h2><span class="mo">' + g.phim.length + ' clip</span></div><div class="hang">' + g.phim.map((f, i) => '<button class="the lt-clip" type="button" data-l="lt-xem" data-id="' + esc(g.id) + '" data-so="' + i + '"><span class="lt-khung"><img class="bia" src="' + tep(g, f.bia) + '" alt="" loading="lazy"><span class="phim-ic">' + ic('choi') + '</span></span><span class="dong-ten"><span><b>' + esc(f.ten) + '</b><small>' + esc(f.loai) + '</small></span><span class="gia">' + esc(f.dai || '') + '</span></span></button>').join('') + '</div></section>'
       + pVote()
@@ -98,7 +98,7 @@ window.LongTieng = (h) => {
   function pTrang(g) {
     const f = g.phim[S.phim] || g.phim[0];
     const mua = '<div class="o tg-mua" id="ltMua">' + pMua(g) + '</div>';
-    return '<div id="ltTrang" data-id="' + esc(g.id) + '"><a class="ve-lai" href="#long-tieng">' + ic('ve') + 'Lồng tiếng game</a><div class="tg-dau lt-dau"><h1>' + esc(g.ten) + '</h1><button class="nut phu nho" type="button" data-l="lt-chia">' + ic('chia') + 'Chia sẻ</button></div>' + daiUngHo(g)
+    return '<div id="ltTrang" data-id="' + esc(g.id) + '"><a class="ve-lai" href="#long-tieng">' + ic('ve') + 'Lồng tiếng game</a><div class="tg-dau lt-dau"><h1>' + esc(g.ten) + '</h1><button class="nut phu nho" type="button" data-l="lt-chia">' + ic('chia') + 'Chia sẻ</button></div>'
       + '<div class="tg"><div class="tg-anh"><video class="chinh" id="phimChinh" controls playsinline preload="none" poster="' + tep(g, poster(f)) + '" src="' + tep(g, f.tep) + '" aria-label="' + esc(f.ten) + '"></video>'
       + '<div class="lt-ten-phim" id="ltTenPhim">' + chuPhim(f) + '</div>'
       + '<div class="nho">' + g.phim.map((x, i) => '<button type="button" data-l="lt-phim" data-so="' + i + '"' + (i === S.phim ? ' class="dang"' : '') + ' aria-label="Xem clip: ' + esc(x.ten) + '"><img src="' + tep(g, x.bia) + '" alt=""><span class="phim-ic">' + ic('choi') + '</span><span class="phim-ten">' + esc(x.ten) + '</span></button>').join('') + '</div></div>'
@@ -110,7 +110,7 @@ window.LongTieng = (h) => {
       + muc('luu-y', 'Lưu ý trước khi cài', pLuuY(g))
       + muc('cach-cai', 'Cách cài', '<div id="ltCach">' + pCach(g) + '</div>')
       + muc('danh-gia', 'Đánh giá', '<div class="lt-dg"><div><div id="ltViet"></div><div id="ltLoc"></div><div id="ltDs"></div></div><aside class="o" id="ltTong"></aside></div>')
-      + (g.dieu_kien ? muc('mien-phi', 'Miễn phí, không bán lại', pDieuKien(g)) : '') + muc('ung-ho', 'Ủng hộ Tý Bặm', pUngHo(g)) + muc('ghi-cong', 'Người thực hiện', pGhiCong(g)) + '<a class="o lt-moi-vote" href="#lt-vote"><span><b>Muốn game nào được lồng tiếng tiếp?</b><small>Vote hoặc đề xuất game của bạn</small></span><span class="nut phu">Vote game</span></a><p class="mo lt-nho">' + esc(g.phap_ly) + '</p></div>';
+      + (g.dieu_kien ? muc('mien-phi', 'Miễn phí, không bán lại', pDieuKien(g)) : '') + muc('ghi-cong', 'Người thực hiện', pGhiCong(g)) + '<a class="o lt-moi-vote" href="#lt-vote"><span><b>Muốn game nào được lồng tiếng tiếp?</b><small>Vote hoặc đề xuất game của bạn</small></span><span class="nut phu">Vote game</span></a><p class="mo lt-nho">' + esc(g.phap_ly) + '</p></div>';
   }
 
   // Hình minh hoạ các bước cài: vẽ bằng code, chỗ nào có ảnh thật thì dùng ảnh thật
@@ -129,7 +129,7 @@ window.LongTieng = (h) => {
     cap: () => nenHinh(mayS(14, 62, .42) + '<path d="M126 88c24 0 10 44 34 44" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><rect x="172" y="42" width="122" height="80" rx="7" fill="#0a0709" stroke="#46363c" stroke-width="3"/><path d="M164 126h138l7 13a4 4 0 0 1-4 6H161a4 4 0 0 1-4-6z" fill="#30252a" stroke="#46363c" stroke-width="2"/><rect x="184" y="62" width="98" height="38" rx="7" fill="#e3141f"/><text x="233" y="86" text-anchor="middle" font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="13" font-weight="700" fill="#fff">Ổ thẻ nhớ</text>'),
     tam: () => nenHinh(thuMuc(44, 34, 'Thư mục tạm', '#f2c14e') + '<path d="M66 92v34a6 6 0 0 0 6 6h30" fill="none" stroke="#6d5a60" stroke-width="3" stroke-linecap="round"/>' + thuMuc(114, 104, 'atmosphere', '#e3141f')),
     trong: () => nenHinh(thuMuc(78, 66, 'Thư mục trống', '#f2c14e')),
-    khac: (g) => '<svg viewBox="452 76 388 230" role="img" aria-label="Nút Chọn thư mục khác trong bộ cài"><image href="' + tep(g, g.anh_cai) + '" width="1130" height="588"/><rect x="606" y="117" width="213" height="55" rx="15" fill="none" stroke="#f2c14e" stroke-width="5"/><path d="M700 236l0-46m-15 15l15-16 15 16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    khac: (g) => '<svg viewBox="452 76 388 230" role="img" aria-label="Nút Chọn thư mục khác trong bộ cài"><image href="' + tep(g, g.anh_cai) + '" width="850" height="588"/><rect x="606" y="117" width="213" height="55" rx="15" fill="none" stroke="#f2c14e" stroke-width="5"/><path d="M700 236l0-46m-15 15l15-16 15 16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chep: () => nenHinh(thuMuc(16, 66, 'atmosphere', '#e3141f') + muiTen(150) + mayS(188, 64, .42)),
     mang: () => nenHinh(thuMuc(16, 66, 'LongTiengViet', '#e3141f') + muiTen(150) + mayS(188, 40, .42) + '<rect x="200" y="112" width="88" height="46" rx="8" fill="#0a0709" stroke="#6d5a60" stroke-width="4"/>' + song(228, 135, .7)),
     mod: () => nenHinh(manHinh() + '<rect x="76" y="38" width="52" height="74" rx="5" fill="#30252a"/>' + song(86, 75, .75) + '<rect x="122" y="58" width="124" height="66" rx="6" fill="#30252a" stroke="#6d5a60" stroke-width="1.5"/><rect x="127" y="83" width="114" height="18" rx="4" fill="#e3141f"/><g font-family="Be Vietnam Pro,system-ui,sans-serif" font-size="10.500" fill="#fff"><text x="134" y="75" fill="#b8aca2">Mở game</text><text x="134" y="96" font-weight="600">Mở thư mục mod</text><text x="134" y="116" fill="#b8aca2">Thông tin</text></g>'),
@@ -196,17 +196,9 @@ window.LongTieng = (h) => {
     hop('<h3 id="hopTieuDe">Báo nơi bán lại</h3><p>Tý Bặm xem từng tin. Tên bạn không hiện ra ngoài.</p><div class="lt-ban"><label>Link hoặc tên chỗ bán<input id="ltBanNoi" maxlength="300" placeholder="dán link bài bán, gian hàng, nhóm"></label><label>Bạn thấy gì<textarea id="ltBanChu" rows="3" maxlength="1000" placeholder="giá bao nhiêu, bán kèm gì"></textarea></label><p class="loi" id="ltBanLoi"></p></div><button class="nut" type="button" id="ltBanGui">Gửi cho Tý Bặm</button><button class="nut phu" type="button" data-h="dong">Thôi</button>');
     $('ltBanGui').onclick = (x) => { const noi = $('ltBanNoi').value.trim(), chu = $('ltBanChu').value.trim(); if (noi.length < 4) { $('ltBanLoi').textContent = 'Cho Tý Bặm xin link hoặc tên chỗ bán nhé'; $('ltBanNoi').focus(); return; } lam(x.currentTarget, 'bf_lt_bao_ban', { p_game: S.id, p_noi: noi, p_chu: chu }, () => { dongHop(); bao('Đã gửi, cảm ơn bạn'); }); };
   }
-  /* Dải ủng hộ: nằm trên cùng mục Lồng tiếng và trang từng bản, ai vào cũng thấy trước nút tải. Không chặn gì, không đổi gì lấy tiền góp. */
-  const daiUngHo = (g) => { const u = g.ung_ho || {}; return u.qr ? '<button class="o lt-dai" type="button" data-l="lt-qr" data-ma="' + esc(g.id) + '"><img src="' + tep(g, u.qr) + '" alt=""><span><b>Thấy hay thì mời Tý&nbsp;Bặm ly&nbsp;nước</b><small>Bản lồng tiếng miễn phí cho mọi người. Tiền góp để làm tiếp game mới.</small></span><span class="nut">' + ic('ung-ho') + 'Ủng hộ</span></button>' : ''; };
-  function hopQr(g, tai) {
-    const u = g.ung_ho || {};
-    hop('<h3 id="hopTieuDe">' + (tai ? 'Đang tải bộ cài' : 'Ủng hộ Tý Bặm') + '</h3><p>' + (tai ? 'Trong lúc chờ, mời Tý Bặm ly nước nhé?' : 'Mở MoMo hoặc app ngân hàng, quét mã.') + '</p>' + (u.qr ? '<img class="lt-qr lt-qr-hop" src="' + tep(g, u.qr) + '" alt="Mã QR MoMo của Tý Bặm">' : '')
-      + '<p class="mo2">Góp hay không, bạn vẫn nhận cùng một bản đầy đủ.</p><p class="mo lt-dt">Đang xem trên điện thoại? Giữ vào mã để lưu ảnh, rồi chọn ảnh đó trong phần quét mã.</p>' + (tai ? '<p class="mo2">Chưa thấy tệp tải về? <a class="lt-a" href="' + esc(tai) + '">Bấm vào đây</a></p><button class="nut" type="button" id="ltQrCai">Xem cách cài</button>' : '') + '<button class="nut phu" type="button" data-h="dong">Đóng</button>');
-    if (tai) $('ltQrCai').onclick = () => { dongHop(); toi('cach-cai'); };
-  }
-  function pUngHo(g) {
-    const u = g.ung_ho || {};
-    return '<div class="o lt-uh"' + (u.anh ? ' style="--anh:url(' + tep(g, u.anh) + ')"' : '') + '>' + (u.qr ? '<img class="lt-qr" src="' + tep(g, u.qr) + '" alt="Mã QR MoMo của Tý Bặm" loading="lazy">' : '') + '<div><h3>Thấy hay thì mời Tý Bặm ly nước</h3><p>Mở MoMo hoặc app ngân hàng, quét mã. Góp hay không, bạn vẫn nhận cùng một bản đầy đủ.</p><p class="mo2">Tiền góp dùng cho điện chạy máy, chỗ chứa tệp và các game tiếp theo. Tý Bặm chỉ nhận qua mã ở trang này.</p><p class="mo lt-dt">Đang xem trên điện thoại? Giữ vào mã để lưu ảnh, rồi chọn ảnh đó trong phần quét mã.</p></div></div>';
+  function hopTai(url) {   // bấm tải xong: tệp đang về, chỉ chỗ làm tiếp
+    hop('<h3 id="hopTieuDe">Đang tải bộ cài</h3><p>Tải xong, bạn mở tệp CaiLongTieng.exe rồi bấm Cài lồng tiếng.</p><p class="mo2">Chưa thấy tệp tải về? <a class="lt-a" href="' + esc(url) + '">Bấm vào đây</a></p><button class="nut" type="button" id="ltXemCach">Xem cách cài</button><button class="nut phu" type="button" data-h="dong">Đóng</button>');
+    $('ltXemCach').onclick = () => { dongHop(); toi('cach-cai'); };
   }
   const pGhiCong = (g) => '<div class="lt-cong">' + (g.ghi_cong || []).map((x) => { const nd = '<span class="lt-cong-anh">' + (x.anh ? '<img src="' + tep(g, x.anh) + '" alt="">' : esc((x.ten || '?').charAt(0))) + '</span><span><small>' + esc(x.vai) + '</small><b>' + esc(x.ten) + '</b>' + (x.cau ? '<span class="mo2">' + esc(x.cau) + '</span>' : '') + '</span>'; return x.lien ? '<a class="o" href="' + esc(x.lien) + '" target="_blank" rel="noopener">' + nd + '</a>' : '<div class="o">' + nd + '</div>'; }).join('') + '</div>' + (g.giong ? '<p class="lt-giong">' + esc(g.giong) + '</p>' : '');
 
@@ -306,7 +298,7 @@ window.LongTieng = (h) => {
     const g = S && theoId(S.id); if (!g || !g.tai || !g.tai.google) return;
     if (!laWin) return chiaSe(g, 'Đã chép link, mở trên máy tính để tải');
     if (!h.coCach('google')) return hopGoogle('tai', taiBo);
-    lam(document.querySelector('#ltMua [data-l="lt-tai"]'), 'bf_lt_tai', { p_game: g.id }, (r) => { if (/^https:/.test(r.url || '')) location.href = r.url; hopQr(g, r.url || '#'); });
+    lam(document.querySelector('#ltMua [data-l="lt-tai"]'), 'bf_lt_tai', { p_game: g.id }, (r) => { if (/^https:/.test(r.url || '')) location.href = r.url; hopTai(r.url || '#'); });
   }
 
   // ----- Sổ lỗi của nhóm (#lt-nhom): gom mọi báo lỗi về một chỗ, đổi trạng thái, trả lời, chép ra để đi sửa -----
@@ -388,7 +380,6 @@ window.LongTieng = (h) => {
 
   $('trang').addEventListener('click', (e) => {
     const b = e.target.closest('[data-l^="lt-"]'); if (!b) return; const l = b.dataset.l, id = b.dataset.id;
-    if (l === 'lt-qr') return hopQr(theoId(b.dataset.ma));
     if (l === 'lt-xem') { xem = Number(b.dataset.so); location.hash = '#lt-' + id; return; }
     if (l.startsWith('lt-so-')) return soBam(b, l.slice(6), id);
     if (l.startsWith('lt-vote')) return voteBam(b, l, id);

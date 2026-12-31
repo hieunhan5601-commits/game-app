@@ -322,10 +322,6 @@
       ],
       "anh_cai": "anh/cai.webp",
       "anh_choi": "anh/claude.webp",
-      "ung_ho": {
-        "qr": "anh/momo.png",
-        "anh": "anh/canh-tu-vien.webp"
-      },
       "ghi_cong": [
         {
           "vai": "Việt hoá",
